@@ -32,7 +32,7 @@ frontend/
     │   ├── admin/        # Halaman Admin (Diva)
     │   │   ├── LoginPage.jsx
     │   │   ├── DashboardPage.jsx
-    │   │   └── KebayaAdminPage.jsx (Mendukung upload foto Base64 v0.5)
+    │   │   └── KebayaAdminPage.jsx (Mendukung upload foto Base64 v0.6)
     │   └── NotFoundPage.jsx
     └── services/
         └── api.js        # Instance Axios dengan VITE_API_BASE_URL
@@ -50,7 +50,18 @@ npm install
 ```bash
 npm run dev
 ```
-Aplikasi akan berjalan di `http://localhost:3000`.
+Aplikasi akan berjalan di `http://localhost:5173`.
+
+### Konfigurasi Environment
+Salin `.env.example` menjadi `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Lalu atur `VITE_API_BASE_URL`:
+- Lokal: `http://localhost:3000/api/v1`
+- Produksi: `https://kebaya-booking-api.onrender.com/api/v1`
 
 ### C. Build untuk Produksi (Netlify)
 ```bash

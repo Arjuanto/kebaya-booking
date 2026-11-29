@@ -6,7 +6,6 @@ import Footer from './components/Footer';
 // Halaman Customer
 import HomePage from './pages/customer/HomePage';
 import CatalogPage from './pages/customer/CatalogPage';
-import MyBookingsPage from './pages/customer/MyBookingsPage';
 
 // Halaman Admin
 import LoginPage from './pages/admin/LoginPage';
@@ -25,7 +24,6 @@ export default function App() {
           {/* Rute Halaman Customer */}
           <Route path="/" element={<HomePage />} />
           <Route path="/katalog" element={<CatalogPage />} />
-          <Route path="/pengajuan-saya" element={<MyBookingsPage />} />
 
           {/* Rute Dasar Admin */}
           <Route path="/admin/login" element={<LoginPage />} />

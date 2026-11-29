@@ -6,11 +6,11 @@ export default function HomePage() {
   return (
     <div className="space-y-10 py-6">
       {/* Hero Section Customer */}
-      <section className="bg-silk-canva border border-silk-300 rounded-3xl p-8 sm:p-12 shadow-sm relative overflow-hidden">
+      <section className="bg-silk-50 border border-silk-300 rounded-3xl p-8 sm:p-12 shadow-sm relative overflow-hidden">
         <div className="max-w-2xl space-y-4 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-silk-200/80 text-silk-900 text-xs font-semibold border border-silk-300">
             <Sparkles className="w-3.5 h-3.5 text-silk-700" />
-            <span>Sistem Booking Resmi & Rekomendasi Ukuran Presisi</span>
+            <span>Sistem Booking Resmi & Perkiraan ukuran</span>
           </div>
           
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-charcoal-900 leading-tight">
@@ -18,7 +18,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-            Temukan koleksi kebaya anggun dari <strong>Sewa Kebaya By Ariegunarti</strong>. Dilengkapi sistem anti double-booking dan rekomendasi ukuran cerdas sesuai proporsi tubuh Anda.
+            Temukan koleksi kebaya anggun dari <strong>Sewa Kebaya By Ariegunarti</strong>. Dilengkapi sistem anti double-booking dan perkiraan ukuran berdasarkan lingkar dada Anda.
           </p>
 
           <div className="pt-2">
@@ -35,7 +35,7 @@ export default function HomePage() {
 
       {/* Feature Highlights */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="bg-white p-6 rounded-2xl border border-silk-200 space-y-2 shadow-xs">
+        <div className="bg-white p-6 rounded-2xl border border-silk-200 space-y-2 shadow-sm">
           <CheckCircle2 className="w-6 h-6 text-emerald-600" />
           <h3 className="font-serif font-bold text-lg text-charcoal-900">Anti Double-Booking</h3>
           <p className="text-xs text-stone-600 leading-relaxed">
@@ -43,15 +43,15 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-silk-200 space-y-2 shadow-xs">
+        <div className="bg-white p-6 rounded-2xl border border-silk-200 space-y-2 shadow-sm">
           <Sparkles className="w-6 h-6 text-silk-700" />
-          <h3 className="font-serif font-bold text-lg text-charcoal-900">Rekomendasi Ukuran Pas</h3>
+          <h3 className="font-serif font-bold text-lg text-charcoal-900">Perkiraan Ukuran</h3>
           <p className="text-xs text-stone-600 leading-relaxed">
-            Perkiraan ukuran pas berbasis analisis lingkar dada, tinggi badan, dan berat badan Anda.
+            Perkiraan ukuran berdasarkan lingkar dada Anda; tinggi dan berat badan tetap divalidasi.
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-silk-200 space-y-2 shadow-xs">
+        <div className="bg-white p-6 rounded-2xl border border-silk-200 space-y-2 shadow-sm">
           <ShieldCheck className="w-6 h-6 text-silk-800" />
           <h3 className="font-serif font-bold text-lg text-charcoal-900">Pemesanan Tanpa Login</h3>
           <p className="text-xs text-stone-600 leading-relaxed">

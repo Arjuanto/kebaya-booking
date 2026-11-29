@@ -16,10 +16,9 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      // Sesuai Kontrak API v0.4 & v0.5 (§4 POST /auth/login)
       const res = await apiClient.post('/auth/login', { username, password });
-      if (res.data?.token) {
-        localStorage.setItem('admin_token', res.data.token);
+      if (res.token) {
+        localStorage.setItem('admin_token', res.token);
         navigate('/admin/dashboard');
       }
     } catch (err) {
@@ -49,10 +48,12 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-charcoal-800 mb-1">Username</label>
+            <label htmlFor="username" className="block text-xs font-semibold text-charcoal-800 mb-1">Username</label>
             <div className="relative">
               <input
+                id="username"
                 type="text"
+                autoComplete="username"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -64,10 +65,12 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-charcoal-800 mb-1">Password</label>
+            <label htmlFor="password" className="block text-xs font-semibold text-charcoal-800 mb-1">Password</label>
             <div className="relative">
               <input
+                id="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
