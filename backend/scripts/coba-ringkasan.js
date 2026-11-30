@@ -6,8 +6,10 @@
 //   node --env-file=.env scripts/coba-ringkasan.js semua 3    # semua skenario, masing-masing 3 kali
 //   node --env-file=.env scripts/coba-ringkasan.js daftar-model  # model yang bisa dipakai API key ini
 //
-// Butuh GEMINI_API_KEY dan GEMINI_MODEL di .env. Data skenario berbentuk sama dengan kontrak 4 dan berisi
-// angka contoh, bukan hasil analisis atau prediksi sungguhan.
+// Butuh GEMINI_API_KEY dan GEMINI_MODEL di .env. Bentuk data mengikuti kontrak v0.6 bagian 4 dan 5:
+// prediksi hanya total, note menyebut wisuda yang dihitung, dan saran tidak menyangkut ukuran.
+// Angka prediksi adalah keluaran model final ml-service (random_forest, dataset final 28 Nov 2026);
+// angka analisis (kebaya terlaris, periode ramai, saran) adalah CONTOH dari kontrak, bukan hasil analisis DS.
 const { prepareFacts, buildGeminiRequest, extractText, checkSummary } = require('../src/ai/summary-prompt');
 
 const analytics = {
@@ -18,35 +20,41 @@ const analytics = {
     { code: 'KB-007', name: 'Kebaya Brokat Maroon', count: 15 },
   ],
   busyPeriods: [{ label: 'Wisuda Oktober', month: '2026-10', count: 41 }],
-  recommendations: ['Siapkan ukuran M dan L lebih banyak menjelang wisuda Oktober'],
-};
-const prediction = {
-  targetMonth: '2026-12',
-  model: { name: 'ridge', version: '1.0.0', maeValidasi: 13.5 },
-  dataSource: 'asli',
-  totalPredicted: 71.5,
-  sizeBreakdown: 'proporsi_historis',
-  note:
-    'Bulan ini tidak ada di data asli UMKM, jadi angkanya bersandar pada pola bulan lain atau data contoh. ' +
-    'Anggap sebagai gambaran kasar, bukan perkiraan yang bisa diandalkan.',
-  predictions: [
-    { size: 'S', predictedCount: 9.8 },
-    { size: 'M', predictedCount: 31.5 },
-    { size: 'L', predictedCount: 21.6 },
-    { size: 'XL', predictedCount: 8.6 },
-  ],
+  recommendations: ['Buka pemesanan lebih awal menjelang wisuda Oktober'],
 };
 
+const model = { name: 'random_forest', version: '1.0.0', maeValidasi: 7.2 };
+const prediksi = (targetMonth, total, note) => ({
+  targetMonth,
+  model,
+  dataSource: 'asli',
+  totalPredicted: total,
+  sizeBreakdown: 'tidak_tersedia',
+  note,
+  predictions: [{ size: 'TOTAL', predictedCount: total }],
+});
+
+const NOTE_DESEMBER =
+  'Bulan ini di luar periode data asli UMKM. Angkanya dihitung dari pola minggu biasa ditambah wisuda yang ' +
+  'sudah diketahui dari owner: Wisuda Poltekkes (2 Desember), Wisuda Stipol (12 Desember), Wisuda Unmuh ' +
+  '(29 Desember). Wisuda lain yang belum tercatat tidak ikut terhitung. Anggap sebagai gambaran kasar.';
+const NOTE_TANPA_JADWAL =
+  'Bulan ini di luar periode data asli UMKM dan belum ada jadwal wisuda yang diketahui, jadi angkanya hanya ' +
+  'perkiraan minggu biasa tanpa lonjakan wisuda. Anggap sebagai gambaran kasar.';
+
+const desember = prediksi('2026-12', 121.8, NOTE_DESEMBER);
+
 const SKENARIO = {
-  asli: { analytics, prediction: { ...prediction, targetMonth: '2026-11', note: null } },
-  'asli-bulan-baru': { analytics, prediction },
-  contoh: { analytics: { ...analytics, dataSource: 'contoh' }, prediction },
+  // Bulan di dalam periode data asli: note null.
+  asli: { analytics, prediction: prediksi('2026-11', 85.8, null) },
+  // Bulan di luar data asli dengan wisuda yang sudah diketahui.
+  'asli-bulan-baru': { analytics, prediction: desember },
+  // Analisis dari data contoh: tidak boleh ada saran.
+  contoh: { analytics: { ...analytics, dataSource: 'contoh' }, prediction: desember },
   'prediksi-gagal': { analytics, prediction: null },
-  'analisis-belum-ada': { analytics: null, prediction: { ...prediction, note: null } },
-  'tanpa-ukuran': {
-    analytics,
-    prediction: { ...prediction, sizeBreakdown: 'tidak_tersedia', predictions: [{ size: 'TOTAL', predictedCount: 71.5 }] },
-  },
+  'analisis-belum-ada': { analytics: null, prediction: desember },
+  // Bulan tanpa jadwal wisuda yang diketahui.
+  'tanpa-jadwal-wisuda': { analytics, prediction: prediksi('2027-03', 13.8, NOTE_TANPA_JADWAL) },
 };
 
 async function panggilGemini(body) {
