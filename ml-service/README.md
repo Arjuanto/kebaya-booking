@@ -44,7 +44,8 @@ dalam jangka panjang dapat menurunkan kepercayaan customer.
 2. Admin mengecek ketersediaan kebaya dari catatan manual. Kebaya tidak
    bisa ditahan tanpa DP; siapa yang lebih dulu membayar DP 50%, dia yang mendapatkannya.
 3. Kecocokan ukuran dipastikan lewat chat dan fitting, dibantu freelance saat ramai.
-   Owner tidak memiliki tabel ukuran yang baku.
+   Owner belum pernah menuliskan tabel ukuran; rentang lingkar dada per ukuran baru diberikan
+   owner kepada tim pada 28 November 2026 (lihat bagian 2).
 4. Setelah DP dibayar, admin mencatat pemesanan di spreadsheet dengan lima kolom: nama,
    waktu pemakaian, kode kebaya, status pembayaran (DP atau lunas), dan catatan permintaan
    customer. Pelunasan dilakukan H-1.
@@ -80,7 +81,7 @@ dan halaman admin menampilkan pesan bahwa prediksi sedang tidak tersedia.
 | Spreadsheet pemesanan UMKM | TODO: periode dan jumlah baris asli. Kolom nama pelanggan dihapus sebelum dipakai |
 | Data contoh buatan tim | TODO: jumlah baris, aturan pembuatan, dan asumsinya |
 | Kolom tambahan tim | TODO: daftar kolom yang tidak berasal dari spreadsheet asli |
-| Tabel ukuran (`config/size_table.json`) | **Asumsi tim**, bukan dari owner. Owner menyatakan tidak memiliki ukuran baku. Versi saat ini `sementara-1` berisi rentang lingkar dada yang disusun tim. TODO: selaraskan dengan rentang ukuran pada dataset final tim Data Science (29 Nov 2026) |
+| Tabel ukuran (`config/size_table.json`) | **Dari owner** (WhatsApp, 28 Nov 2026), versi `owner-1`: S 82-90 cm, M 91-98 cm, L 99-105 cm, XL di atas 105 cm lingkar dada. Owner tidak menyebut batas atas XL, jadi XL dipakai sampai 150 cm (batas input). Di bawah 82 cm dianggap di luar tabel dan customer diarahkan ke fitting. Menggantikan versi `sementara-1` (XS sampai XXXL) yang sebelumnya disusun tim |
 | Kalender minggu acara (`config/event_weeks.json`) | Saat ini kosong karena belum ada jadwal acara dari sumber nyata. TODO: isi jika owner atau jadwal wisuda kampus resmi memberikan tanggalnya |
 
 Setiap baris dataset punya kolom `asal_data` bernilai `asli` atau `contoh`. Data contoh
@@ -214,7 +215,7 @@ Endpoint:
 | Endpoint | Kunci | Fungsi |
 |---|---|---|
 | `GET /v1/health` | tidak | Cek layanan hidup. Backend memanggilnya saat menyala dan tiap 10 menit agar layanan tidak tertidur |
-| `POST /v1/size-estimate` | `X-API-Key` | Perkiraan ukuran dari tabel ukuran (aturan, bukan model) |
+| `POST /v1/size-estimate` | `X-API-Key` | Perkiraan ukuran dari tabel ukuran owner (aturan, bukan model) |
 | `POST /v1/predict/demand` | `X-API-Key` | Prediksi jumlah pemesanan untuk satu bulan |
 
 Contoh:
@@ -223,7 +224,7 @@ Contoh:
 curl -X POST http://127.0.0.1:8000/v1/size-estimate \
   -H "Content-Type: application/json" -H "X-API-Key: <API_KEY>" \
   -d '{"ld": 88, "tb": 158, "bb": 52}'
-# {"size":"S","inRange":true,"message":"Perkiraan ukuran S berdasarkan tabel ukuran","tableVersion":"sementara-1"}
+# {"size":"S","inRange":true,"message":"Perkiraan ukuran S berdasarkan tabel ukuran","tableVersion":"owner-1"}
 
 curl -X POST http://127.0.0.1:8000/v1/predict/demand \
   -H "Content-Type: application/json" -H "X-API-Key: <API_KEY>" \

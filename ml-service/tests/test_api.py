@@ -63,9 +63,10 @@ def test_size_dalam_tabel(client):
 @pytest.mark.parametrize(
     "ld,ukuran",
     [
-        (83, "XS"), (84, "S"), (88, "S"), (89, "M"), (124, "XXXL"),
+        # Batas tabel owner (owner-1): S 82-90, M 91-98, L 99-105, XL di atas 105.
+        (82, "S"), (90, "S"), (91, "M"), (98, "M"), (99, "L"), (105, "L"), (106, "XL"), (150, "XL"),
         # Desimal dibulatkan setengah ke atas, jadi tidak jatuh di celah antar-ukuran.
-        (83.5, "S"), (88.5, "M"), (94.5, "L"), (100.5, "XL"), (88.4, "S"), (124.4, "XXXL"),
+        (81.5, "S"), (90.5, "M"), (98.5, "L"), (105.5, "XL"), (90.4, "S"), (105.4, "L"),
     ],
 )
 def test_size_nilai_batas(client, ld, ukuran):
@@ -74,9 +75,11 @@ def test_size_nilai_batas(client, ld, ukuran):
     assert r.json()["size"] == ukuran
 
 
-def test_size_di_luar_tabel_tetap_200(client):
+@pytest.mark.parametrize("ld", [60, 78, 81.4])
+def test_size_di_luar_tabel_tetap_200(client, ld):
     """Di luar tabel bukan error: layanan menjawab 200 dengan inRange false."""
-    r = client.post("/v1/size-estimate", json={"ld": 130, "tb": 160, "bb": 55})
+    # Di bawah 82 cm tidak ada di tabel owner.
+    r = client.post("/v1/size-estimate", json={"ld": ld, "tb": 160, "bb": 55})
     assert r.status_code == 200
     body = r.json()
     assert body["inRange"] is False

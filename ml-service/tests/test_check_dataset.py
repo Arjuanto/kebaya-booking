@@ -11,7 +11,7 @@ def dataset_bersih() -> pd.DataFrame:
             "id_booking": ["B1", "B2", "B3", "B4"],
             "tanggal_pemakaian": ["2026-06-01", "2026-06-09", "2026-06-20", "2026-07-01"],
             "kode_kebaya": ["K1", "K1", "K2", "K3"],
-            "ld_cm": [85, 90, 96, 92],
+            "ld_cm": [85, 93, 100, 95],  # cocok dengan tabel owner: S, M, L, M
             "perkiraan_ukuran": ["S", "M", "L", "M"],
             "status_pembayaran": ["dp", "lunas", "dp", "lunas"],
             "tujuan_acara": ["Wisuda", "Lamaran", "Wisuda", "Wisuda"],
