@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+h1, h2, h3 {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+}
+
+.btn-ag-primary {
+  background: linear-gradient(135deg, #BAA591 0%, #A48D77 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(164, 141, 119, 0.28);
+  transition: all 0.2s ease;
+}
+
+.btn-ag-primary:hover {
+  background: linear-gradient(135deg, #AF9983 0%, #947E69 100%);
+  transform: translateY(-1px);
+}
