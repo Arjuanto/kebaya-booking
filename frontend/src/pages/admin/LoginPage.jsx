@@ -17,8 +17,9 @@ export default function LoginPage() {
 
     try {
       const res = await apiClient.post('/auth/login', { username, password });
-      if (res.token) {
-        localStorage.setItem('admin_token', res.token);
+      const token = res.data?.token || res.token;
+      if (token) {
+        localStorage.setItem('admin_token', token);
         navigate('/admin/dashboard');
       }
     } catch (err) {
