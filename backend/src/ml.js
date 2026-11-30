@@ -13,6 +13,16 @@ const estimateSchema = Joi.object({
   tableVersion: Joi.string().max(30).required(), // varchar(30) bookings.size_table_version
 });
 
+// Jawaban POST /v1/predict/demand (kontrak 5). Hanya field yang dibaca backend yang diperiksa; field lain ikut apa adanya.
+const predictionSchema = Joi.object({
+  targetMonth: Joi.string().required(),
+  model: Joi.object({ maeValidasi: Joi.number().allow(null).required() }).unknown().required(),
+  dataSource: Joi.string().valid('asli', 'contoh', 'campuran').required(),
+  totalPredicted: Joi.number().min(0).required(),
+  sizeBreakdown: Joi.string().required(),
+  note: Joi.string().allow(null).required(),
+}).unknown();
+
 // Kontrak 5: hanya dipanggil backend, dengan X-API-Key, timeout ML_TIMEOUT_MS (default 10 detik), tanpa retry.
 async function callMl(path, body) {
   const res = await fetch(new URL(path, process.env.ML_SERVICE_URL), {
@@ -36,10 +46,15 @@ async function estimateSize({ ld, tb, bb }) {
   }
 }
 
+// Prediksi jumlah pemesanan satu bulan. Melempar error jika layanan model gagal, timeout, atau membalas di luar
+// kontrak; pemanggil yang menentukan cadangannya.
+const predictDemand = async (targetMonth) =>
+  Joi.attempt(await callMl('/v1/predict/demand', { targetMonth }), predictionSchema);
+
 // GET /v1/health: true jika layanan model membalas 2xx dalam batas timeout.
 const mlHealthy = () => callMl('/v1/health').then(
   () => true,
   () => false,
 );
 
-module.exports = { estimateSize, mlHealthy };
+module.exports = { estimateSize, predictDemand, mlHealthy };

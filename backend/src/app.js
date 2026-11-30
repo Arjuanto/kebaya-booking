@@ -4,6 +4,7 @@ const { publicRoutes } = require('./routes/public');
 const { authRoutes } = require('./routes/auth');
 const { adminKebayaRoutes } = require('./routes/admin-kebaya');
 const { adminBookingRoutes } = require('./routes/admin-bookings');
+const { adminAiSummaryRoutes } = require('./routes/admin-ai-summaries');
 const { kebayaFotoRoutes } = require('./routes/kebaya-foto');
 const { requireAdmin } = require('./middleware/auth');
 const { AppError, errorHandler } = require('./errors');
@@ -25,6 +26,7 @@ function createApp() {
   app.use('/api/v1/kebaya', kebayaFotoRoutes());
   app.use('/api/v1/admin/kebaya', adminKebayaRoutes());
   app.use('/api/v1/admin/bookings', adminBookingRoutes());
+  app.use('/api/v1/admin/ai-summaries', adminAiSummaryRoutes());
 
   app.use((req, res, next) => next(new AppError(404, 'NOT_FOUND', 'Endpoint tidak ditemukan')));
   app.use(errorHandler);
