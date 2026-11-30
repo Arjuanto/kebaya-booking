@@ -151,7 +151,7 @@ Skrip memberi jeda 4,5 detik antarpanggilan karena kuota gratis model ini 15 per
 Riwayat uji. Putaran 1 sampai 3 (27 Nov 2026) memakai bentuk data sebelum kontrak v0.6: prediksi
 dipecah per ukuran, catatan prediksi versi lama, dan saran yang menyangkut ukuran. Hasilnya tidak
 mewakili data yang sekarang dikirim, jadi dicatat sebagai riwayat perbaikan prompt; uji mutu yang
-berlaku adalah putaran 4.
+berlaku adalah putaran 6, karena prompt dibekukan di versi itu.
 
 | Putaran | Hasil | Temuan dan tindak lanjut |
 |---|---|---|
