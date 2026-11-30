@@ -159,11 +159,17 @@ berlaku adalah putaran 4.
 | 2, `gemini-3.5-flash-lite`, 6 jawaban | 6 lolos pemeriksaan, 1-2 detik | Dibaca manual: saran tidak disebut asalnya, tanggal mentah, desimal bertitik, salam pembuka. Prompt, fakta, dan pemeriksaan diperbaiki |
 | 3, 6 skenario x 3 | 17 lolos, 1 gagal 429 (kuota per menit) | Keempat masalah putaran 2 hilang, isi konsisten antarulangan, 0,8-1,5 detik. Sisa: label "Wisuda Oktober bulan Oktober 2026" (bulan tidak lagi dikirim jika label sudah menyebutnya) |
 | 4 (30 Nov), bentuk data v0.6, 6 skenario x 3 | 18 lolos, 0 gagal, 3-5 detik | Bentuk data v0.6: total dari model final, note berisi daftar wisuda, saran tanpa ukuran. Isi penting benar di semua jawaban (asal data, tanpa saran untuk data contoh, saran disebut dari analisis, daftar wisuda dan "gambaran kasar" tersampaikan). Dibaca manual, empat masalah lolos dari pemeriksaan otomatis: "saran sedang tidak tersedia" pada ketiga jawaban skenario `contoh` (menyesatkan, seolah sistem error); angka ditulis dengan huruf ("dua puluh sembilan Desember", 1 jawaban); "121,8 kebaya" (satuan salah, 1 jawaban); label asal data diulang di hampir setiap kalimat. Prompt ditambah empat kalimat untuk keempatnya |
-| 5 (30 Nov), 6 skenario x 3 | TODO | Uji ulang setelah perbaikan putaran 4 |
+| 5 (30 Nov), 6 skenario x 3 | 18 lolos, 0 gagal | **Tidak berlaku sebagai uji perbaikan.** Empat tambahan prompt dari putaran 4 tidak tersalin ke laptop (kesalahan penyalinan berkas), jadi putaran ini memakai prompt yang sama dengan putaran 4. Hasilnya hanya menunjukkan variasi antarpanggilan: "saran sedang tidak tersedia" 1 dari 3 jawaban `contoh`, label asal data masih diulang, satu jawaban tidak menyebut nama kampus |
+| 6 (30 Nov), 6 skenario x 3, dengan empat tambahan prompt | 18 lolos, 0 gagal, 1,8-4,9 detik | Prompt baru terpakai (token prompt naik dari 662 ke 714). Dibaca manual: keempat masalah putaran 4 tidak muncul lagi (0 dari 18): tidak ada "saran sedang tidak tersedia", angka dengan huruf, atau "kebaya" sebagai satuan prediksi, dan asal data disebut sekali per bagian. Ketiga kampus wisuda Desember disebut di 9 dari 9 jawaban, dan "gambaran kasar" tidak muncul tanpa catatan prediksi. Sisa kecil: 1 jawaban menulis jumlah pesanan dengan satuan "buah". Prompt dibekukan di versi ini |
 
-Batasan yang terlihat: pada skenario tanpa catatan prediksi, model sesekali tetap menyebut angka
-sebagai "gambaran kasar". Arahnya berhati-hati sehingga tidak menyesatkan, tetapi menunjukkan bahwa
-model AI bisa menambah penilaian yang tidak ada di DATA; karena itu pemeriksaan otomatis tetap perlu.
+Batasan yang tetap berlaku walaupun putaran 6 bersih:
+
+- 18 jawaban adalah sampel kecil. Masalah yang jarang muncul (di putaran sebelumnya: "gambaran
+  kasar" tanpa catatan prediksi, label asal data diulang) bisa saja muncul lagi. Pilihan kata yang
+  janggal seperti satuan "buah" untuk jumlah pesanan masih terjadi sesekali.
+- Pemeriksaan otomatis hanya menangkap angka karangan, asal data yang hilang, saran yang tidak
+  semestinya, dan format. Masalah gaya bahasa hanya tertangkap lewat membaca manual, jadi setiap
+  prompt diubah, hasil uji perlu dibaca, bukan hanya dihitung jumlah yang lolos.
 
 Skenario: `asli` (November 2026, note null), `asli-bulan-baru` (Desember 2026, note berisi daftar
 wisuda), `contoh` (analisis dari data contoh, tanpa saran), `prediksi-gagal`, `analisis-belum-ada`,
