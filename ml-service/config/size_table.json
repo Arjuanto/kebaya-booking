@@ -1,0 +1,11 @@
+{
+  "table_version": "owner-1",
+  "sumber": "OWNER. Rentang lingkar dada dari owner Sewa Kebaya By Ariegunarti lewat WhatsApp, 28 Nov 2026: S 82-90, M 91-98, L 99-105, XL di atas 105.",
+  "catatan": "Owner tidak menyebut batas atas XL, jadi XL dipakai sampai 150 cm (batas kewajaran input di kontrak 2.2). Lingkar dada di bawah 82 cm di luar tabel: customer diminta menghubungi admin untuk fitting. Input desimal dibulatkan setengah ke atas sebelum dicari (90,5 menjadi 91, jadi M). Kalau rentang berubah, naikkan table_version agar pengajuan lama tetap bisa dikenali.",
+  "ranges": [
+    { "ld_min": 82, "ld_max": 90, "size": "S" },
+    { "ld_min": 91, "ld_max": 98, "size": "M" },
+    { "ld_min": 99, "ld_max": 105, "size": "L" },
+    { "ld_min": 106, "ld_max": 150, "size": "XL" }
+  ]
+}
