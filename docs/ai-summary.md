@@ -1,6 +1,6 @@
 # Ringkasan AI: prompt dan pemeriksaan jawaban (#33)
 
-Pelengkap kontrak API v0.5 §4 (`POST /admin/ai-summaries`). Dokumen ini menjelaskan apa yang
+Pelengkap kontrak API v0.7 §4 (`POST /admin/ai-summaries`). Dokumen ini menjelaskan apa yang
 dikirim ke model AI generatif, bagaimana jawabannya diperiksa, dan bagaimana kegagalannya ditangani.
 
 Fitur ini **pendamping**, bukan pengganti model utama. Angka prediksi berasal dari layanan model
@@ -112,7 +112,7 @@ Konfigurasi request:
 
 | Pengaturan | Nilai | Alasan |
 |---|---|---|
-| Model | variabel `GEMINI_MODEL` | Nama model berganti cepat; cukup ubah variabel tanpa ubah kode. Masuk kontrak §7 bersama endpoint #33 |
+| Model | variabel `GEMINI_MODEL` | Nama model berganti cepat; cukup ubah variabel tanpa ubah kode. Ada di kontrak §7 sejak v0.7 |
 | `temperature` | tidak dikirim | Dokumentasi Gemini meminta parameter ini tidak dikirim untuk model baru |
 | `thinkingConfig.thinkingLevel` | `low` | Tugasnya menyalin fakta, bukan bernalar panjang; jawaban lebih cepat |
 | `maxOutputTokens` | 1024 | Cukup untuk 5 kalimat. Jawaban yang terpotong (`finishReason` `MAX_TOKENS`) dianggap gagal oleh `extractText` |
@@ -197,7 +197,7 @@ backend, jadi tidak perlu migrasi database dan kontrak tidak berubah.
 | Nama | Contoh | Status |
 |---|---|---|
 | `GEMINI_API_KEY` | (rahasia) | Sudah ada di kontrak §7 |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Masuk kontrak §7 bersama endpoint #33 |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Ada di kontrak §7 sejak v0.7; nilai ini dipakai backend jika variabel kosong |
 | `AI_TIMEOUT_MS` | `20000` | Sudah ada di kontrak §7 |
 
 API key hanya di variabel lingkungan Render dan `.env` lokal, tidak pernah di kode, repositori, atau website.

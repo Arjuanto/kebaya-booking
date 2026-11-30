@@ -1,6 +1,6 @@
 # Kontrak API — Sewa Kebaya By Ariegunarti (A26-CS010)
 
-Status: **DRAFT v0.6** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
+Status: **DRAFT v0.7** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
 
 Dokumen ini mencakup dua kontrak:
 
@@ -490,7 +490,7 @@ Buat ringkasan temuan baru. Backend menyusun prompt terstruktur dari hasil `GET 
     "id": 7,
     "summary": "Permintaan tertinggi terjadi saat wisuda Oktober...",
     "provider": "gemini",
-    "model": "gemini-x",
+    "model": "gemini-3.5-flash-lite",
     "input": { "targetMonth": "2026-12" },
     "createdAt": "2026-12-10T14:00:00+07:00"
   }
@@ -506,15 +506,48 @@ Buat ringkasan temuan baru. Backend menyusun prompt terstruktur dari hasil `GET 
   "data": { "lastSummary": { "id": 6, "summary": "...", "createdAt": "2026-12-08T10:00:00+07:00" } }
 }
 ```
-Kode: `503 AI_QUOTA_EXCEEDED`, `503 AI_UNAVAILABLE`, `504 AI_TIMEOUT`. Percobaan yang gagal juga dicatat di riwayat dengan `status: "failed"`.
+Kode: `503 AI_QUOTA_EXCEEDED`, `503 AI_UNAVAILABLE`, `504 AI_TIMEOUT`. Percobaan yang gagal juga dicatat di riwayat dengan `status: "failed"`. `lastSummary` bernilai `null` jika belum pernah ada ringkasan berhasil, dan kalimat "Menampilkan ringkasan terakhir." hanya ada di `message` jika `lastSummary` terisi.
 
 #### `GET /admin/ai-summaries?page=&limit=`
 
-Riwayat ringkasan (terbaru dulu), termasuk yang gagal.
+Riwayat ringkasan (terbaru dulu), termasuk yang gagal. `page` dan `limit` sama dengan `GET /admin/bookings`: default 1 dan 20, maks 100.
+
+**200**
+```json
+{
+  "status": "success",
+  "data": {
+    "summaries": [
+      {
+        "id": 8,
+        "status": "failed",
+        "summary": null,
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "input": { "targetMonth": "2026-12" },
+        "errorCode": "AI_TIMEOUT",
+        "createdAt": "2026-12-10T14:05:00+07:00"
+      },
+      {
+        "id": 7,
+        "status": "success",
+        "summary": "Permintaan tertinggi terjadi saat wisuda Oktober...",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "input": { "targetMonth": "2026-12" },
+        "errorCode": null,
+        "createdAt": "2026-12-10T14:00:00+07:00"
+      }
+    ],
+    "pagination": { "page": 1, "limit": 20, "total": 2 }
+  }
+}
+```
+- `status`: `success` | `failed`. Untuk `failed`, `summary` bernilai `null` dan `errorCode` berisi kode error `POST` di atas; untuk `success`, `errorCode` bernilai `null`.
 
 #### `GET /admin/ai-summaries/latest`
 
-Ringkasan berhasil terakhir. **404** jika belum pernah ada.
+Ringkasan berhasil terakhir; isi `data` sama dengan respons **201** `POST`. **404** jika belum pernah ada.
 
 ---
 
@@ -640,6 +673,7 @@ Tipe kolom: `use_date`, `rental_start`, dan `rental_end` bertipe `date` (tanpa j
 | `CORS_ORIGIN` | `https://<frontend>.netlify.app` |
 | `ML_SERVICE_URL`, `ML_API_KEY` | — |
 | `GEMINI_API_KEY` | — |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` (dipakai backend jika kosong) |
 | `RENTAL_DAYS_BEFORE` / `RENTAL_DAYS_AFTER` / `LAUNDRY_DAYS` | `1` / `1` / `2` |
 | `ML_TIMEOUT_MS` / `AI_TIMEOUT_MS` | `10000` / `20000` |
 
@@ -671,3 +705,4 @@ Status per v0.6.
 | 0.4 | 2026-11-25 | Review AE (Ilham): prediksi mingguan dijumlah per bulan (`totalPredicted`, `sizeBreakdown`, `note`, `model.maeValidasi`); `tableVersion` perkiraan ukuran disimpan di `bookings.size_table_version`; layanan model memakai `/v1/health`, format respons dan kode error-nya ditulis eksplisit, dan diping tiap 10 menit untuk menghindari cold start; `recommendations` hanya untuk data asli; filter `from`/`to` analisis dihapus; aturan `sizeMatch` untuk `ALL_SIZE`; field opsional `customerContact`; status pertanyaan terbuka diperbarui |
 | 0.5 | 2026-11-26 | Foto kebaya diunggah admin sebagai data URL base64 (field `photo`, JPEG/PNG/WebP, maks 2 MB) dan disimpan di database (`kebaya.photo` dan `kebaya.photo_type`, menggantikan `photo_url`); `photoUrl` kini dibuat backend dan menunjuk ke endpoint baru `GET /kebaya/:id/foto`. Layanan model, dari review PR #20: `sizeBreakdown` `tidak_tersedia` dengan baris `TOTAL`, dan `503 MODEL_UNAVAILABLE`. Review AE (Ilham) di PR #37: contoh `/v1/health` disesuaikan dengan kode, tabel ukuran adalah asumsi tim, masa sewa `1 / 1 / 2` dikonfirmasi owner, dan dua pertanyaan terbuka baru yang langsung diputuskan: satu kode kebaya untuk satu potong fisik, serta ukuran XS dan XXXL tanpa ukuran rentang |
 | 0.6 | 2026-11-28 | Jawaban owner: tabel ukuran berbasis lingkar dada (S 82–90, M 91–98, L 99–105, XL di atas 105) menggantikan tabel asumsi tim, dengan `tableVersion` `owner-1`; masa sewa diambil H-1 dan dikembalikan H+1, laundry 2–3 hari, `LAUNDRY_DAYS` tetap 2; satu kode = satu potong, dan 49 baris tumpang tindih di data asli adalah salah catat. Review AE (Ilham) di PR #40: bulan prediksi dihitung dari hari Kamis; fitur jumlah hari wisuda per minggu dari kalender owner (`event_days.json`); contoh respons dari model final (`random_forest`, MAE 7,2, data asli); arti `note` diperjelas; prediksi hanya total (`tidak_tersedia`) karena lingkar dada di dataset dibuat tim DS, sehingga contoh `recommendations` juga tidak lagi memakai ukuran |
+| 0.7 | 2026-11-30 | Ringkasan AI (#33): variabel `GEMINI_MODEL` (§7, bawaan `gemini-3.5-flash-lite`); bentuk respons `GET /admin/ai-summaries` (`summaries` dengan `status` dan `errorCode` per item, ditambah `pagination`) dan `GET /admin/ai-summaries/latest`; `lastSummary` bernilai `null` jika belum ada ringkasan berhasil |
