@@ -188,7 +188,15 @@ menambah jumlah yang sama sehingga menebak 141; Random Forest tidak bisa menebak
 yang pernah dilihat sehingga menebak 38. Ukuran wisuda tiap kampus berbeda, dan 4 minggu wisuda
 belum cukup untuk mempelajari perbedaan itu. Satu pengaturan Ridge (tanpa penskalaan) kebetulan
 memberi MAE 4,33, tetapi **tidak dipilih**: memilihnya setelah melihat data uji sama dengan
-menyetel model memakai data uji. Rincian per minggu ada di `notebooks/eksplorasi_permintaan.ipynb`.
+menyetel model memakai data uji.
+
+**Wisuda kedua dalam minggu yang sama belum menambah prediksi.** Model final dilatih ulang pada
+semua minggu, yang hanya memuat minggu dengan 0, 1, dan 4 hari wisuda. Akibatnya prediksi per
+minggu bertingkat: 3,5 pemesanan tanpa wisuda, 38,3 untuk 1 atau 2 hari wisuda, dan 75,5 untuk 3
+hari wisuda atau lebih. Contohnya, kalau owner mencatat wisuda lain di minggu yang sama dengan
+wisuda UBB 3 Februari 2027, prediksi Februari tetap 48,7. Tabel ini dan prediksi tiap minggu uji
+ada di `notebooks/eksplorasi_permintaan.ipynb`, yang disimpan beserta outputnya (hanya angka
+mingguan, tanpa data pelanggan).
 
 Jalankan ulang perbandingan ini dengan:
 

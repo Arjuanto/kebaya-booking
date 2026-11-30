@@ -5,6 +5,8 @@ Mencakup skenario Rencana Pengujian di Project Plan: input valid, input tidak
 lengkap, nilai di luar tabel ukuran, dan kunci antar layanan yang salah.
 """
 
+import json
+
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -42,6 +44,18 @@ def test_health(client):
     body = r.json()
     assert body["status"] == "ok"
     assert set(body["models"]) == {"sizeEstimator", "demand"}
+
+
+def test_model_di_repo_termuat(client):
+    """Model yang di-commit benar-benar termuat.
+
+    Tes lain berjalan dengan ALLOW_STUB=true, jadi tetap lulus walau models/model.joblib rusak atau
+    gagal dimuat (misalnya setelah versi scikit-learn naik). Render memakai ALLOW_STUB=false, jadi
+    model rusak berarti prediksi menjawab 503. Tes ini menangkapnya sebelum deploy.
+    """
+    meta = json.loads((main_mod.MODEL_PATH.parent / "metrics.json").read_text(encoding="utf-8"))["meta"]
+    assert client.get("/v1/health").json()["models"]["demand"] == meta["version"]
+    assert main_mod.state["meta"]["name"] == meta["name"]
 
 
 def test_health_alias_lama_tetap_jalan(client):
