@@ -26,6 +26,13 @@ untuk tanggal yang sama (double booking)**. Menurut owner, hal ini paling sering
 pada hari wisuda dan acara ramai, ketika admin harus membalas chat satu per satu sambil
 merekap sisa kebaya dan jadwal fitting.
 
+Catatan pemesanan asli memperlihatkan gejalanya. Dalam satu minggu wisuda (4 sampai 8 November
+2026, empat kampus dalam lima hari), ada 26 pasang catatan dengan kode kebaya yang sama dan
+masa sewa yang tumpang tindih. Menurut owner, kebaya yang sama tidak mungkin disewa lagi
+sebelum dilaundry; catatan itu terjadi karena kebaya ditukar saat pengambilan tetapi
+catatannya tidak diperbarui. Artinya, catatan manual sudah tidak lagi mencerminkan kebaya mana
+yang sebenarnya keluar, tepat di minggu tersibuk.
+
 Owner memilih masalah ini sebagai prioritas karena paling berdampak pada stok kebaya dan
 dalam jangka panjang dapat menurunkan kepercayaan customer.
 
@@ -61,7 +68,7 @@ owner adalah bahwa pemesanan paling ramai saat wisuda dan acara besar.
 
 | Komponen | Membantu apa | Bukan untuk apa |
 |---|---|---|
-| Prediksi permintaan (`/v1/predict/demand`) | Memperkirakan jumlah pemesanan pada bulan yang diminta (jumlah dari prediksi mingguan), dibagi per ukuran, agar admin dapat menyiapkan stok sebelum musim ramai | Tidak menentukan kebaya mana yang tersedia |
+| Prediksi permintaan (`/v1/predict/demand`) | Memperkirakan jumlah pemesanan pada bulan yang diminta (jumlah dari prediksi mingguan, termasuk lonjakan wisuda yang jadwalnya sudah diketahui), agar admin dapat menyiapkan diri sebelum musim ramai sebelum musim ramai | Tidak menentukan kebaya mana yang tersedia |
 | Perkiraan ukuran (`/v1/size-estimate`) | Memberi petunjuk ukuran awal kepada customer dari lingkar dada | Tidak menggantikan fitting. Ini aturan tabel, bukan model |
 | Ringkasan temuan (fitur generatif) | Menjelaskan angka prediksi dalam 3 sampai 5 kalimat sederhana untuk admin | Tidak menyimpulkan hal di luar angka yang diberikan |
 
@@ -78,11 +85,11 @@ dan halaman admin menampilkan pesan bahwa prediksi sedang tidak tersedia.
 
 | Sumber | Keterangan |
 |---|---|
-| Spreadsheet pemesanan UMKM | TODO: periode dan jumlah baris asli. Kolom nama pelanggan dihapus sebelum dipakai |
-| Data contoh buatan tim | TODO: jumlah baris, aturan pembuatan, dan asumsinya |
-| Kolom tambahan tim | TODO: daftar kolom yang tidak berasal dari spreadsheet asli |
+| Spreadsheet pemesanan UMKM (`list_booking_kebaya_2026.xlsx`) | 277 baris asli, 1 Jun sampai 8 Nov 2026, 81 kode kebaya. Hanya **tanggal pemakaian** dan **kode kebaya** yang berasal dari spreadsheet; kolom nama sudah anonim di sumber dan tidak dibawa. Owner mengonfirmasi tanggal itu adalah tanggal kebaya dipakai |
+| Data contoh buatan tim Data Science | 1.363 baris (`asal_data = contoh`), aturan pembuatan dan asumsinya di README data milik tim Data Science (`dataset_booking_kebaya_final`, 28 Nov 2026) |
+| Kolom buatan tim pada **semua** baris, termasuk baris asli | Lingkar dada, tinggi, dan berat badan (sehingga juga `perkiraan_ukuran`), tujuan acara, status pembayaran dan fitting. Karena itu kolom-kolom ini tidak dipakai untuk menyimpulkan kondisi usaha |
 | Tabel ukuran (`config/size_table.json`) | **Dari owner** (WhatsApp, 28 Nov 2026), versi `owner-1`: S 82-90 cm, M 91-98 cm, L 99-105 cm, XL di atas 105 cm lingkar dada. Owner tidak menyebut batas atas XL, jadi XL dipakai sampai 150 cm (batas input). Di bawah 82 cm dianggap di luar tabel dan customer diarahkan ke fitting. Menggantikan versi `sementara-1` (XS sampai XXXL) yang sebelumnya disusun tim |
-| Kalender minggu acara (`config/event_weeks.json`) | Saat ini kosong karena belum ada jadwal acara dari sumber nyata. TODO: isi jika owner atau jadwal wisuda kampus resmi memberikan tanggalnya |
+| Kalender wisuda (`config/event_days.json`) | **Dari owner** (WhatsApp, 28 Nov 2026). Tujuh hari wisuda di periode data (UBB 29 Jul, AMIK 17 Okt, ICI 29 Okt, IAIN 4 Nov, UBB 5 Nov, Pertiba 7 Nov, UT 8 Nov) dan empat jadwal mendatang (Poltekkes 2 Des, Stipol 12 Des, Unmuh 29 Des 2026, UBB 3 Feb 2027). Setiap baris mencatat sumbernya |
 
 Setiap baris dataset punya kolom `asal_data` bernilai `asli` atau `contoh`. Data contoh
 tidak pernah dipakai untuk menarik kesimpulan tentang usaha UMKM.
@@ -123,11 +130,12 @@ bersih menjadi masukan model.
 |---|---|
 | Agregasi per minggu (mulai Senin) | Target yang diprediksi adalah jumlah pemesanan per minggu; per hari terlalu banyak nol dan bergerombol |
 | Minggu tanpa pemesanan diisi 0 | Nilainya memang nol, bukan data hilang |
-| Fitur: bulan dan penanda minggu acara | Informasi yang sudah diketahui sebelum minggu berjalan |
+| Fitur: jumlah hari wisuda dalam minggu itu (`n_acara`) | 76% pemesanan asli (210 dari 277) jatuh tepat di 7 hari wisuda. Jadwal wisuda diketahui sebelum harinya tiba, jadi sah dipakai untuk memprediksi |
+| Bulan **tidak** dipakai sebagai fitur | Tiap bulan hanya diwakili satu atau dua minggu wisuda, sehingga model menghafal minggu itu sebagai sifat seluruh bulan: prediksi November 2026 menjadi sekitar 220, lebih dari dua kali catatan asli (93) |
 | "Minggu ke-" (nomor minggu dalam setahun) tidak dipakai | Data asli berakhir di minggu ke-45 tepat setelah lonjakan terbesar, sehingga model membaca minggu sesudahnya sebagai kelanjutan lonjakan. Saat diuji, prediksi Desember melambung sekitar dua kali bulan tersibuk, pada Ridge maupun Random Forest (lihat `notebooks/eksplorasi_permintaan.ipynb`) |
 | "Jumlah hari akhir pekan" tidak dipakai | Setiap minggu penuh selalu punya 2 hari akhir pekan, jadi nilainya sama untuk semua baris |
-| Bulan di-encode sebagai kategori | Januari bukan "lebih kecil" daripada Desember |
-| Penskalaan penanda minggu acara | Agar skala antar fitur tidak timpang pada model linear |
+| Penskalaan `n_acara` | Agar penalti Ridge tidak bergantung pada satuan fitur |
+| Prediksi bulanan = jumlah minggu yang **hari Kamisnya** jatuh di bulan itu | Setiap minggu terhitung tepat satu kali, dan wisuda di awal bulan masuk ke bulannya sendiri (minggu 30 Nov sampai 6 Des 2026 masuk Desember, sehingga wisuda Poltekkes 2 Des terhitung di Desember) |
 | Pipeline hanya dipelajari dari data latih | Mencegah kebocoran data uji |
 | Minggu dengan lonjakan besar tidak dibuang | Itu pola asli hari acara; membuang data tanpa alasan dilarang aturan program |
 
@@ -155,21 +163,22 @@ semua minggu sebelumnya lalu memprediksi minggu itu. Data asli hanya sekitar 23 
 cara ini memberi lebih banyak titik uji daripada satu kali pemisahan, tanpa memakai data masa
 depan. Metrik selalu dihitung pada **data asli**.
 
-- Minggu uji pertama (`--cutoff`): TODO
-- Jumlah minggu uji: TODO
-- Metrik: MAE dan RMSE per minggu
+- Dataset: `dataset_booking_kebaya_final` (tim Data Science, 28 Nov 2026), latih dari data asli saja
+- Minggu uji pertama (`--cutoff`): 10 Agustus 2026, 10 minggu latih awal
+- Jumlah minggu uji: 13, tiga di antaranya memuat wisuda
+- Metrik: MAE dan RMSE per minggu, ditambah MAE yang dipisah untuk minggu biasa dan minggu wisuda
 
-| Model | MAE | RMSE | Catatan |
-|---|---|---|---|
-| Pembanding: rata-rata minggu sebelumnya | TODO | TODO | Tanpa model |
-| Pembanding: sama dengan minggu lalu | TODO | TODO | Tanpa model |
-| Ridge | TODO | TODO | |
-| Random Forest | TODO | TODO | |
+| Model | MAE | RMSE | MAE minggu biasa | MAE minggu wisuda |
+|---|---|---|---|---|
+| Pembanding: rata-rata minggu sebelumnya | TODO | TODO | TODO | TODO |
+| Pembanding: sama dengan minggu lalu | TODO | TODO | TODO | TODO |
+| Ridge (`n_acara`) | TODO | TODO | TODO | TODO |
+| Random Forest (`n_acara`) | TODO | TODO | TODO | TODO |
 
-Kalau model tidak mengalahkan kedua pembanding, tulis apa adanya beserta sebabnya. Itu temuan
-yang sah, dan menyembunyikannya melanggar aturan program.
+Tabel ini, model yang dipilih, dan analisis kesalahannya diisi di PR hasil latih (#31).
+Aturan pemilihan ditetapkan sebelum evaluasi: **model dengan MAE evaluasi bergulir terkecil**.
 
-**Model yang dipilih:** TODO, beserta alasannya.
+**Model yang dipilih:** TODO (#31).
 
 Jalankan ulang perbandingan ini dengan:
 
@@ -182,16 +191,17 @@ ulang pada **semua** minggu sebelum disimpan, supaya model yang di-deploy juga b
 minggu terbaru. `maeValidasi` tetap berasal dari evaluasi sebelum pelatihan ulang. Tambahkan
 `--tanpa-refit` untuk menyimpan model versi evaluasi saja.
 
-Proporsi ukuran untuk memecah prediksi bulanan dihitung dari kolom `perkiraan_ukuran`
-pada baris yang dipelajari model final (ubah dengan `--kolom-ukuran`). **TODO:** pastikan ke tim Data Science
-apakah kolom lingkar dada pada data asli memang dari spreadsheet owner atau dilengkapi
-tim (dataset punya kolom `atribut_dilengkapi`). Kalau dilengkapi tim, tulis di sini bahwa
-pecahan per ukuran berasal dari atribut buatan tim.
+**Prediksi hanya berupa total bulanan, tidak dipecah per ukuran** (`sizeBreakdown:
+"tidak_tersedia"`, keputusan tim di kontrak v0.6). Lingkar dada di semua baris dataset,
+termasuk baris asli, dibuat tim Data Science karena spreadsheet owner tidak memuatnya. Pecahan
+per ukuran dari data itu hanya simulasi, dan menampilkannya sebagai saran stok per ukuran
+akan menyajikan data buatan tim seolah-olah pola pelanggan sungguhan. Jika kelak ada data
+ukuran dari catatan owner, pecahan bisa diaktifkan lagi dengan `--kolom-ukuran <kolom>`.
 
 Opsi `--sumber semua` melatih model dari data asli ditambah data contoh; evaluasi tetap
-memakai data asli. Pada dataset draf, data contoh membuat MAE pada data asli hampir dua kali
-lipat, karena polanya (merata sepanjang minggu) berbeda dari pola asli (bergerombol pada minggu
-acara). Karena itu bawaannya `--sumber asli`. Jalankan ulang perbandingan ini dengan dataset final.
+memakai data asli. Data contoh tersebar merata dan tidak mengikuti hari wisuda, sehingga
+menambahkannya merusak prediksi pada data asli (angkanya di hasil latih #31). Karena itu
+bawaannya `--sumber asli`.
 
 ---
 
@@ -233,11 +243,12 @@ curl -X POST http://127.0.0.1:8000/v1/predict/demand \
 
 **Cara prediksi bulanan dihitung.** Model dilatih per minggu karena data asli terlalu
 sedikit untuk dilatih per bulan. Angka bulanan adalah jumlah prediksi mingguan untuk
-minggu-minggu yang Seninnya jatuh di bulan itu. Angka per ukuran **bukan** keluaran
-model: total bulanan dipecah memakai proporsi ukuran historis dari data latih, dan
-response menandainya lewat `sizeBreakdown: "proporsi_historis"`.
+minggu-minggu yang **hari Kamisnya** jatuh di bulan itu. Respons hanya berisi total
+(`sizeBreakdown: "tidak_tersedia"`, satu baris `TOTAL`), karena data ukuran di dataset dibuat
+tim (lihat bagian 4).
 
-`note` bernilai `null`, kecuali bulan target tidak ada di data asli yang dipelajari model.
+`note` bernilai `null` untuk bulan di dalam periode data asli. Untuk bulan di luar periode itu,
+`note` menyebut wisuda mana yang ikut dihitung, atau bahwa belum ada jadwal wisuda yang diketahui.
 Dalam kasus itu `note` berisi peringatan bahwa angkanya hanya gambaran kasar. Jika kolom
 ukuran tidak tersedia saat pelatihan, `sizeBreakdown` bernilai `tidak_tersedia` dan
 `predictions` hanya berisi satu baris `TOTAL`.
@@ -252,9 +263,8 @@ Variabel lingkungan di Render:
 | `ALLOW_STUB` | `false` begitu `models/model.joblib` sudah di-commit | Supaya angka tiruan tidak pernah muncul saat demo. Kalau model hilang atau gagal dimuat, prediksi menjawab 503 dan halaman admin menampilkan "Prediksi sedang tidak tersedia" |
 
 **Berkas model ikut di-commit.** Render mengambil kode dari GitHub, jadi `models/model.joblib`
-dan `models/metrics.json` disimpan di repositori. Isinya hanya koefisien model, proporsi
-ukuran, dan ringkasan evaluasi dari jumlah pemesanan mingguan, tanpa nama atau data per
-pelanggan. Dataset tetap tidak di-commit.
+dan `models/metrics.json` disimpan di repositori. Isinya hanya model yang dipelajari dari
+jumlah pemesanan mingguan dan ringkasan evaluasinya, tanpa nama atau data per pelanggan. Dataset tetap tidak di-commit.
 
 **Kalau model gagal dimuat** (berkas rusak, atau dilatih dengan versi scikit-learn lain),
 layanan tetap menyala: `/v1/size-estimate` berjalan normal, `/v1/health` menampilkan
@@ -305,10 +315,17 @@ Kalau layanan generatif gagal, prediksi tetap tampil.
 - Hasil prototype ini untuk demonstrasi dan validasi, bukan sistem operasional.
 - Data asli hanya mencakup sekitar lima bulan, sehingga pola musiman setahun belum dapat
   dipelajari model.
-- Lonjakan pemesanan pada minggu acara sulit diprediksi tanpa informasi jadwal acara. Selama
-  `config/event_weeks.json` kosong, model hanya mengandalkan bulan.
-- Untuk bulan yang tidak ada di data asli, layanan tetap memberi angka, tetapi menyertakan
-  `note` bahwa angkanya hanya gambaran kasar.
+- Prediksi hanya sebaik kalender wisudanya. Wisuda yang belum tercatat di
+  `config/event_days.json` tidak ikut terhitung, jadi kalender perlu diperbarui setiap owner
+  atau kampus mengumumkan jadwal baru.
+- Data asli baru memuat 4 minggu wisuda, dan ukuran tiap wisuda berbeda menurut kampus.
+  Model masih meleset besar pada minggu dengan beberapa wisuda sekaligus.
+- Untuk bulan di luar periode data asli, layanan tetap memberi angka, tetapi `note`
+  menyebut wisuda mana yang ikut dihitung dan bahwa angkanya hanya gambaran kasar.
+- Di data asli ada 26 pasang catatan dengan kode kebaya sama dan masa sewa tumpang tindih,
+  semuanya di minggu wisuda 4 sampai 8 November. Menurut owner, itu salah pencatatan (kebaya
+  ditukar saat pengambilan tetapi catatannya tidak diperbarui), bukan dua kebaya yang dipakai
+  bersamaan. Jumlah pemesanan per minggu tidak terpengaruh.
 - Sebagian dataset adalah data contoh buatan tim; metrik yang dilaporkan berasal dari
   data asli, dan data contoh tidak dipakai untuk menyimpulkan kondisi usaha.
 - Perkiraan ukuran adalah aturan berbasis tabel, bukan model yang dilatih.
@@ -323,7 +340,7 @@ Folder ini (`ml-service/`) berisi seluruh bagian jalur AI:
 ```
 app/        layanan FastAPI (endpoint, skema, error, keamanan)
 src/        preprocessing, aturan ukuran, skrip pelatihan, pemeriksa dataset
-config/     tabel ukuran dan kalender minggu acara (bisa diganti tanpa ubah kode)
+config/     tabel ukuran dan kalender wisuda dari owner (bisa diganti tanpa ubah kode)
 models/     model.joblib dan metrics.json hasil pelatihan (di-commit untuk Render)
 tests/      uji layanan dan pemeriksa dataset
 ```

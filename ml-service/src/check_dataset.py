@@ -264,7 +264,8 @@ def cek_bentrok(df: pd.DataFrame) -> list[Temuan]:
                     f"{n_asli} baris data asli memakai kode kebaya yang sama dengan blok sewa tumpang tindih",
                     [
                         f"Blok sewa dari {sumber_blok}.",
-                        "Kemungkinan satu kode kebaya punya lebih dari satu potong. Tanyakan ke owner.",
+                        "Menurut owner (28 Nov 2026), satu kode = satu potong dan kebaya tidak bisa "
+                        "disewa lagi sebelum dilaundry, jadi ini salah catat. Jumlah per minggu tidak terpengaruh.",
                         _contoh_id(df, bentrok & asli),
                     ],
                 )
@@ -362,7 +363,8 @@ def cek_mingguan_asli(df: pd.DataFrame) -> list[Temuan]:
                 f"{len(nol)} minggu data asli tanpa pemesanan",
                 [
                     "Senin awal minggu: " + ", ".join(f"{d:%Y-%m-%d}" for d in nol.index),
-                    "Pastikan ke Data Science: memang tidak ada pesanan, atau tidak tercatat?",
+                    "Cek ke sumber: memang sepi, atau pesanannya menggumpal di hari lain "
+                    "(Juli 2026: seluruh 48 pesanan bertanggal 29 Juli, hari wisuda UBB).",
                 ],
             )
         )

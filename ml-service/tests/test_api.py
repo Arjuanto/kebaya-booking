@@ -10,7 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.main as main_mod
-from app.main import NOTE_BULAN_TANPA_DATA_ASLI, app
+import pandas as pd
+
+from app.main import app
 
 
 KUNCI_UJI = "kunci-uji"
@@ -199,10 +201,15 @@ def test_endpoint_tidak_ada_404(client):
 # ---------- jalur model sungguhan (pipeline tiruan) ----------
 
 class PipelineTiruan:
-    """Selalu memprediksi 1 pemesanan per minggu, supaya hasil bulanan mudah dihitung."""
+    """Memprediksi 1 pemesanan per minggu ditambah 1 per hari wisuda, supaya hasil bulanan
+    mudah dihitung dan terlihat wisuda mana yang ikut masuk bulan itu."""
 
     def predict(self, X):
-        return np.ones(len(X))
+        return np.ones(len(X)) + X["n_acara"].to_numpy()
+
+
+def acara(tanggal, nama):
+    return {"tanggal": pd.Timestamp(tanggal), "acara": nama, "sumber": "uji"}
 
 
 @pytest.fixture
@@ -211,37 +218,67 @@ def client_model(client):
     main_mod.state["meta"] = {
         "name": "ridge",
         "version": "1.0.0",
-        "mae_validasi": 6.8,
+        "mae_validasi": 4.3,
         "data_source": "asli",
         "size_proportions": {"M": 0.5, "S": 0.25, "L": 0.25},
-        "bulan_data_asli": [6, 7, 8, 9, 10, 11],
+        "bulan_data_asli": ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"],
     }
+    lama = main_mod.state["event_days"]
+    main_mod.state["event_days"] = [
+        acara("2026-11-04", "Wisuda IAIN"),
+        acara("2026-12-02", "Wisuda Poltekkes"),  # minggu 30 Nov-6 Des, Kamisnya 3 Des
+        acara("2026-12-29", "Wisuda Unmuh"),
+    ]
     yield client
     main_mod.state["pipeline"] = None
     main_mod.state["meta"] = None
+    main_mod.state["event_days"] = lama
+
+
+def prediksi(c, bulan):
+    return c.post("/v1/predict/demand", json={"targetMonth": bulan}).json()
 
 
 def test_predict_jumlah_mingguan_per_bulan(client_model):
-    # Oktober 2026 punya 4 hari Senin (5, 12, 19, 26), jadi totalnya 4 x 1 pemesanan.
-    body = client_model.post("/v1/predict/demand", json={"targetMonth": "2026-10"}).json()
-    assert body["totalPredicted"] == 4.0
+    # Minggu November 2026 menurut hari Kamis: 2, 9, 16, 23 Nov (minggu 30 Nov masuk Desember).
+    # 4 minggu x 1 + 1 wisuda (4 Nov) = 5.
+    body = prediksi(client_model, "2026-11")
+    assert body["totalPredicted"] == 5.0
     assert body["sizeBreakdown"] == "proporsi_historis"
-    assert body["model"]["maeValidasi"] == 6.8
+    assert body["model"]["maeValidasi"] == 4.3
     assert body["dataSource"] == "asli"
     per_ukuran = {p["size"]: p["predictedCount"] for p in body["predictions"]}
-    assert per_ukuran == {"S": 1.0, "M": 2.0, "L": 1.0}
+    assert per_ukuran == {"S": 1.2, "M": 2.5, "L": 1.2}
     # Urutan mengikuti tabel ukuran (kecil ke besar), bukan urutan proporsi.
     assert [p["size"] for p in body["predictions"]] == ["S", "M", "L"]
 
 
+def test_wisuda_awal_bulan_terhitung_di_bulan_itu(client_model):
+    # Desember 2026: minggu 30 Nov, 7, 14, 21, 28 Des = 5 minggu, ditambah wisuda 2 dan 29 Des.
+    assert prediksi(client_model, "2026-12")["totalPredicted"] == 7.0
+
+
 def test_predict_note_null_untuk_bulan_yang_ada_di_data_asli(client_model):
-    body = client_model.post("/v1/predict/demand", json={"targetMonth": "2026-10"}).json()
-    assert body["note"] is None
+    assert prediksi(client_model, "2026-10")["note"] is None
 
 
-def test_predict_note_terisi_untuk_bulan_tanpa_data_asli(client_model):
-    body = client_model.post("/v1/predict/demand", json={"targetMonth": "2026-12"}).json()
-    assert body["note"] == NOTE_BULAN_TANPA_DATA_ASLI
+def test_note_menyebut_wisuda_yang_diketahui(client_model):
+    note = prediksi(client_model, "2026-12")["note"]
+    assert "di luar periode data asli" in note
+    assert "Wisuda Poltekkes (2 Desember)" in note and "Wisuda Unmuh (29 Desember)" in note
+    assert "gambaran kasar" in note
+
+
+def test_note_bulan_tanpa_jadwal_wisuda(client_model):
+    note = prediksi(client_model, "2027-03")["note"]
+    assert "belum ada jadwal wisuda" in note
+    assert "gambaran kasar" in note
+
+
+def test_note_model_lama_dengan_nomor_bulan(client_model):
+    main_mod.state["meta"]["bulan_data_asli"] = [6, 7, 8, 9, 10, 11]
+    assert prediksi(client_model, "2026-10")["note"] is None
+    assert prediksi(client_model, "2026-12")["note"] is not None
 
 
 # ---------- berkas model rusak ----------

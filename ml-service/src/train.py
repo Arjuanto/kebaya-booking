@@ -40,14 +40,14 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import StandardScaler
 
 from src.preprocessing import (
     FEATURE_COLUMNS,
     TARGET_COLUMN,
     add_features,
     load_bookings,
-    load_event_weeks,
+    load_event_days,
     to_weekly,
 )
 
@@ -61,13 +61,13 @@ BASELINES = ("baseline_rata_rata", "baseline_minggu_lalu")
 def build_preprocessor() -> ColumnTransformer:
     """Preprocessing yang dipelajari HANYA dari data latih.
 
-    - bulan diperlakukan sebagai kategori (Januari bukan "lebih kecil" dari Desember),
-    - penanda minggu acara diskalakan agar Ridge tidak timpang antar fitur.
+    Fitur satu-satunya, n_acara (jumlah hari wisuda dalam minggu itu), diskalakan supaya
+    penalti Ridge tidak bergantung pada satuan fitur. Rata-rata dan simpangan bakunya
+    dihitung ulang di setiap langkah evaluasi bergulir dari minggu latih saja.
     """
     return ColumnTransformer(
         transformers=[
-            ("bulan", OneHotEncoder(handle_unknown="ignore"), ["bulan"]),
-            ("numerik", StandardScaler(), ["is_event_week"]),
+            ("numerik", StandardScaler(), FEATURE_COLUMNS),
         ]
     )
 
@@ -120,7 +120,15 @@ def rolling_evaluation(
             preds[name].append(max(0.0, float(fitted.predict(X_query)[0])))
 
     y_true = test_weeks[TARGET_COLUMN].to_numpy()
-    results = {name: evaluate(y_true, np.array(p)) for name, p in preds.items()}
+    acara = test_weeks["n_acara"].to_numpy() > 0
+    results = {}
+    for name, p in preds.items():
+        p = np.array(p)
+        r = evaluate(y_true, p)
+        # MAE gabungan menyembunyikan perbedaan besar antara minggu biasa dan minggu wisuda.
+        r["mae_minggu_biasa"] = round(float(np.abs(y_true - p)[~acara].mean()), 3) if (~acara).any() else None
+        r["mae_minggu_acara"] = round(float(np.abs(y_true - p)[acara].mean()), 3) if acara.any() else None
+        results[name] = r
     return results, len(test_weeks)
 
 
@@ -140,8 +148,12 @@ def main() -> None:
     )
     parser.add_argument(
         "--kolom-ukuran",
-        default="perkiraan_ukuran",
-        help="Kolom ukuran untuk memecah prediksi bulanan per ukuran (proporsi historis).",
+        default=None,
+        help=(
+            "Kolom ukuran untuk memecah prediksi bulanan per ukuran (proporsi historis). "
+            "Bawaannya TIDAK dipecah: ukuran di dataset sekarang dibuat tim, bukan dari catatan "
+            "owner (keputusan tim, kontrak v0.6). Isi hanya jika kolom ukuran berasal dari data asli."
+        ),
     )
     parser.add_argument(
         "--tanpa-refit",
@@ -153,7 +165,7 @@ def main() -> None:
     cutoff = pd.Timestamp(args.cutoff)
 
     bookings = load_bookings(args.data)
-    events = load_event_weeks()
+    events = load_event_days()
 
     # Evaluasi selalu pada data asli: angka dari data contoh tidak mewakili usaha UMKM.
     weekly_asli = add_features(to_weekly(bookings, only_origin="asli"), events)
@@ -178,20 +190,29 @@ def main() -> None:
     else:
         baris_final = baris_latih
 
-    # Bulan kalender yang benar-benar ada di data asli yang dipelajari model final.
-    # Dipakai layanan untuk memberi catatan saat bulan target tidak ada di data asli.
+    # Bulan (YYYY-MM) yang benar-benar ada di data asli yang dipelajari model final.
+    # Dipakai layanan untuk memberi catatan saat bulan target di luar periode data asli.
     asli_final = baris_final[baris_final["asal_data"] == "asli"]
-    bulan_data_asli = sorted(int(b) for b in asli_final["tanggal_pemakaian"].dt.month.unique())
+    bulan_data_asli = sorted(asli_final["tanggal_pemakaian"].dt.strftime("%Y-%m").unique().tolist())
+    n_acara_latih = int(weekly_full["n_acara"].sum())
+    if n_acara_latih == 0:
+        print(
+            "PERHATIAN: tidak ada hari acara di config/event_days.json yang jatuh di periode latih; "
+            "model tidak bisa mempelajari lonjakan wisuda."
+        )
 
     # Proporsi ukuran historis untuk memecah prediksi bulanan per ukuran.
     # Ini BUKAN keluaran model dan tidak ikut dievaluasi MAE, jadi aman dihitung dari baris final.
-    if args.kolom_ukuran in baris_final.columns and not baris_final.empty:
+    # Tanpa proporsi, layanan menjawab sizeBreakdown "tidak_tersedia" (hanya total).
+    size_proportions = {}
+    if args.kolom_ukuran is None:
+        print("Prediksi tidak dipecah per ukuran (bawaan): layanan hanya mengirim total bulanan.")
+    elif args.kolom_ukuran in baris_final.columns and not baris_final.empty:
         size_proportions = {
             str(k): round(float(v), 4)
             for k, v in baris_final[args.kolom_ukuran].value_counts(normalize=True).items()
         }
     else:
-        size_proportions = {}
         print(f"PERHATIAN: kolom '{args.kolom_ukuran}' tidak ada; prediksi tidak dipecah per ukuran.")
 
     candidates = build_candidates()
@@ -217,10 +238,12 @@ def main() -> None:
         f"\nEvaluasi bergulir: {n_uji} minggu uji, latih awal {n_latih_awal} minggu, "
         f"sumber latih: {args.sumber}\n"
     )
-    print("| Model | MAE | RMSE |")
-    print("|---|---|---|")
+    n_uji_acara = int((weekly_asli[weekly_asli["week_start"] >= cutoff]["n_acara"] > 0).sum())
+    print(f"Minggu uji yang memuat wisuda: {n_uji_acara}\n")
+    print("| Model | MAE | RMSE | MAE minggu biasa | MAE minggu wisuda |")
+    print("|---|---|---|---|---|")
     for name, m in results.items():
-        print(f"| {name} | {m['mae']} | {m['rmse']} |")
+        print(f"| {name} | {m['mae']} | {m['rmse']} | {m['mae_minggu_biasa']} | {m['mae_minggu_acara']} |")
     print(f"\nModel terbaik menurut MAE: {best_name}")
     if args.tanpa_refit:
         print(f"Model disimpan TANPA pelatihan ulang ({n_minggu_final} minggu sampai cutoff).")
@@ -250,6 +273,7 @@ def main() -> None:
         "n_minggu_final": int(n_minggu_final),
         "bulan_data_asli": bulan_data_asli,
         "fitur": FEATURE_COLUMNS,
+        "n_hari_acara_di_periode_latih": n_acara_latih,
         "dilatih_pada": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
 

@@ -6,7 +6,7 @@ salah harus membuat tes gagal, termasuk bila perilaku pandas berubah di versi la
 
 import pandas as pd
 
-from src.preprocessing import mondays_in_month, to_weekly
+from src.preprocessing import add_features, load_event_days, month_of_week, to_weekly, weeks_in_month
 
 
 def test_minggu_dimulai_senin_dan_minggu_kosong_bernilai_nol():
@@ -44,6 +44,30 @@ def test_hanya_data_asli():
     assert to_weekly(df, only_origin="asli")["n_bookings"].tolist() == [2]
 
 
-def test_senin_dalam_bulan():
-    assert [d.day for d in mondays_in_month("2026-11")] == [2, 9, 16, 23, 30]
-    assert [d.day for d in mondays_in_month("2026-10")] == [5, 12, 19, 26]
+def test_minggu_dihitung_ke_bulan_hari_kamisnya():
+    # 30 Nov-6 Des 2026: Kamisnya 3 Desember, jadi masuk Desember.
+    assert [d.day for d in weeks_in_month("2026-11")] == [2, 9, 16, 23]
+    assert [d.strftime("%m-%d") for d in weeks_in_month("2026-12")] == ["11-30", "12-07", "12-14", "12-21", "12-28"]
+    assert [d.strftime("%m-%d") for d in weeks_in_month("2026-10")][0] == "09-28"
+    assert month_of_week(pd.Timestamp("2026-11-30")) == "2026-12"
+    # Setiap minggu terhitung tepat satu kali sepanjang tahun.
+    semua = [d for b in range(1, 13) for d in weeks_in_month(f"2026-{b:02d}")]
+    assert len(semua) == len(set(semua)) == 53
+
+
+def test_n_acara_menghitung_hari_wisuda_per_minggu():
+    acara = [
+        {"tanggal": pd.Timestamp(t), "acara": "x", "sumber": "uji"}
+        for t in ["2026-11-04", "2026-11-05", "2026-11-08", "2026-11-09"]
+    ]
+    weekly = pd.DataFrame({"week_start": pd.to_datetime(["2026-10-26", "2026-11-02", "2026-11-09"])})
+    # Minggu 8 Nov (hari Minggu) masih minggu 2 Nov; Senin 9 Nov masuk minggu berikutnya.
+    assert add_features(weekly, acara)["n_acara"].tolist() == [0, 3, 1]
+    assert add_features(weekly, None)["n_acara"].tolist() == [0, 0, 0]
+
+
+def test_kalender_owner_terbaca_dan_bersumber():
+    acara = load_event_days()
+    assert acara, "config/event_days.json kosong"
+    assert all(e["sumber"] for e in acara), "setiap hari acara wajib punya sumber"
+    assert [e["tanggal"] for e in acara] == sorted(e["tanggal"] for e in acara)

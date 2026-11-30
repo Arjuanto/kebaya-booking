@@ -1,0 +1,17 @@
+{
+  "sumber": "OWNER. Tanggal dan kampus dikonfirmasi owner Sewa Kebaya By Ariegunarti lewat WhatsApp, 28 Nov 2026. Owner juga menyatakan tanggal di catatan pemesanan adalah tanggal kebaya dipakai.",
+  "catatan": "Hanya isi dengan jadwal dari sumber nyata (owner atau pengumuman resmi kampus), dan tulis sumbernya per baris. Fitur model = jumlah hari acara dalam satu minggu (Senin-Minggu). Untuk prediksi bulan depan, wisuda yang belum tercatat di sini tidak ikut terhitung.",
+  "event_days": [
+    { "tanggal": "2026-07-29", "acara": "Wisuda UBB", "sumber": "owner, 28 Nov 2026" },
+    { "tanggal": "2026-10-17", "acara": "Wisuda AMIK", "sumber": "owner, 28 Nov 2026" },
+    { "tanggal": "2026-10-29", "acara": "Wisuda ICI", "sumber": "owner, 28 Nov 2026" },
+    { "tanggal": "2026-11-04", "acara": "Wisuda IAIN", "sumber": "owner, 28 Nov 2026" },
+    { "tanggal": "2026-11-05", "acara": "Wisuda UBB", "sumber": "owner, 28 Nov 2026" },
+    { "tanggal": "2026-11-07", "acara": "Wisuda Pertiba", "sumber": "owner, 28 Nov 2026" },
+    { "tanggal": "2026-11-08", "acara": "Wisuda UT", "sumber": "owner, 28 Nov 2026" },
+    { "tanggal": "2026-12-02", "acara": "Wisuda Poltekkes", "sumber": "owner, 28 Nov 2026 (jadwal mendatang)" },
+    { "tanggal": "2026-12-12", "acara": "Wisuda Stipol", "sumber": "owner, 28 Nov 2026 (jadwal mendatang)" },
+    { "tanggal": "2026-12-29", "acara": "Wisuda Unmuh", "sumber": "owner, 28 Nov 2026 (jadwal mendatang)" },
+    { "tanggal": "2027-02-03", "acara": "Wisuda UBB", "sumber": "owner, 28 Nov 2026 (jadwal mendatang)" }
+  ]
+}

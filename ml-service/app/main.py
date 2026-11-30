@@ -39,7 +39,13 @@ from app.schemas import (
     SizeResponse,
 )
 from app.security import verify_api_key
-from src.preprocessing import features_for_weeks, load_event_weeks, mondays_in_month
+from src.preprocessing import (
+    features_for_weeks,
+    load_event_days,
+    month_of_week,
+    week_start,
+    weeks_in_month,
+)
 from src.size_rule import SizeTable
 
 try:  # .env hanya untuk pengembangan lokal; di Render variabel diisi lewat dashboard.
@@ -62,10 +68,45 @@ STUB_NOTE = (
 # Angka tiruan per ukuran, hanya dipakai selama model belum ada.
 STUB_COUNTS = {"S": 3.0, "M": 8.0, "L": 6.0, "XL": 2.0}
 
-NOTE_BULAN_TANPA_DATA_ASLI = (
-    "Bulan ini tidak ada di data asli UMKM, jadi angkanya bersandar pada pola bulan lain "
-    "atau data contoh. Anggap sebagai gambaran kasar, bukan perkiraan yang bisa diandalkan."
-)
+BULAN = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+]
+
+
+def _tanggal(t) -> str:
+    return f"{t.day} {BULAN[t.month - 1]}"
+
+
+def susun_note(target_month: str, bulan_data_asli: list | None, acara_bulan: list[dict]) -> str | None:
+    """Catatan untuk admin (kontrak 5). null untuk bulan yang ada di data asli.
+
+    Untuk bulan di luar data asli, model hanya tahu dua hal: permintaan minggu biasa dan
+    wisuda yang tercatat di config/event_days.json. Catatan menyebut wisuda mana yang
+    ikut dihitung, supaya admin tahu wisuda lain di bulan itu belum terhitung.
+    Frasa "gambaran kasar" sengaja dipertahankan: pemeriksaan ringkasan AI (#33) memakainya.
+    """
+    if bulan_data_asli is None:
+        return None
+    # Model lama menyimpan nomor bulan (6, 7, ...); model baru menyimpan "YYYY-MM".
+    if all(isinstance(b, int) for b in bulan_data_asli):
+        ada = int(target_month[5:7]) in bulan_data_asli
+    else:
+        ada = target_month in bulan_data_asli
+    if ada:
+        return None
+    if acara_bulan:
+        daftar = ", ".join(f"{e['acara']} ({_tanggal(e['tanggal'])})" for e in acara_bulan)
+        return (
+            "Bulan ini di luar periode data asli UMKM. Angkanya dihitung dari pola minggu biasa "
+            f"ditambah wisuda yang sudah diketahui dari owner: {daftar}. Wisuda lain yang belum "
+            "tercatat tidak ikut terhitung. Anggap sebagai gambaran kasar."
+        )
+    return (
+        "Bulan ini di luar periode data asli UMKM dan belum ada jadwal wisuda yang diketahui, "
+        "jadi angkanya hanya perkiraan minggu biasa tanpa lonjakan wisuda. Anggap sebagai "
+        "gambaran kasar."
+    )
 
 log = logging.getLogger("ml-service")
 
@@ -74,7 +115,7 @@ state: dict = {
     "meta": None,
     "model_gagal": False,
     "size_table": None,
-    "event_weeks": set(),
+    "event_days": [],
 }
 
 
@@ -108,7 +149,7 @@ async def lifespan(app: FastAPI):
     # Model dimuat sekali saat layanan menyala, bukan setiap permintaan.
     load_model(MODEL_PATH)
     state["size_table"] = SizeTable()
-    state["event_weeks"] = load_event_weeks()
+    state["event_days"] = load_event_days()
     if not os.getenv("API_KEY"):
         log.error("API_KEY belum diisi; semua endpoint selain /v1/health akan menjawab 401.")
     yield
@@ -175,9 +216,9 @@ async def size_estimate(req: SizeRequest) -> SizeResponse:
 async def predict_demand(req: PredictRequest) -> PredictResponse:
     """Prediksi jumlah pemesanan untuk satu bulan.
 
-    Model dilatih per minggu; angka bulanan adalah jumlah prediksi mingguan pada bulan
-    itu. Angka per ukuran BUKAN keluaran model, melainkan total yang dipecah memakai
-    proporsi ukuran historis (lihat field sizeBreakdown).
+    Model dilatih per minggu; angka bulanan adalah jumlah prediksi mingguan untuk minggu
+    yang hari Kamisnya jatuh di bulan itu. Model final hanya mengirim total (sizeBreakdown "tidak_tersedia"). Pecahan per ukuran
+    hanya muncul bila model dilatih dengan --kolom-ukuran, dan itu BUKAN keluaran model.
     """
     pipeline = state.get("pipeline")
 
@@ -195,8 +236,9 @@ async def predict_demand(req: PredictRequest) -> PredictResponse:
         )
 
     meta = state.get("meta") or {}
-    weeks = mondays_in_month(req.target_month)
-    X = features_for_weeks(weeks, state.get("event_weeks"))
+    weeks = weeks_in_month(req.target_month)
+    event_days = state.get("event_days") or []
+    X = features_for_weeks(weeks, event_days)
     # Jumlah pemesanan tidak mungkin negatif.
     total = float(sum(max(0.0, float(p)) for p in pipeline.predict(X)))
 
@@ -215,10 +257,8 @@ async def predict_demand(req: PredictRequest) -> PredictResponse:
         breakdown = "tidak_tersedia"
 
     # Kontrak v0.5: note hanya diisi bila ada hal yang perlu diketahui admin, selain itu null.
-    note = None
-    bulan_asli = meta.get("bulan_data_asli")
-    if bulan_asli is not None and int(req.target_month[5:7]) not in bulan_asli:
-        note = NOTE_BULAN_TANPA_DATA_ASLI
+    acara_bulan = [e for e in event_days if month_of_week(week_start(e["tanggal"])) == req.target_month]
+    note = susun_note(req.target_month, meta.get("bulan_data_asli"), acara_bulan)
 
     return PredictResponse(
         target_month=req.target_month,
