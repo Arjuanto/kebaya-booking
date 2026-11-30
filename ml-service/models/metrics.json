@@ -1,0 +1,58 @@
+{
+  "perbandingan": {
+    "baseline_rata_rata": {
+      "mae": 13.519,
+      "rmse": 26.523,
+      "mae_minggu_biasa": 3.368,
+      "mae_minggu_acara": 47.357
+    },
+    "baseline_minggu_lalu": {
+      "mae": 11.923,
+      "rmse": 20.436,
+      "mae_minggu_biasa": 3.9,
+      "mae_minggu_acara": 38.667
+    },
+    "ridge": {
+      "mae": 7.476,
+      "rmse": 14.853,
+      "mae_minggu_biasa": 1.854,
+      "mae_minggu_acara": 26.215
+    },
+    "random_forest": {
+      "mae": 7.228,
+      "rmse": 15.859,
+      "mae_minggu_biasa": 1.897,
+      "mae_minggu_acara": 24.996
+    }
+  },
+  "meta": {
+    "name": "random_forest",
+    "version": "1.0.0",
+    "mae_validasi": 7.228,
+    "rmse_validasi": 15.859,
+    "metode_evaluasi": "bergulir: latih semua minggu sebelumnya, prediksi 1 minggu berikutnya",
+    "data_note": "Dilatih dan dievaluasi dari data asli UMKM saja.",
+    "data_source": "asli",
+    "size_proportions": {},
+    "kolom_ukuran": null,
+    "sumber_latih": "asli",
+    "cutoff": "2026-08-10",
+    "n_minggu_latih_awal": 10,
+    "n_minggu_uji": 13,
+    "refit_semua_data": true,
+    "n_minggu_final": 23,
+    "bulan_data_asli": [
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11"
+    ],
+    "fitur": [
+      "n_acara"
+    ],
+    "n_hari_acara_di_periode_latih": 7,
+    "dilatih_pada": "2026-11-30T04:04:19+00:00"
+  }
+}

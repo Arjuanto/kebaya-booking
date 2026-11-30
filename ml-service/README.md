@@ -170,15 +170,33 @@ depan. Metrik selalu dihitung pada **data asli**.
 
 | Model | MAE | RMSE | MAE minggu biasa | MAE minggu wisuda |
 |---|---|---|---|---|
-| Pembanding: rata-rata minggu sebelumnya | TODO | TODO | TODO | TODO |
-| Pembanding: sama dengan minggu lalu | TODO | TODO | TODO | TODO |
-| Ridge (`n_acara`) | TODO | TODO | TODO | TODO |
-| Random Forest (`n_acara`) | TODO | TODO | TODO | TODO |
+| Pembanding: rata-rata minggu sebelumnya | 13,52 | 26,52 | 3,37 | 47,36 |
+| Pembanding: sama dengan minggu lalu | 11,92 | 20,44 | 3,90 | 38,67 |
+| Ridge (`n_acara`) | 7,48 | 14,85 | 1,85 | 26,21 |
+| **Random Forest (`n_acara`)** | **7,23** | 15,86 | 1,90 | 25,00 |
+| Ridge dengan fitur bulan (rancangan sebelumnya) | 13,52 | 26,47 | 3,32 | 47,52 |
 
-Tabel ini, model yang dipilih, dan analisis kesalahannya diisi di PR hasil latih (#31).
-Aturan pemilihan ditetapkan sebelum evaluasi: **model dengan MAE evaluasi bergulir terkecil**.
+**Model yang dipilih: Random Forest**, karena MAE evaluasi bergulirnya paling kecil. Aturan
+"pilih MAE terkecil" ditetapkan sebelum evaluasi. Selisihnya dengan Ridge kecil; keduanya
+memangkas MAE sekitar 40% dibanding pembanding terbaik, baik secara keseluruhan maupun pada
+minggu biasa.
 
-**Model yang dipilih:** TODO (#31).
+**Di mana model masih meleset.** Minggu 2 November memuat 4 wisuda sekaligus (IAIN, UBB,
+Pertiba, UT) dengan total 93 pemesanan, sekitar 23 per wisuda, sedangkan sebelumnya model hanya
+pernah melihat minggu dengan 1 wisuda (25 sampai 48 pemesanan). Ridge menganggap setiap wisuda
+menambah jumlah yang sama sehingga menebak 141; Random Forest tidak bisa menebak di luar nilai
+yang pernah dilihat sehingga menebak 38. Ukuran wisuda tiap kampus berbeda, dan 4 minggu wisuda
+belum cukup untuk mempelajari perbedaan itu. Satu pengaturan Ridge (tanpa penskalaan) kebetulan
+memberi MAE 4,33, tetapi **tidak dipilih**: memilihnya setelah melihat data uji sama dengan
+menyetel model memakai data uji.
+
+**Wisuda kedua dalam minggu yang sama belum menambah prediksi.** Model final dilatih ulang pada
+semua minggu, yang hanya memuat minggu dengan 0, 1, dan 4 hari wisuda. Akibatnya prediksi per
+minggu bertingkat: 3,5 pemesanan tanpa wisuda, 38,3 untuk 1 atau 2 hari wisuda, dan 75,5 untuk 3
+hari wisuda atau lebih. Contohnya, kalau owner mencatat wisuda lain di minggu yang sama dengan
+wisuda UBB 3 Februari 2027, prediksi Februari tetap 48,7. Tabel ini dan prediksi tiap minggu uji
+ada di `notebooks/eksplorasi_permintaan.ipynb`, yang disimpan beserta outputnya (hanya angka
+mingguan, tanpa data pelanggan).
 
 Jalankan ulang perbandingan ini dengan:
 
@@ -199,8 +217,8 @@ akan menyajikan data buatan tim seolah-olah pola pelanggan sungguhan. Jika kelak
 ukuran dari catatan owner, pecahan bisa diaktifkan lagi dengan `--kolom-ukuran <kolom>`.
 
 Opsi `--sumber semua` melatih model dari data asli ditambah data contoh; evaluasi tetap
-memakai data asli. Data contoh tersebar merata dan tidak mengikuti hari wisuda, sehingga
-menambahkannya merusak prediksi pada data asli (angkanya di hasil latih #31). Karena itu
+memakai data asli. Pada dataset final, data contoh membuat MAE Random Forest naik dari 7,23
+menjadi 24,01, karena data contoh tersebar merata dan tidak mengikuti hari wisuda. Karena itu
 bawaannya `--sumber asli`.
 
 ---
