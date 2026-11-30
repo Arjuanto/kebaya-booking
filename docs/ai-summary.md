@@ -180,6 +180,7 @@ semua skenario dan catat hasilnya di spreadsheet uji.
 
 | Kejadian | Kode ke website | `ai_summaries.error_code` |
 |---|---|---|
+| `GEMINI_API_KEY` kosong (Gemini tidak dipanggil) | 503 `AI_UNAVAILABLE` | `AI_UNAVAILABLE` |
 | Gemini tidak membalas dalam `AI_TIMEOUT_MS` | 504 `AI_TIMEOUT` | `AI_TIMEOUT` |
 | Gemini HTTP 429 (kuota gratis per menit atau per hari habis; terjadi saat uji putaran 3) | 503 `AI_QUOTA_EXCEEDED` | `AI_QUOTA_EXCEEDED` |
 | Gemini HTTP 400/401/403 (kunci salah atau request ditolak), 5xx, atau gangguan jaringan | 503 `AI_UNAVAILABLE` | `AI_UNAVAILABLE` |

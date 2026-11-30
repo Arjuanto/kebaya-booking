@@ -60,11 +60,13 @@ async function lastSuccess() {
 // Satu panggilan ke Gemini tanpa retry, dibatasi AI_TIMEOUT_MS. Hasilnya { summary } jika jawabannya lolos
 // pemeriksaan, atau { code, reason } jika gagal; reason hanya untuk log backend.
 async function summarize(facts, model) {
+  // Tanpa kunci, Gemini pasti menolak; tidak perlu dipanggil (saran review Ilham di PR #43).
+  if (!process.env.GEMINI_API_KEY) return { code: 'AI_UNAVAILABLE', reason: 'GEMINI_API_KEY belum diisi' };
   let json;
   try {
     const res = await fetch(`${GEMINI_URL}/${model}:generateContent`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY ?? '' },
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify(buildGeminiRequest(facts)),
       signal: AbortSignal.timeout(Number(process.env.AI_TIMEOUT_MS) || 20000),
     });

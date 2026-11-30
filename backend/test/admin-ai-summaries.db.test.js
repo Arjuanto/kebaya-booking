@@ -233,6 +233,25 @@ describe('ringkasan AI dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_URL
     assert.deepEqual(await savedRows(), [attempt('failed', null, 'AI_UNAVAILABLE')]);
   });
 
+  test('POST saat GEMINI_API_KEY kosong -> 503 AI_UNAVAILABLE tanpa memanggil Gemini', async () => {
+    delete process.env.GEMINI_API_KEY;
+    try {
+      assert.deepEqual(await create(), {
+        status: 503,
+        body: {
+          status: 'error',
+          code: 'AI_UNAVAILABLE',
+          message: 'Layanan AI sedang tidak tersedia, coba lagi nanti.',
+          data: { lastSummary: null },
+        },
+      });
+      assert.equal(gemini.requests.length, 0);
+      assert.deepEqual(await savedRows(), [attempt('failed', null, 'AI_UNAVAILABLE')]);
+    } finally {
+      process.env.GEMINI_API_KEY = 'kunci-gemini-uji';
+    }
+  });
+
   test('POST saat jawaban AI memuat angka karangan -> 503 AI_UNAVAILABLE, jawabannya tidak disimpan', async () => {
     gemini.reply = () => [200, answer(LENGKAP.replace('121,8', '150'))];
 
