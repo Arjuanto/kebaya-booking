@@ -40,6 +40,7 @@ from app.schemas import (
 )
 from app.security import verify_api_key
 from src.preprocessing import (
+    FEATURE_COLUMNS,
     features_for_weeks,
     load_event_days,
     month_of_week,
@@ -78,7 +79,7 @@ def _tanggal(t) -> str:
     return f"{t.day} {BULAN[t.month - 1]}"
 
 
-def susun_note(target_month: str, bulan_data_asli: list | None, acara_bulan: list[dict]) -> str | None:
+def susun_note(target_month: str, bulan_data_asli: list[str] | None, acara_bulan: list[dict]) -> str | None:
     """Catatan untuk admin (kontrak 5). null untuk bulan yang ada di data asli.
 
     Untuk bulan di luar data asli, model hanya tahu dua hal: permintaan minggu biasa dan
@@ -86,14 +87,7 @@ def susun_note(target_month: str, bulan_data_asli: list | None, acara_bulan: lis
     ikut dihitung, supaya admin tahu wisuda lain di bulan itu belum terhitung.
     Frasa "gambaran kasar" sengaja dipertahankan: pemeriksaan ringkasan AI (#33) memakainya.
     """
-    if bulan_data_asli is None:
-        return None
-    # Model lama menyimpan nomor bulan (6, 7, ...); model baru menyimpan "YYYY-MM".
-    if all(isinstance(b, int) for b in bulan_data_asli):
-        ada = int(target_month[5:7]) in bulan_data_asli
-    else:
-        ada = target_month in bulan_data_asli
-    if ada:
+    if bulan_data_asli is None or target_month in bulan_data_asli:
         return None
     if acara_bulan:
         daftar = ", ".join(f"{e['acara']} ({_tanggal(e['tanggal'])})" for e in acara_bulan)
@@ -124,6 +118,10 @@ def load_model(path: Path) -> None:
 
     Perkiraan ukuran tidak membutuhkan model, jadi berkas model yang rusak atau dibuat
     dengan versi scikit-learn lain tidak boleh ikut mematikan /v1/size-estimate.
+
+    Model yang dilatih dengan fitur berbeda dari FEATURE_COLUMNS (misalnya model lama dengan
+    fitur bulan) juga dianggap gagal dimuat. Kalau tidak, /v1/health terlihat sehat padahal
+    setiap prediksi gagal 500 karena kolomnya tidak cocok.
     """
     state["pipeline"], state["meta"], state["model_gagal"] = None, None, False
     if not path.exists():
@@ -139,6 +137,15 @@ def load_model(path: Path) -> None:
             log.warning("Peringatan saat memuat model: %s", w.message)
     except Exception:
         log.exception("Model gagal dimuat dari %s; layanan berjalan tanpa model prediksi.", path)
+        state["model_gagal"] = True
+        return
+    fitur_model = (meta or {}).get("fitur")
+    if fitur_model != FEATURE_COLUMNS:
+        log.error(
+            "Model di %s dilatih dengan fitur %s, sedangkan layanan memakai %s. "
+            "Latih ulang dengan src/train.py; layanan berjalan tanpa model prediksi.",
+            path, fitur_model, FEATURE_COLUMNS,
+        )
         state["model_gagal"] = True
         return
     state["pipeline"], state["meta"] = pipeline, meta

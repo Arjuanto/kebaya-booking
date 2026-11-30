@@ -300,7 +300,7 @@ def cek_ukuran(df: pd.DataFrame, kolom_ukuran: str, tabel: SizeTable) -> list[Te
         hasil.append(
             Temuan(
                 "PERINGATAN",
-                f"{kolom_ukuran} berisi ukuran yang tidak ada di config/size_table.json",
+                f"{kolom_ukuran} berisi ukuran yang tidak ada di tabel ukuran owner ({tabel.version})",
                 [f"nilai: {sorted(nilai[asing].unique())}", _contoh_id(df, asing)],
             )
         )
@@ -331,7 +331,16 @@ def cek_ukuran(df: pd.DataFrame, kolom_ukuran: str, tabel: SizeTable) -> list[Te
         Temuan(
             "PERINGATAN" if beda else "INFO",
             f"Rentang LD per ukuran: dataset vs tabel (versi {tabel.version})",
-            rincian + (["Perbarui config/size_table.json dan naikkan table_version."] if beda else []),
+            rincian
+            + (
+                [
+                    f"Acuannya tabel ukuran owner ({tabel.version}), sedangkan lingkar dada di dataset "
+                    "dibuat tim Data Science. Minta Data Science menghitung ulang kolom ukuran dari "
+                    "ld_cm dengan tabel ini; jangan mengubah config/size_table.json."
+                ]
+                if beda
+                else []
+            ),
         )
     )
     return hasil

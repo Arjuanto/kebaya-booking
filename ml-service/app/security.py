@@ -29,5 +29,7 @@ async def verify_api_key(x_api_key: str | None = Header(default=None)) -> None:
         log.error("API_KEY belum diisi di variabel lingkungan; permintaan berkunci ditolak.")
         raise ApiError(401, "UNAUTHORIZED", "X-API-Key hilang atau salah.")
     # compare_digest: lama perbandingan tidak bergantung pada berapa karakter yang cocok.
-    if x_api_key is None or not secrets.compare_digest(x_api_key, expected):
+    # Dibandingkan sebagai bytes: untuk str, compare_digest menolak karakter non-ASCII dengan
+    # TypeError, sehingga header seperti "X-API-Key: é" berujung 500, bukan 401.
+    if x_api_key is None or not secrets.compare_digest(x_api_key.encode(), expected.encode()):
         raise ApiError(401, "UNAUTHORIZED", "X-API-Key hilang atau salah.")

@@ -178,6 +178,18 @@ def test_api_key_kosong_di_server_menolak_401(monkeypatch):
         assert c.get("/v1/health").status_code == 200
 
 
+def test_api_key_non_ascii_401_bukan_500(client):
+    """compare_digest pada str menolak non-ASCII; harus tetap dijawab 401."""
+    for kunci in ["é", "kunci-ujié", "ключ"]:
+        r = client.post(
+            "/v1/size-estimate",
+            json={"ld": 92, "tb": 160, "bb": 55},
+            headers={"X-API-Key": kunci.encode("utf-8")},
+        )
+        assert r.status_code == 401, kunci
+        assert_format_error(r.json(), "UNAUTHORIZED")
+
+
 def test_api_key_tidak_dikirim_401(client):
     r = client.post(
         "/v1/size-estimate", json={"ld": 92, "tb": 160, "bb": 55}, headers={"X-API-Key": ""}
@@ -275,12 +287,6 @@ def test_note_bulan_tanpa_jadwal_wisuda(client_model):
     assert "gambaran kasar" in note
 
 
-def test_note_model_lama_dengan_nomor_bulan(client_model):
-    main_mod.state["meta"]["bulan_data_asli"] = [6, 7, 8, 9, 10, 11]
-    assert prediksi(client_model, "2026-10")["note"] is None
-    assert prediksi(client_model, "2026-12")["note"] is not None
-
-
 # ---------- berkas model rusak ----------
 
 def test_model_rusak_tidak_mematikan_layanan(monkeypatch, tmp_path):
@@ -302,3 +308,21 @@ def test_model_rusak_tidak_mematikan_layanan(monkeypatch, tmp_path):
         monkeypatch.setattr(main_mod, "ALLOW_STUB", True)
         body = c.post("/v1/predict/demand", json={"targetMonth": "2026-12"}).json()
         assert body["sizeBreakdown"] == "tiruan"
+
+
+def test_model_dengan_fitur_lama_dianggap_gagal_dimuat(monkeypatch, tmp_path):
+    """Model lama (fitur bulan) tidak boleh terlihat sehat lalu gagal 500 saat prediksi."""
+    import joblib
+    from sklearn.dummy import DummyRegressor
+
+    lama = tmp_path / "model.joblib"
+    model = DummyRegressor().fit(pd.DataFrame({"bulan": [6, 7]}), [1, 2])
+    joblib.dump({"pipeline": model, "meta": {"version": "1.0.0", "fitur": ["bulan", "is_event_week"]}}, lama)
+    monkeypatch.setattr(main_mod, "MODEL_PATH", lama)
+    monkeypatch.setattr(main_mod, "ALLOW_STUB", False)
+    monkeypatch.setenv("API_KEY", KUNCI_UJI)
+    with TestClient(app, headers={"X-API-Key": KUNCI_UJI}) as c:
+        assert c.get("/v1/health").json()["models"]["demand"] == "gagal-dimuat"
+        r = c.post("/v1/predict/demand", json={"targetMonth": "2026-12"})
+        assert r.status_code == 503
+        assert_format_error(r.json(), "MODEL_UNAVAILABLE", status="error")
