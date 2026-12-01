@@ -141,10 +141,20 @@ bersih menjadi masukan model.
 
 Pemilihan model dilakukan **manual**, tanpa AutoML.
 
+**Menyiapkan dataset.** Dataset final dari tim DS ada di
+`data/clean/dataset_booking_kebaya_final.xlsx`. Skrip di sini membaca CSV, jadi salin sheet
+`data` ke `data/raw/` (folder ini diabaikan git) dengan pandas, bukan lewat Excel, supaya format
+tanggal dan desimal tidak berubah:
+
+```bash
+pip install openpyxl
+python -c "import os, pandas as pd; os.makedirs('../data/raw', exist_ok=True); pd.read_excel('../data/clean/dataset_booking_kebaya_final.xlsx', sheet_name='data').to_csv('../data/raw/dataset_booking_kebaya_final.csv', index=False)"
+```
+
 **Sebelum melatih, periksa dataset dulu:**
 
 ```bash
-python -m src.check_dataset --data ../data/raw/<berkas>.csv
+python -m src.check_dataset --data ../data/raw/dataset_booking_kebaya_final.csv
 ```
 
 Skrip ini memeriksa kolom wajib, tanggal, nilai `asal_data`, data pribadi (kolom nama,
@@ -201,7 +211,7 @@ mingguan, tanpa data pelanggan).
 Jalankan ulang perbandingan ini dengan:
 
 ```bash
-python -m src.train --data ../data/raw/<berkas>.csv --cutoff 2026-08-10
+python -m src.train --data ../data/raw/dataset_booking_kebaya_final.csv --cutoff 2026-08-10
 ```
 
 Model terbaik dipilih dari evaluasi pada data uji, lalu konfigurasi yang sama dilatih
@@ -242,7 +252,7 @@ Endpoint:
 
 | Endpoint | Kunci | Fungsi |
 |---|---|---|
-| `GET /v1/health` | tidak | Cek layanan hidup. Backend memanggilnya saat menyala dan tiap 10 menit agar layanan tidak tertidur |
+| `GET /v1/health` | tidak | Cek layanan hidup dan versi model yang termuat. Dipakai juga sebagai health check Render |
 | `POST /v1/size-estimate` | `X-API-Key` | Perkiraan ukuran dari tabel ukuran owner (aturan, bukan model) |
 | `POST /v1/predict/demand` | `X-API-Key` | Prediksi jumlah pemesanan untuk satu bulan |
 
@@ -271,7 +281,16 @@ Dalam kasus itu `note` berisi peringatan bahwa angkanya hanya gambaran kasar. Ji
 ukuran tidak tersedia saat pelatihan, `sizeBreakdown` bernilai `tidak_tersedia` dan
 `predictions` hanya berisi satu baris `TOTAL`.
 
-**Render.** Build command `pip install -r requirements.txt` (tanpa paket pengembangan).
+**Render.** Layanan berjalan di `https://kebaya-booking.onrender.com` (free tier). Pengaturannya:
+
+| Pengaturan | Nilai |
+|---|---|
+| Branch | `main` (deploy otomatis setiap ada commit) |
+| Root Directory | `ml-service` |
+| Build Command | `pip install -r requirements.txt` (tanpa paket pengembangan) |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/v1/health` |
+
 Variabel lingkungan di Render:
 
 | Variabel | Nilai | Alasan |
@@ -282,7 +301,20 @@ Variabel lingkungan di Render:
 
 **Berkas model ikut di-commit.** Render mengambil kode dari GitHub, jadi `models/model.joblib`
 dan `models/metrics.json` disimpan di repositori. Isinya hanya model yang dipelajari dari
-jumlah pemesanan mingguan dan ringkasan evaluasinya, tanpa nama atau data per pelanggan. Dataset tetap tidak di-commit.
+jumlah pemesanan mingguan dan ringkasan evaluasinya, tanpa nama atau data per pelanggan.
+
+**Layanan tertidur saat tidak dipakai.** Layanan free tier Render berhenti setelah 15 menit
+tanpa permintaan, dan butuh sekitar 50 detik untuk bangun. Itu lebih lama dari batas tunggu
+backend (`ML_TIMEOUT_MS`, 10 detik), sehingga permintaan pertama setelah layanan tertidur
+gagal dan halaman admin menampilkan "Prediksi sedang tidak tersedia". Permintaan berikutnya
+berjalan normal. Sebelum demo, buka `/v1/health` sekitar 2 menit lebih awal. Layanan ini tidak
+dijaga menyala terus-menerus, karena kuota gratis Render (750 jam per bulan) dipakai bersama
+layanan backend.
+
+**Hasil uji deploy (1 Des 2026, commit `eb36af2`).** `/v1/health` menampilkan `demand 1.0.0`.
+Prediksi 2026-11, 2026-12, dan 2027-03 di Render sama dengan hasil lokal (85,8; 121,8; 13,8).
+Permintaan tanpa kunci atau dengan kunci salah ditolak 401, dan input yang kosong atau salah
+format ditolak 400 dengan pesan per field.
 
 **Kalau model gagal dimuat** (berkas rusak, atau dilatih dengan versi scikit-learn lain),
 layanan tetap menyala: `/v1/size-estimate` berjalan normal, `/v1/health` menampilkan
