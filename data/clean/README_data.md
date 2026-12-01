@@ -91,7 +91,7 @@ Kode kebaya dan tanggal pada baris contoh dipilih acak, dengan syarat kebaya yan
 | "dp 200" menjadi status "dp" + nominal_dp = 200 | 1 (BKG-0897) |
 | catatan dipisah; hanya status_fitting yang disimpan | semua |
 | detail_rok diganti warna_rok + ukuran_rok (tanpa motif) | semua |
-| hari_ekstra, durasi_sewa_hari, tanggal_kembali ditambahkan | semua (202 baris punya hari ekstra) |
+| hari_ekstra, durasi_sewa_hari, tanggal_kembali ditambahkan | semua (217 baris punya hari ekstra) |
 | indikasi_bentrok didefinisikan ulang, jeda laundry 3 hari (+ jenis_bentrok) | 51 baris (sebelumnya 4) |
 | tanggal baris contoh digeser agar tidak bentrok dengan blok 3 hari | 100 baris |
 | atribut_dilengkapi, tahun, durasi_blok_hari dibuang (nilainya sama di semua baris draf: 1, 2026, 5) | semua |
