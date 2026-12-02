@@ -252,7 +252,7 @@ Endpoint:
 
 | Endpoint | Kunci | Fungsi |
 |---|---|---|
-| `GET /v1/health` | tidak | Cek layanan hidup dan versi model yang termuat. Dipakai juga sebagai health check Render |
+| `GET /v1/health` | tidak | Cek layanan hidup dan versi model yang termuat. Backend memanggilnya saat menyala dan tiap 10 menit selama backend menyala, agar layanan tidak tertidur. Dipakai juga sebagai health check Render |
 | `POST /v1/size-estimate` | `X-API-Key` | Perkiraan ukuran dari tabel ukuran owner (aturan, bukan model) |
 | `POST /v1/predict/demand` | `X-API-Key` | Prediksi jumlah pemesanan untuk satu bulan |
 
@@ -304,12 +304,13 @@ dan `models/metrics.json` disimpan di repositori. Isinya hanya model yang dipela
 jumlah pemesanan mingguan dan ringkasan evaluasinya, tanpa nama atau data per pelanggan.
 
 **Layanan tertidur saat tidak dipakai.** Layanan free tier Render berhenti setelah 15 menit
-tanpa permintaan, dan butuh sekitar 50 detik untuk bangun. Itu lebih lama dari batas tunggu
-backend (`ML_TIMEOUT_MS`, 10 detik), sehingga permintaan pertama setelah layanan tertidur
-gagal dan halaman admin menampilkan "Prediksi sedang tidak tersedia". Permintaan berikutnya
-berjalan normal. Sebelum demo, buka `/v1/health` sekitar 2 menit lebih awal. Layanan ini tidak
-dijaga menyala terus-menerus, karena kuota gratis Render (750 jam per bulan) dipakai bersama
-layanan backend.
+tanpa permintaan, dan butuh sekitar 50 sampai 75 detik untuk bangun. Itu lebih lama dari batas
+tunggu backend (`ML_TIMEOUT_MS`, 10 detik). Karena itu backend memanggil `/v1/health` saat
+menyala dan tiap 10 menit (PR #50), sehingga layanan model ikut terjaga selama backend menyala.
+Kalau backend dan layanan model sama-sama tertidur, panggilan model di menit pertama setelah
+backend bangun tetap gagal, dan halaman admin menampilkan "Prediksi sedang tidak tersedia".
+Sebelum demo, buka `GET /api/v1/health` backend sekitar 2 menit lebih awal; endpoint itu juga
+membangunkan layanan model.
 
 **Hasil uji deploy (1 Des 2026, commit `eb36af2`).** `/v1/health` menampilkan `demand 1.0.0`.
 Prediksi 2026-11, 2026-12, dan 2027-03 di Render sama dengan hasil lokal (85,8; 121,8; 13,8).
