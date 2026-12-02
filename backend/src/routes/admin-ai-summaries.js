@@ -3,6 +3,7 @@ const Joi = require('joi');
 const db = require('../db');
 const { AppError, validate } = require('../errors');
 const { predictDemand } = require('../ml');
+const { latestAnalytics, targetMonthSchema } = require('./admin-analytics');
 const { prepareFacts, buildGeminiRequest, extractText, checkSummary } = require('../ai/summary-prompt');
 
 // Ringkasan AI (kontrak 4). Prompt dan pemeriksaan jawaban ada di ../ai/summary-prompt.js; alurnya di docs/ai-summary.md.
@@ -10,14 +11,6 @@ const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 // Model yang lolos uji mutu prompt putaran 6 (docs/ai-summary.md), dipakai jika GEMINI_MODEL kosong.
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const MAX_INT = 2147483647;
-
-const createSchema = Joi.object({
-  targetMonth: Joi.string()
-    .pattern(/^\d{4}-(0[1-9]|1[0-2])$/)
-    .required()
-    .label('Bulan target')
-    .messages({ 'string.pattern.base': '{#label} harus berformat YYYY-MM, mis. 2026-12' }),
-});
 
 const listSchema = Joi.object({
   page: Joi.number().integer().min(1).max(MAX_INT).empty('').default(1).label('Halaman'),
@@ -40,14 +33,6 @@ const toSummary = (r) => ({
   input: r.input,
   createdAt: r.created_at,
 });
-
-// Isi data GET /admin/analytics (kontrak 4): baris terbaru analytics_results, atau null jika DS belum men-seed.
-async function latestAnalytics() {
-  const { rows } = await db.query(
-    'SELECT data_source, payload, generated_at FROM analytics_results ORDER BY generated_at DESC, id DESC LIMIT 1',
-  );
-  return rows[0] ? { ...rows[0].payload, dataSource: rows[0].data_source, generatedAt: rows[0].generated_at } : null;
-}
 
 async function lastSuccess() {
   const { rows } = await db.query(
@@ -88,7 +73,7 @@ function adminAiSummaryRoutes() {
   const router = express.Router();
 
   router.post('/', async (req, res) => {
-    const { targetMonth } = validate(createSchema, req.body ?? {});
+    const { targetMonth } = validate(targetMonthSchema, req.body ?? {});
     const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
     // Prediksi yang gagal tidak menggagalkan ringkasan: analisis tetap bisa diringkas.
     const [analytics, prediction] = await Promise.all([
