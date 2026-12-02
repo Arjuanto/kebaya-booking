@@ -2,12 +2,9 @@ import React from 'react';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-silk-200 bg-white/70 backdrop-blur-sm py-4 px-6 text-xs text-charcoal-700 mt-auto">
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-        <span className="font-mono text-[11px] tracking-widest uppercase font-semibold text-silk-800">
-          BY_ARIEGUNARTI
-        </span>
-        <span className="text-[11px] text-stone-500">
+    <footer className="border-t border-[#F0E1D2] bg-[#FFFDFB] py-5 px-6 text-center mt-auto">
+      <div className="max-w-6xl mx-auto">
+        <span className="text-[11px] sm:text-xs text-[#77716B]">
           Sistem Booking Sewa Kebaya By Ariegunarti
         </span>
       </div>
