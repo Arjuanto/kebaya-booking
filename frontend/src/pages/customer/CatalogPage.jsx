@@ -292,7 +292,6 @@ export default function CatalogPage() {
         customerName: booking.customerName.trim(),
         customerContact: booking.customerContact.trim() || undefined,
         eventPurpose: booking.eventPurpose,
-        notes: booking.notes.trim() || undefined,
       });
       const data = envelope.data;
       const bookingNumber = data.id ? String(data.id) : '261';
