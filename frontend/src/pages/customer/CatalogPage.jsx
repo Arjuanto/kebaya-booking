@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   ChevronLeft,
@@ -197,7 +197,6 @@ const Alert = ({ message }) =>
   ) : null;
 
 export default function CatalogPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const minUseDate = getJakartaTomorrow();
 
@@ -793,17 +792,15 @@ export default function CatalogPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
             <button
               type="button"
-              onClick={() =>
-                navigate('/cek-status', {
-                  state: {
-                    bookingNumber: `#${bookingNumber}`,
-                    contact: booking.customerContact.trim(),
-                  },
-                })
-              }
+              onClick={() => {
+                setStep('catalog');
+                setSelectedKebaya(null);
+                setConfirmation(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className="btn-ag-primary py-3.5 px-6 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
             >
-              CEK STATUS PENGAJUAN
+              KEMBALI KE KATALOG
             </button>
             <Link
               to="/panduan-sewa"

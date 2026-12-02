@@ -7,7 +7,6 @@ import Footer from './components/Footer';
 import HomePage from './pages/customer/HomePage';
 import CatalogPage from './pages/customer/CatalogPage';
 import PanduanSewaPage from './pages/customer/PanduanSewaPage';
-import CekStatusPage from './pages/customer/CekStatusPage';
 
 // Halaman Admin
 import LoginPage from './pages/admin/LoginPage';
@@ -27,7 +26,6 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/katalog" element={<CatalogPage />} />
           <Route path="/panduan-sewa" element={<PanduanSewaPage />} />
-          <Route path="/cek-status" element={<CekStatusPage />} />
 
           {/* Rute Dasar Admin */}
           <Route path="/admin/login" element={<LoginPage />} />

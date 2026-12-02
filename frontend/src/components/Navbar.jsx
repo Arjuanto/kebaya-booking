@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, LogOut, Home, Grid, BookOpen, FileSearch, ChevronRight } from 'lucide-react';
+import { Menu, X, LogOut, Home, Grid, BookOpen, ChevronRight } from 'lucide-react';
 
 export default function Navbar() {
   const location = useLocation();
@@ -63,12 +63,6 @@ export default function Navbar() {
       subtitle: 'Ketentuan, fitting & alur',
       icon: BookOpen,
     },
-    {
-      to: '/cek-status',
-      label: 'Cek status pengajuan',
-      subtitle: 'Pantau konfirmasi & DP',
-      icon: FileSearch,
-    },
   ];
 
   return (
@@ -120,9 +114,6 @@ export default function Navbar() {
                 </NavLink>
                 <NavLink to="/panduan-sewa" className={customerLinkClass}>
                   Panduan sewa
-                </NavLink>
-                <NavLink to="/cek-status" className={customerLinkClass}>
-                  Cek status
                 </NavLink>
               </>
             ) : (
