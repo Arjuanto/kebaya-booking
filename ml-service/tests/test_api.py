@@ -58,10 +58,11 @@ def test_model_di_repo_termuat(client):
     assert main_mod.state["meta"]["name"] == meta["name"]
 
 
-def test_health_alias_lama_tetap_jalan(client):
-    """/health dipertahankan sebagai alias supaya health check Render lama tidak gagal."""
-    assert client.get("/health").status_code == 200
-    assert "/health" not in client.get("/openapi.json").json()["paths"]
+def test_health_hanya_berversi(client):
+    """Semua jalur berawalan /v1 (kontrak bagian 5). Alias /health lama sudah dihapus."""
+    r = client.get("/health")
+    assert r.status_code == 404
+    assert r.json()["code"] == "NOT_FOUND"
 
 
 # ---------- /v1/size-estimate ----------
