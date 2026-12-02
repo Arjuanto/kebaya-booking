@@ -176,11 +176,8 @@ register_error_handlers(app)
 
 
 @app.get("/v1/health", response_model=HealthResponse, tags=["umum"])
-# Alias tanpa versi, disembunyikan dari dokumentasi. Hanya supaya pengaturan health check
-# Render yang lama (/health) tidak gagal; pemanggil baru memakai /v1/health.
-@app.get("/health", response_model=HealthResponse, include_in_schema=False)
 async def health() -> HealthResponse:
-    """Cek layanan hidup. Backend memanggilnya saat menyala dan tiap 10 menit (kontrak v0.5 bagian 5)."""
+    """Cek layanan hidup. Backend memanggilnya saat menyala dan tiap 10 menit (kontrak bagian 5)."""
     meta = state.get("meta") or {}
     table: SizeTable | None = state.get("size_table")
     if state.get("pipeline") is not None:

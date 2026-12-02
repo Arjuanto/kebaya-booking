@@ -6,3 +6,5 @@ pytest
 httpx
 matplotlib
 notebook
+# Membaca dataset final (data/clean/*.xlsx) untuk disalin ke CSV, lihat README bagian 3.
+openpyxl

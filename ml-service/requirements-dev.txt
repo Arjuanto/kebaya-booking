@@ -74,6 +74,8 @@ debugpy==1.8.22
     # via ipykernel
 defusedxml==0.7.1
     # via nbconvert
+et-xmlfile==2.0.0
+    # via openpyxl
 executing==2.3.0
     # via stack-data
 fastapi==0.165.0
@@ -228,6 +230,8 @@ numpy==2.4.6
     #   pandas
     #   scikit-learn
     #   scipy
+openpyxl==3.1.5
+    # via -r requirements-dev.in
 opentelemetry-api==1.45.2
     # via
     #   -c requirements.txt

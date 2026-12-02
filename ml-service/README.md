@@ -144,10 +144,10 @@ Pemilihan model dilakukan **manual**, tanpa AutoML.
 **Menyiapkan dataset.** Dataset final dari tim DS ada di
 `data/clean/dataset_booking_kebaya_final.xlsx`. Skrip di sini membaca CSV, jadi salin sheet
 `data` ke `data/raw/` (folder ini diabaikan git) dengan pandas, bukan lewat Excel, supaya format
-tanggal dan desimal tidak berubah:
+tanggal dan desimal tidak berubah. `openpyxl` untuk membaca xlsx sudah termasuk di
+`requirements-dev.txt`:
 
 ```bash
-pip install openpyxl
 python -c "import os, pandas as pd; os.makedirs('../data/raw', exist_ok=True); pd.read_excel('../data/clean/dataset_booking_kebaya_final.xlsx', sheet_name='data').to_csv('../data/raw/dataset_booking_kebaya_final.csv', index=False)"
 ```
 
@@ -307,8 +307,13 @@ jumlah pemesanan mingguan dan ringkasan evaluasinya, tanpa nama atau data per pe
 tanpa permintaan, dan butuh sekitar 50 sampai 75 detik untuk bangun. Itu lebih lama dari batas
 tunggu backend (`ML_TIMEOUT_MS`, 10 detik). Karena itu backend memanggil `/v1/health` saat
 menyala dan tiap 10 menit (PR #50), sehingga layanan model ikut terjaga selama backend menyala.
-Kalau backend dan layanan model sama-sama tertidur, panggilan model di menit pertama setelah
-backend bangun tetap gagal, dan halaman admin menampilkan "Prediksi sedang tidak tersedia".
+Kalau backend dan layanan model sama-sama tertidur, layanan model butuh sekitar 1 menit untuk
+bangun, dan panggilan model selama itu gagal:
+
+- customer yang mengecek katalog tidak mendapat perkiraan ukuran;
+- pengajuan yang dikirim tetap tersimpan, tetapi `estimated_size`-nya kosong dan tidak terisi lagi;
+- ringkasan AI dibuat tanpa prediksi, lalu tetap tersimpan sebagai ringkasan berhasil.
+
 Sebelum demo, buka `GET /api/v1/health` backend sekitar 2 menit lebih awal; endpoint itu juga
 membangunkan layanan model.
 
@@ -320,9 +325,6 @@ format ditolak 400 dengan pesan per field.
 **Kalau model gagal dimuat** (berkas rusak, atau dilatih dengan versi scikit-learn lain),
 layanan tetap menyala: `/v1/size-estimate` berjalan normal, `/v1/health` menampilkan
 `"demand": "gagal-dimuat"`, dan penyebabnya tercatat di log Render.
-
-`/health` (tanpa versi) masih dijawab sebagai alias tersembunyi, hanya supaya pengaturan
-health check Render yang lama tidak gagal. Pengaturan Render sebaiknya diganti ke `/v1/health`.
 
 Semua error memakai format kontrak bagian 1.2:
 
