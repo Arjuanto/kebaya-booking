@@ -321,6 +321,7 @@ export default function CatalogPage() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         setSubmitError(envelope.message || 'Gagal mengirim pengajuan sewa.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } finally {
       setSaving(false);
@@ -486,10 +487,9 @@ export default function CatalogPage() {
             ) : (
               <>
                 <div className="bg-[#F3F7EF] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#2F6B3A] leading-relaxed">
-                  Tersedia saat ini, belum terkunci sampai DP tercatat.{' '}
-                  {rentalPeriod
-                    ? `Periode dicek: ${rentalPeriod} (ambil sampai kembali + jeda laundry).`
-                    : 'Periode ambil sampai kembali + jeda laundry akan dicek saat pengajuan.'}
+                  {hasChecked
+                    ? `Tersedia saat ini, belum terkunci sampai DP tercatat. Periode dicek: ${rentalPeriod} (ambil sampai kembali + jeda laundry).`
+                    : 'Ketersediaan tanggal & ukuran akan dicek ulang saat pengajuan dikirim ke butik.'}
                 </div>
 
                 <button
@@ -723,6 +723,8 @@ export default function CatalogPage() {
               <p className="text-xs text-[#77716B] leading-relaxed">
                 Tersedia saat ini, belum terkunci sampai DP tercatat. Ketersediaan dicek ulang saat kirim. Jangan membayar sebelum diminta admin.
               </p>
+
+              <Alert message={submitError} />
 
               <button
                 type="submit"
