@@ -1,7 +1,7 @@
 # Dokumentasi Mockup Halaman Customer — Sewa Kebaya By Ariegunarti
 **Proyek:** Sistem Booking Sewa Kebaya By Ariegunarti (Capstone A26-CS010)  
 **Penanggung Jawab:** David Balbo (`@superrbalbo`, AI Full-Stack Developer)  
-**Referensi Desain:** Figma Resmi Tim (`Sewa-Kebaya` / Node `0:1`) & Pemenuhan Issue #5 / #15 / #23 / #26  
+**Referensi Desain:** [Figma Resmi Tim (`Sewa-Kebaya` / Node `0:1`)](https://www.figma.com/design/dP0YLOZuOFYO9Vny961Jpi/Sewa-Kebaya?node-id=0-1&t=x1pnFTECEK7uzJW4-1) & Pemenuhan Issue #5 / #15 / #23 / #26  
 
 ---
 
