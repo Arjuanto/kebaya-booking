@@ -20,20 +20,14 @@ export default function HomePage() {
     },
   ];
 
-  const featuredKebaya = [
+  const occasions = [
     {
-      id: 1,
-      name: 'Kebaya Ayu Ivory',
-      code: 'KBY-001',
-      size: 'M',
-      image: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80',
+      title: 'Wisuda & Kartini',
+      desc: 'Pilihan kebaya anggun dan nyaman untuk acara akademik maupun perayaan resmi.',
     },
     {
-      id: 2,
-      name: 'Kebaya Laras Sage',
-      code: 'KBY-002',
-      size: 'S',
-      image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80',
+      title: 'Lamaran & Pernikahan',
+      desc: 'Model elegan untuk momen spesial bersama pasangan dan keluarga.',
     },
   ];
 
@@ -105,44 +99,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Koleksi kebaya preview */}
+      {/* Koleksi kebaya sesuai ketersediaan */}
       <section className="space-y-5">
         <h2 className="font-serif text-2xl font-bold text-[#24221F]">
           Koleksi kebaya
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {featuredKebaya.map((item) => (
+          {occasions.map((item) => (
             <div
-              key={item.id}
-              className="bg-white rounded-[24px] border border-[#E8CDB5] overflow-hidden shadow-[0_16px_36px_rgba(102,77,51,0.14)] flex flex-col"
+              key={item.title}
+              className="bg-white rounded-[24px] border border-[#E8CDB5] p-6 sm:p-7 shadow-[0_16px_36px_rgba(102,77,51,0.10)] flex flex-col justify-between gap-5"
             >
-              <div className="h-64 sm:h-72 bg-[#F5ECE1] overflow-hidden relative">
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="w-full h-full object-cover"
-                />
+              <div className="space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A6549] block">
+                  KOLEKSI BUTIK
+                </span>
+                <h3 className="font-serif font-bold text-xl text-[#24221F]">
+                  {item.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
 
-              <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">
-                <div>
-                  <h3 className="font-serif font-bold text-lg sm:text-xl text-[#24221F]">
-                    {item.name}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#77716B] mt-0.5">
-                    {item.code} · Ukuran {item.size}
-                  </p>
-                </div>
-
-                <div className="pt-1 mt-auto">
-                  <Link
-                    to="/katalog"
-                    className="w-full btn-ag-primary py-3 rounded-[14px] text-xs sm:text-sm font-bold flex items-center justify-center"
-                  >
-                    Lihat di katalog
-                  </Link>
-                </div>
+              <div>
+                <Link
+                  to="/katalog"
+                  className="w-full btn-ag-primary py-3 rounded-[14px] text-xs sm:text-sm font-bold flex items-center justify-center"
+                >
+                  Cek koleksi tersedia
+                </Link>
               </div>
             </div>
           ))}

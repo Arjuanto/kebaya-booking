@@ -24,8 +24,6 @@ const EMPTY_BOOKING = {
   agreeTerms: false,
 };
 
-const STORAGE_KEY = 'kebaya_customer_bookings';
-
 const jakartaDateFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Jakarta',
   year: 'numeric',
@@ -123,14 +121,9 @@ const sizeMatchLabel = (sizeMatch) =>
       ? 'Ukuran berbeda'
       : 'Perlu fitting';
 
-const saveBookingLocally = (record) => {
-  try {
-    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    const next = [record, ...existing.filter((item) => item.bookingNumber !== record.bookingNumber)].slice(0, 20);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Abaikan jika localStorage tidak tersedia
-  }
+const statusLabel = (status) => {
+  if (!status || status === 'pending') return 'Menunggu';
+  return status;
 };
 
 const FieldError = ({ message }) =>
@@ -184,8 +177,11 @@ export default function CatalogPage() {
   const [saving, setSaving] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
 
-  const updateCriteria = (key) => (event) =>
+  const updateCriteria = (key) => (event) => {
     setCriteria((current) => ({ ...current, [key]: event.target.value }));
+    setAvailability(null);
+    setSelectedKebaya(null);
+  };
 
   const updateBooking = (key) => (event) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
@@ -245,18 +241,6 @@ export default function CatalogPage() {
         eventPurpose: booking.eventPurpose,
       });
       const data = envelope.data;
-      const bookingNumber = data.id ? String(data.id) : '—';
-      saveBookingLocally({
-        bookingNumber,
-        customerContact: booking.customerContact.trim(),
-        customerName: booking.customerName.trim(),
-        kebayaName: data.kebaya?.name || selectedKebaya.name,
-        kebayaCode: data.kebaya?.code || selectedKebaya.code,
-        estimatedSize: data.estimatedSize || selectedKebaya.size,
-        useDate: criteria.useDate,
-        rentalPeriod: resolveRentalPeriod(criteria.useDate, data.rentalPeriod || availability?.rentalPeriod),
-        status: data.status || 'Menunggu konfirmasi',
-      });
       setConfirmation(data);
       setStep('confirmation');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -433,64 +417,43 @@ export default function CatalogPage() {
               </div>
             </section>
 
-            {/* Box 2: Ukuran Tubuh */}
+            {/* Box 2: Ukuran Tubuh (Hasil dari cek ketersediaan) */}
             <section className="bg-white p-6 sm:p-7 rounded-[24px] border border-[#E8CDB5] space-y-4">
-              <h2 className="font-serif text-xl font-bold text-[#24221F]">Ukuran tubuh</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <TextField
-                  id="ld"
-                  label="Lingkar dada (cm) *"
-                  type="number"
-                  required
-                  min="60"
-                  max="150"
-                  placeholder="90"
-                  value={criteria.ld}
-                  onChange={updateCriteria('ld')}
-                  error={fieldErrors.ld || bookingErrors.ld}
-                />
-                <TextField
-                  id="tb"
-                  label="Tinggi badan (cm) *"
-                  type="number"
-                  required
-                  min="130"
-                  max="200"
-                  placeholder="160"
-                  value={criteria.tb}
-                  onChange={updateCriteria('tb')}
-                  error={fieldErrors.tb || bookingErrors.tb}
-                />
-                <TextField
-                  id="bb"
-                  label="Berat badan (kg) *"
-                  type="number"
-                  required
-                  min="30"
-                  max="150"
-                  placeholder="52"
-                  value={criteria.bb}
-                  onChange={updateCriteria('bb')}
-                  error={fieldErrors.bb || bookingErrors.bb}
-                />
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-serif text-xl font-bold text-[#24221F]">Ukuran tubuh</h2>
+                <span className="text-xs text-[#77716B]">Sesuai hasil cek ketersediaan</span>
               </div>
-              <p className="text-xs text-[#77716B]">Ukur lingkar dada pada bagian terlebar.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2]">
+                  <span className="block text-xs text-[#77716B]">Lingkar dada (LD)</span>
+                  <strong className="text-sm sm:text-base text-[#111111]">{criteria.ld} cm</strong>
+                </div>
+                <div className="px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2]">
+                  <span className="block text-xs text-[#77716B]">Tinggi badan (TB)</span>
+                  <strong className="text-sm sm:text-base text-[#111111]">{criteria.tb} cm</strong>
+                </div>
+                <div className="px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2]">
+                  <span className="block text-xs text-[#77716B]">Berat badan (BB)</span>
+                  <strong className="text-sm sm:text-base text-[#111111]">{criteria.bb} kg</strong>
+                </div>
+              </div>
+              <p className="text-xs text-[#77716B]">
+                Ingin mengubah ukuran atau tanggal? Kembali ke katalog dan lakukan cek ketersediaan ulang.
+              </p>
             </section>
 
             {/* Box 3: Pemakaian */}
             <section className="bg-white p-6 sm:p-7 rounded-[24px] border border-[#E8CDB5] space-y-5">
               <h2 className="font-serif text-xl font-bold text-[#24221F]">Pemakaian</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <TextField
-                  id="useDate"
-                  label="Tanggal pemakaian *"
-                  type="date"
-                  required
-                  min={minUseDate}
-                  value={criteria.useDate}
-                  onChange={updateCriteria('useDate')}
-                  error={fieldErrors.useDate || bookingErrors.useDate}
-                />
+                <div>
+                  <span className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
+                    Tanggal pemakaian
+                  </span>
+                  <div className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2] text-[#111111] font-medium">
+                    {formattedUseDate || '—'}
+                  </div>
+                </div>
                 <div>
                   <label htmlFor="eventPurpose" className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
                     Keperluan *
@@ -596,7 +559,7 @@ export default function CatalogPage() {
     const bookingNumber = confirmation.id ? String(confirmation.id) : '—';
     const kebayaName = confirmation.kebaya?.name || selectedKebaya?.name;
     const kebayaCode = confirmation.kebaya?.code || selectedKebaya?.code;
-    const kebayaSize = confirmation.estimatedSize || selectedKebaya?.size || '—';
+    const estimatedSize = confirmation.estimatedSize || 'Belum tersedia';
 
     return (
       <div className="py-4 sm:py-8">
@@ -628,11 +591,11 @@ export default function CatalogPage() {
             </div>
             <div className="flex justify-between gap-4">
               <span className="text-[#605C58]">Perkiraan ukuran</span>
-              <strong className="text-[#24221F]">{kebayaSize}</strong>
+              <strong className="text-[#24221F]">{estimatedSize}</strong>
             </div>
             <div className="flex justify-between gap-4">
               <span className="text-[#605C58]">Status</span>
-              <strong className="text-[#24221F]">{confirmation.status || 'Menunggu konfirmasi'}</strong>
+              <strong className="text-[#24221F]">{statusLabel(confirmation.status)}</strong>
             </div>
           </div>
 
@@ -702,6 +665,8 @@ export default function CatalogPage() {
                 type="button"
                 onClick={() => {
                   setSubmitError('');
+                  setAvailability(null);
+                  setSelectedKebaya(null);
                   setStep('catalog');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}

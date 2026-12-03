@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, LogOut, Home, Grid, BookOpen, ChevronRight } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Menu, X, Home, Grid, BookOpen, ChevronRight } from 'lucide-react';
 
-export default function Navbar() {
+const ADMIN_PAGE_TITLES = {
+  '/admin/dashboard': 'Beranda',
+  '/admin/katalog': 'Katalog',
+  '/admin/bookings': 'Pengajuan',
+  '/admin/analisis': 'Analisis',
+};
+
+export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
   const location = useLocation();
-  const navigate = useNavigate();
-  const isAdminPath = location.pathname.startsWith('/admin');
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
+  const isAdminPath = normalizedPath.startsWith('/admin');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Otomatis tutup drawer saat rute berpindah
@@ -32,17 +39,38 @@ export default function Navbar() {
         : 'text-[#605C58] hover:text-[#24221F] hover:bg-[#FAF7F2]'
     }`;
 
-  const adminLinkClass = ({ isActive }) =>
-    `px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-      isActive
-        ? 'bg-silk-200 text-charcoal-900'
-        : 'text-stone-600 hover:text-charcoal-900 hover:bg-silk-100'
-    }`;
+  if (isAdminPath) {
+    if (normalizedPath === '/admin/login') {
+      return null;
+    }
 
-  const handleLogout = () => {
-    localStorage.removeItem('admin_token');
-    navigate('/admin/login');
-  };
+    const pageTitle = ADMIN_PAGE_TITLES[normalizedPath] || 'Admin';
+
+    return (
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-silk-300 px-5 sm:px-8 py-3.5">
+        <div className="max-w-[1220px] mx-auto flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            aria-label={sidebarOpen ? 'Tutup menu' : 'Buka menu'}
+            className="w-10 h-10 rounded-xl bg-[#FFFEFC] border border-[#E4DDD1] shadow-[0_2px_6px_rgba(35,32,29,0.08)] flex items-center justify-center text-[#23201D] hover:bg-[#F5EFE6] transition cursor-pointer"
+          >
+            <Menu className="w-[18px] h-[18px]" strokeWidth={1.8} />
+          </button>
+
+          <h1 className="font-serif text-[26px] sm:text-[28px] font-normal text-[#23201D] tracking-[-0.01em]">
+            {pageTitle}
+          </h1>
+
+          <img
+            src="/assets/logo-ag-transparent.png"
+            alt="AG By Arie Gunarti"
+            className="w-11 sm:w-12 h-auto object-contain select-none [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.18))]"
+          />
+        </div>
+      </header>
+    );
+  }
 
   const navItems = [
     {
@@ -71,30 +99,23 @@ export default function Navbar() {
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {/* Tombol Hamburger di Kiri untuk Layar HP (Sesuai Figcraft Header HP) */}
-            {!isAdminPath && (
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                className="sm:hidden w-11 h-11 rounded-xl border border-[#EADFD2] bg-white hover:bg-[#FAF7F2] active:scale-95 transition-all flex items-center justify-center focus:outline-none shrink-0"
-                aria-label="Buka menu navigasi"
-              >
-                <Menu className="w-5 h-5 text-[#78634F]" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="sm:hidden w-11 h-11 rounded-xl border border-[#EADFD2] bg-white hover:bg-[#FAF7F2] active:scale-95 transition-all flex items-center justify-center focus:outline-none shrink-0"
+              aria-label="Buka menu navigasi"
+            >
+              <Menu className="w-5 h-5 text-[#78634F]" />
+            </button>
 
             {/* Brand / Logo Asli Resmi UMKM */}
-            <Link to={isAdminPath ? '/admin/dashboard' : '/'} className="flex items-center gap-3 group">
+            <Link to="/" className="flex items-center gap-3 group">
               <img
                 src="/assets/logo-ag.jpg"
                 alt="Logo Sewa Kebaya by Ariegunarti"
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] object-contain border border-[#E8CDB5] shadow-sm bg-white p-0.5 shrink-0 transition-transform group-hover:scale-105"
               />
               <div className="leading-tight">
-                {isAdminPath && (
-                  <span className="text-[9.5px] tracking-[0.25em] uppercase font-bold text-silk-700 block">
-                    ADMIN
-                  </span>
-                )}
                 <span className="font-serif font-bold text-[#24221F] text-[19px] sm:text-xl leading-tight block">
                   By Arie Gunarti
                 </span>
@@ -104,45 +125,21 @@ export default function Navbar() {
 
           {/* Navigasi Desktop (Tampil di sm / tablet ke atas) */}
           <nav className="hidden sm:flex items-center gap-2">
-            {!isAdminPath ? (
-              <>
-                <NavLink to="/" end className={customerLinkClass}>
-                  Beranda
-                </NavLink>
-                <NavLink to="/katalog" className={customerLinkClass}>
-                  Katalog
-                </NavLink>
-                <NavLink to="/panduan-sewa" className={customerLinkClass}>
-                  Panduan sewa
-                </NavLink>
-              </>
-            ) : (
-              <>
-                {location.pathname !== '/admin/login' && (
-                  <>
-                    <NavLink to="/admin/dashboard" className={adminLinkClass}>
-                      Dashboard
-                    </NavLink>
-                    <NavLink to="/admin/kebaya" className={adminLinkClass}>
-                      Katalog Admin
-                    </NavLink>
-                    <button
-                      onClick={handleLogout}
-                      className="ml-2 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-700 hover:bg-rose-50 transition flex items-center gap-1"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Keluar</span>
-                    </button>
-                  </>
-                )}
-              </>
-            )}
+            <NavLink to="/" end className={customerLinkClass}>
+              Beranda
+            </NavLink>
+            <NavLink to="/katalog" className={customerLinkClass}>
+              Katalog
+            </NavLink>
+            <NavLink to="/panduan-sewa" className={customerLinkClass}>
+              Panduan sewa
+            </NavLink>
           </nav>
         </div>
       </header>
 
       {/* Mobile Drawer / Sidebar Overlay - Kiri sesuai Figcraft Panel navigasi HP */}
-      {!isAdminPath && mobileMenuOpen && (
+      {mobileMenuOpen && (
         <div className="fixed inset-0 z-[100] sm:hidden">
           <div
             className="fixed inset-0 bg-black/50 transition-opacity duration-300"

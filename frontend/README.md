@@ -61,7 +61,7 @@ cp .env.example .env
 
 Lalu atur `VITE_API_BASE_URL`:
 - Lokal: `http://localhost:3000/api/v1`
-- Produksi: `https://kebaya-booking-api.onrender.com/api/v1`
+- Produksi: `https://backend-kebaya-booking.onrender.com/api/v1`
 
 ### C. Build untuk Produksi (Netlify)
 ```bash
