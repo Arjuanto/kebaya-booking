@@ -293,6 +293,11 @@ export default function DetailPengajuanPage() {
     loadBooking();
   }, [loadBooking]);
 
+  // Pesan salah dari satu form tidak terbawa ke form lain saat form fitting dibuka, ditutup, atau dilewati.
+  useEffect(() => {
+    setActionError('');
+  }, [editingFitting, skipFittingStep]);
+
   const handleSaveFitting = async (e) => {
     e.preventDefault();
     setActionError('');
@@ -347,7 +352,7 @@ export default function DetailPengajuanPage() {
 
   const handleRecordDp = (e) => {
     e.preventDefault();
-    const numericAmount = Number(String(dpAmount).replace(/[^\d]/g, ''));
+    const numericAmount = Number(dpAmount);
     if (!numericAmount || numericAmount <= 0) {
       setActionError('Masukkan nominal DP.');
       return;
