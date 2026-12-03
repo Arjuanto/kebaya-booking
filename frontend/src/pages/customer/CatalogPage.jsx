@@ -16,7 +16,13 @@ const EVENT_PURPOSES = [
   { value: 'lainnya', label: 'Lainnya' },
 ];
 
-const EMPTY_CRITERIA = { useDate: '', ld: '', tb: '', bb: '' };
+const CATEGORY_OPTIONS = [
+  { value: '', label: 'Semua' },
+  { value: 'kebaya', label: 'Kebaya' },
+  { value: 'kemeja_couple', label: 'Kemeja Couple' },
+];
+
+const EMPTY_CRITERIA = { useDate: '', ld: '', tb: '', bb: '', category: '' };
 const EMPTY_BOOKING = {
   customerName: '',
   customerContact: '',
@@ -121,6 +127,12 @@ const sizeMatchLabel = (sizeMatch) =>
       ? 'Ukuran berbeda'
       : 'Perlu fitting';
 
+const categoryLabel = (category) => {
+  if (category === 'kemeja_couple') return 'Kemeja Couple';
+  if (category === 'kebaya') return 'Kebaya';
+  return category || '';
+};
+
 const statusLabel = (status) => {
   if (!status || status === 'pending') return 'Menunggu';
   return status;
@@ -134,14 +146,14 @@ const FieldError = ({ message }) =>
   ) : null;
 
 const TextField = ({ id, label, hint, error, ...input }) => (
-  <div>
-    <label htmlFor={id} className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
+  <div className="min-w-0">
+    <label htmlFor={id} className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate">
       {label}
     </label>
     <input
       id={id}
       {...input}
-      className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] placeholder:text-[#77716B] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition"
+      className="w-full min-w-0 text-sm sm:text-base px-3 sm:px-4 py-2.5 sm:py-3 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] placeholder:text-[#77716B] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition"
     />
     {hint && !error ? <p className="text-xs text-[#77716B] mt-1.5">{hint}</p> : null}
     <FieldError message={error} />
@@ -195,14 +207,16 @@ export default function CatalogPage() {
     setRequestError('');
     setChecking(true);
     try {
-      const envelope = await apiClient.get('/kebaya/available', {
-        params: {
-          useDate: criteria.useDate,
-          ld: Number(criteria.ld),
-          tb: Number(criteria.tb),
-          bb: Number(criteria.bb),
-        },
-      });
+      const params = {
+        useDate: criteria.useDate,
+        ld: Number(criteria.ld),
+        tb: Number(criteria.tb),
+        bb: Number(criteria.bb),
+      };
+      if (criteria.category) {
+        params.category = criteria.category;
+      }
+      const envelope = await apiClient.get('/kebaya/available', { params });
       setAvailability(envelope.data);
       return envelope.data;
     } catch (error) {
@@ -284,9 +298,9 @@ export default function CatalogPage() {
           <span>Kembali ke katalog</span>
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          {/* Foto Kebaya Besar */}
-          <div className="md:col-span-6 bg-white rounded-[24px] border border-[#E8CDB5] overflow-hidden aspect-[4/3] sm:aspect-square shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
+          {/* Foto Kebaya */}
+          <div className="md:col-span-5 bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden h-56 sm:h-72 md:h-80 shadow-sm">
             {photoSrc ? (
               <img
                 src={photoSrc}
@@ -294,17 +308,17 @@ export default function CatalogPage() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-sm text-[#77716B] bg-[#F5ECE1]">
+              <div className="w-full h-full flex items-center justify-center text-xs sm:text-sm text-[#77716B] bg-[#F5ECE1]">
                 Foto {k.name}
               </div>
             )}
           </div>
 
           {/* Rincian Spesifikasi */}
-          <div className="md:col-span-6 space-y-6">
+          <div className="md:col-span-7 space-y-5 sm:space-y-6">
             <div className="space-y-2">
               <span className="text-xs font-bold tracking-wider text-[#7A6549] uppercase block">
-                {k.code} · {k.category || 'KOLEKSI KEBAYA'}
+                {k.code} · {categoryLabel(k.category) || 'KOLEKSI KEBAYA'}
               </span>
               <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#24221F] leading-tight">
                 {k.name}
@@ -495,7 +509,7 @@ export default function CatalogPage() {
             <div className="bg-white p-6 rounded-[24px] border border-[#E8CDB5] space-y-5">
               <h2 className="font-serif text-xl font-bold text-[#24221F]">Ringkasan sewa</h2>
 
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5ECE1] border border-[#F0E1D2]">
+              <div className="h-40 sm:h-44 rounded-2xl overflow-hidden bg-[#F5ECE1] border border-[#F0E1D2]">
                 {photoSrc ? (
                   <img
                     src={photoSrc}
@@ -724,9 +738,9 @@ export default function CatalogPage() {
   const availableNames = kebayaList.map((item) => item.name).join(', ');
 
   return (
-    <div className="space-y-8 py-2 sm:py-4">
+    <div className="space-y-6 sm:space-y-8 py-2 sm:py-4">
       <div className="space-y-1.5">
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#24221F] leading-tight">
+        <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-bold text-[#24221F] leading-tight">
           {hasChecked ? 'Hasil cek ketersediaan' : 'Kebaya untuk momen istimewamu'}
         </h1>
         <p className="text-xs sm:text-base text-[#605C58]">
@@ -736,58 +750,90 @@ export default function CatalogPage() {
         </p>
       </div>
 
-      {/* Filter Tanggal & Ukuran Tubuh */}
+      {/* Filter Tanggal, Kategori & Ukuran Tubuh */}
       <form
         onSubmit={runAvailabilityCheck}
-        className="bg-white p-5 sm:p-6 rounded-[24px] border border-[#E8CDB5] space-y-4"
+        className="bg-white p-4 sm:p-6 rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] space-y-3.5 sm:space-y-4"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <TextField
-            id="useDate"
-            label="Tanggal pemakaian *"
-            type="date"
-            required
-            min={minUseDate}
-            value={criteria.useDate}
-            onChange={updateCriteria('useDate')}
-            error={fieldErrors.useDate}
-          />
-          <TextField
-            id="ld"
-            label="Lingkar dada (LD cm) *"
-            type="number"
-            required
-            min="60"
-            max="150"
-            placeholder="90"
-            value={criteria.ld}
-            onChange={updateCriteria('ld')}
-            error={fieldErrors.ld}
-          />
-          <TextField
-            id="tb"
-            label="Tinggi badan (TB cm) *"
-            type="number"
-            required
-            min="130"
-            max="200"
-            placeholder="160"
-            value={criteria.tb}
-            onChange={updateCriteria('tb')}
-            error={fieldErrors.tb}
-          />
-          <TextField
-            id="bb"
-            label="Berat badan (BB kg) *"
-            type="number"
-            required
-            min="30"
-            max="150"
-            placeholder="52"
-            value={criteria.bb}
-            onChange={updateCriteria('bb')}
-            error={fieldErrors.bb}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+          <div className="grid grid-cols-12 gap-2 sm:gap-4 lg:contents min-w-0">
+            <div className="col-span-7 lg:col-span-3 lg:order-1 min-w-0">
+              <TextField
+                id="useDate"
+                label="Tanggal pemakaian *"
+                type="date"
+                required
+                min={minUseDate}
+                value={criteria.useDate}
+                onChange={updateCriteria('useDate')}
+                error={fieldErrors.useDate}
+              />
+            </div>
+            <div className="col-span-5 lg:col-span-3 lg:order-5 min-w-0">
+              <label
+                htmlFor="category"
+                className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate"
+              >
+                Kategori
+              </label>
+              <select
+                id="category"
+                value={criteria.category}
+                onChange={updateCriteria('category')}
+                className="w-full min-w-0 text-sm sm:text-base px-3 sm:px-4 py-2.5 sm:py-3 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+              >
+                {CATEGORY_OPTIONS.map((option) => (
+                  <option key={option.value || 'all'} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:contents min-w-0">
+            <div className="lg:col-span-2 lg:order-2 min-w-0">
+              <TextField
+                id="ld"
+                label="LD (cm) *"
+                type="number"
+                required
+                min="60"
+                max="150"
+                placeholder="90"
+                value={criteria.ld}
+                onChange={updateCriteria('ld')}
+                error={fieldErrors.ld}
+              />
+            </div>
+            <div className="lg:col-span-2 lg:order-3 min-w-0">
+              <TextField
+                id="tb"
+                label="TB (cm) *"
+                type="number"
+                required
+                min="130"
+                max="200"
+                placeholder="160"
+                value={criteria.tb}
+                onChange={updateCriteria('tb')}
+                error={fieldErrors.tb}
+              />
+            </div>
+            <div className="lg:col-span-2 lg:order-4 min-w-0">
+              <TextField
+                id="bb"
+                label="BB (kg) *"
+                type="number"
+                required
+                min="30"
+                max="150"
+                placeholder="52"
+                value={criteria.bb}
+                onChange={updateCriteria('bb')}
+                error={fieldErrors.bb}
+              />
+            </div>
+          </div>
         </div>
 
         <Alert message={requestError} />
@@ -863,15 +909,15 @@ export default function CatalogPage() {
           </div>
 
           {/* Grid Koleksi Tersedia dari Database */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {kebayaList.map((k) => {
               const photoSrc = photoUrlOf(k.photoUrl);
               return (
                 <div
                   key={k.id}
-                  className="bg-white rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col"
+                  className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col shadow-[0_10px_24px_rgba(102,77,51,0.06)]"
                 >
-                  <div className="h-64 sm:h-80 bg-[#F5ECE1] overflow-hidden relative">
+                  <div className="h-44 sm:h-52 bg-[#F5ECE1] overflow-hidden relative">
                     {photoSrc ? (
                       <img
                         src={photoSrc}
@@ -885,14 +931,14 @@ export default function CatalogPage() {
                     )}
                   </div>
 
-                  <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">
+                  <div className="p-4 sm:p-5 flex flex-col flex-1 gap-2.5 sm:gap-3">
                     <div>
                       <h2 className="font-serif font-bold text-xl text-[#24221F] leading-snug">
                         {k.name}
                       </h2>
                       <p className="text-xs sm:text-sm text-[#77716B] mt-0.5">
                         {k.code} · Ukuran {k.size}
-                        {k.category ? ` · ${k.category}` : ''}
+                        {k.category ? ` · ${categoryLabel(k.category)}` : ''}
                       </p>
                     </div>
 
