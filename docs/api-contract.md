@@ -65,7 +65,7 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | Input kosong, salah format, atau di luar rentang |
 | 401 | `UNAUTHORIZED` | Token tidak ada / salah / kedaluwarsa, atau login gagal |
-| 404 | `NOT_FOUND` | Kebaya / pengajuan / ringkasan tidak ditemukan |
+| 404 | `NOT_FOUND` | Kebaya / pengajuan / ringkasan / hasil analisis tidak ditemukan |
 | 409 | `KEBAYA_NOT_AVAILABLE` | Kebaya sudah terkonfirmasi DP pada periode yang tumpang tindih, atau kebaya nonaktif |
 | 409 | `INVALID_STATUS_TRANSITION` | Urutan status salah (mis. pengembalian sebelum penyerahan) |
 | 409 | `DUPLICATE_CODE` | Kode kebaya sudah dipakai |
@@ -447,6 +447,8 @@ Hasil analisis riwayat pemesanan dari tim DS: baris terbaru di tabel `analytics_
 ```
 - `dataSource`: `asli` \| `contoh` \| `campuran` — wajib tampil di UI (aturan label data).
 - `recommendations` hanya diisi jika `dataSource` = `asli`; selain itu `[]`. Rekomendasi bisnis tidak boleh disusun dari data buatan tim (aturan Asah). Ini termasuk ukuran, karena lingkar dada di dataset dibuat tim DS (§8 no. 4).
+
+**404** `NOT_FOUND` jika belum ada hasil analisis.
 
 #### `GET /admin/predictions?targetMonth=2026-12`
 
