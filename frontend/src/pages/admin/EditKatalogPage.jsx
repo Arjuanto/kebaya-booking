@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Image as ImageIcon, Upload } from 'lucide-react';
 import Footer from '../../components/Footer';
 import { apiClient, API_BASE_URL } from '../../services/api';
@@ -45,31 +45,23 @@ function EditHeader({ onBack }) {
 export default function EditKatalogPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const fileInputRef = useRef(null);
-  const stateKebaya = location.state?.kebaya || null;
 
-  const [loading, setLoading] = useState(!stateKebaya);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [form, setForm] = useState({
-    code: stateKebaya?.code || '',
-    name: stateKebaya?.name || '',
-    size: stateKebaya?.size || 'M',
-    category: stateKebaya?.category || 'kebaya',
-    description: stateKebaya?.description || '',
-    isActive: stateKebaya ? Boolean(stateKebaya.isActive) : true,
+    code: '',
+    name: '',
+    size: 'M',
+    category: 'kebaya',
+    description: '',
+    isActive: true,
   });
-  const [originalPhotoUrl, setOriginalPhotoUrl] = useState(
-    photoUrlOf(stateKebaya?.photoUrl)
-  );
-  const [photoPreview, setPhotoPreview] = useState(
-    photoUrlOf(stateKebaya?.photoUrl)
-  );
+  const [originalPhotoUrl, setOriginalPhotoUrl] = useState('');
+  const [photoPreview, setPhotoPreview] = useState('');
   const [photoImgFailed, setPhotoImgFailed] = useState(false);
   const [photoBase64, setPhotoBase64] = useState('');
-  const [photoFileName, setPhotoFileName] = useState(
-    stateKebaya ? `${(stateKebaya.code || 'busana').toLowerCase()}.jpg` : ''
-  );
+  const [photoFileName, setPhotoFileName] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -110,10 +102,8 @@ export default function EditKatalogPage() {
   }, [id, applyItemToForm]);
 
   useEffect(() => {
-    if (!stateKebaya || String(stateKebaya.id) !== String(id)) {
-      loadKebayaDetail();
-    }
-  }, [id, stateKebaya, loadKebayaDetail]);
+    loadKebayaDetail();
+  }, [loadKebayaDetail]);
 
   const handleFieldChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));

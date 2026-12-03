@@ -96,15 +96,17 @@ function toJakartaIso(dateInput) {
   return `${dateInput}T12:00:00+07:00`;
 }
 
-function getStageSubtitle(booking, dpConflict) {
+function getStageSubtitle(booking, dpConflict, showFittingForm) {
   if (!booking) return '';
   if (booking.status === 'pending') {
     if (dpConflict) return 'Menunggu · Catat DP gagal';
-    return booking.needsFitting === null
+    return showFittingForm
       ? 'Menunggu · Fitting opsional'
       : 'Menunggu · Catat uang muka';
   }
-  if (booking.status === 'dp_paid') return 'DP tercatat · Pelunasan';
+  if (booking.status === 'dp_paid') {
+    return showFittingForm ? 'DP tercatat · Ubah fitting' : 'DP tercatat · Pelunasan';
+  }
   if (booking.status === 'paid_off') return 'Lunas · Penyerahan';
   if (booking.status === 'handed_over') return 'Diserahkan · Pengembalian';
   if (booking.status === 'returned') return 'Pengajuan Selesai';
@@ -113,10 +115,10 @@ function getStageSubtitle(booking, dpConflict) {
   return '';
 }
 
-function getStepperIndex(booking, dpConflict) {
+function getStepperIndex(booking, dpConflict, showFittingForm) {
   if (!booking) return 0;
   if (booking.status === 'pending') {
-    if (dpConflict || booking.needsFitting === null) return 0;
+    if (dpConflict || showFittingForm) return 0;
     return 1;
   }
   if (booking.status === 'dp_paid') return 2;
@@ -149,7 +151,7 @@ function DetailHeader({ onBack }) {
   );
 }
 
-function BookingSummaryCard({ booking }) {
+function BookingSummaryCard({ booking, canEditFitting = false, onEditFitting }) {
   const fittingText =
     booking.needsFitting === true
       ? 'Perlu fitting'
@@ -180,7 +182,18 @@ function BookingSummaryCard({ booking }) {
         </div>
 
         <div>
-          <p className="text-[11px] text-[#7A7065]">Fitting</p>
+          <div className="flex items-center gap-2">
+            <p className="text-[11px] text-[#7A7065]">Fitting</p>
+            {canEditFitting && (
+              <button
+                type="button"
+                onClick={onEditFitting}
+                className="text-[11px] font-medium text-[#8A7252] hover:text-[#23201D] underline underline-offset-2 cursor-pointer"
+              >
+                Ubah
+              </button>
+            )}
+          </div>
           <p className="font-semibold text-[#23201D] mt-0.5">{fittingText}</p>
         </div>
 
@@ -223,7 +236,7 @@ export default function DetailPengajuanPage() {
   const [loadError, setLoadError] = useState('');
 
   // Form states
-  const [fittingChoice, setFittingChoice] = useState(true);
+  const [fittingChoice, setFittingChoice] = useState(null);
   const [fittingNote, setFittingNote] = useState('');
   const [dpAmount, setDpAmount] = useState('');
   const [dpDate, setDpDate] = useState('');
@@ -236,11 +249,19 @@ export default function DetailPengajuanPage() {
   const [actionError, setActionError] = useState('');
   const [dpConflict, setDpConflict] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [editingFitting, setEditingFitting] = useState(false);
+  const [skipFittingStep, setSkipFittingStep] = useState(false);
 
   const syncFormDefaults = useCallback((data) => {
-    setFittingChoice(data?.needsFitting === false ? false : true);
+    setFittingChoice(
+      data?.needsFitting === true
+        ? true
+        : data?.needsFitting === false
+          ? false
+          : null
+    );
     setFittingNote(data?.adminNote || '');
-    setRejectNote(data?.adminNote || '');
+    setRejectNote('');
     setCancelNote('');
     setDpAmount('');
     setDpDate('');
@@ -249,6 +270,8 @@ export default function DetailPengajuanPage() {
     setReturnDate('');
     setActionError('');
     setDpConflict(null);
+    setEditingFitting(false);
+    setSkipFittingStep(false);
   }, []);
 
   const loadBooking = useCallback(async () => {
@@ -273,6 +296,14 @@ export default function DetailPengajuanPage() {
   const handleSaveFitting = async (e) => {
     e.preventDefault();
     setActionError('');
+    if (fittingChoice === null) {
+      setActionError(
+        editingFitting
+          ? 'Pilih Perlu Fitting atau Tidak perlu terlebih dahulu.'
+          : 'Pilih Perlu Fitting atau Tidak perlu terlebih dahulu, atau klik Lewati.'
+      );
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await apiClient.patch(`/admin/bookings/${id}/fitting`, {
@@ -318,7 +349,7 @@ export default function DetailPengajuanPage() {
     e.preventDefault();
     const numericAmount = Number(String(dpAmount).replace(/[^\d]/g, ''));
     if (!numericAmount || numericAmount <= 0) {
-      setActionError('Nominal DP harus lebih dari Rp0.');
+      setActionError('Masukkan nominal DP.');
       return;
     }
     const payload = { status: 'dp_paid', dpAmount: numericAmount };
@@ -327,6 +358,13 @@ export default function DetailPengajuanPage() {
   };
 
   const handleReject = () => {
+    if (
+      !window.confirm(
+        `Apakah Anda yakin ingin menolak pengajuan #${booking?.id ?? id}? Tindakan ini tidak dapat dibatalkan.`
+      )
+    ) {
+      return;
+    }
     const payload = { status: 'rejected' };
     if (rejectNote.trim()) payload.adminNote = rejectNote.trim();
     handleStatusAction(payload);
@@ -340,6 +378,13 @@ export default function DetailPengajuanPage() {
   };
 
   const handleCancel = () => {
+    if (
+      !window.confirm(
+        `Apakah Anda yakin ingin membatalkan pengajuan #${booking?.id ?? id}? Periode sewa akan dilepas dan tindakan ini tidak dapat dibatalkan.`
+      )
+    ) {
+      return;
+    }
     const payload = { status: 'cancelled' };
     if (cancelNote.trim()) payload.adminNote = cancelNote.trim();
     handleStatusAction(payload);
@@ -415,7 +460,16 @@ export default function DetailPengajuanPage() {
   };
   const isTerminalRejectedOrCancelled =
     booking.status === 'rejected' || booking.status === 'cancelled';
-  const activeStepIndex = getStepperIndex(booking, dpConflict);
+  const canEditFitting =
+    booking.status === 'pending' || booking.status === 'dp_paid';
+  const showFittingForm =
+    canEditFitting &&
+    !dpConflict &&
+    (editingFitting ||
+      (booking.status === 'pending' &&
+        booking.needsFitting === null &&
+        !skipFittingStep));
+  const activeStepIndex = getStepperIndex(booking, dpConflict, showFittingForm);
   const periodRangeText = formatPeriodRange(booking.rentalPeriod);
   const duplicateIdsText =
     booking.hasDuplicate && booking.duplicateWith?.length
@@ -441,7 +495,7 @@ export default function DetailPengajuanPage() {
 
         {/* Subjudul Tahap */}
         <h2 className="font-serif text-[18px] sm:text-[19px] font-normal text-[#23201D] mt-2">
-          {getStageSubtitle(booking, dpConflict)}
+          {getStageSubtitle(booking, dpConflict, showFittingForm)}
         </h2>
 
         {/* Stepper 5 Tahap */}
@@ -490,7 +544,6 @@ export default function DetailPengajuanPage() {
 
         {/* Konten Utama 2 Kolom */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start mt-6">
-          {/* Kolom Kiri: Data Pelanggan + Busana + Info Periode */}
           <div className="space-y-4">
             {/* Kartu Data Pelanggan */}
             <section className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6">
@@ -584,7 +637,7 @@ export default function DetailPengajuanPage() {
 
             {/* Callout Kiri: Pengajuan Ganda (saat Catat DP) atau Periode Terkunci */}
             {booking.status === 'pending' &&
-              booking.needsFitting !== null &&
+              !showFittingForm &&
               !dpConflict &&
               duplicateIdsText && (
                 <div className="rounded-[14px] bg-[#EFE6D8] border border-[#E0D2BE] px-5 py-4">
@@ -633,10 +686,10 @@ export default function DetailPengajuanPage() {
 
           {/* Kolom Kanan: Aksi & Status Tahap */}
           <div className="space-y-4">
-            {/* 1. Pending -> Keputusan Fitting (jika needsFitting masih null) */}
-            {booking.status === 'pending' && booking.needsFitting === null && !dpConflict && (
+            {/* 1. Keputusan Fitting */}
+            {showFittingForm && (
               <>
-                {duplicateIdsText && (
+                {booking.status === 'pending' && duplicateIdsText && (
                   <div className="rounded-[14px] bg-[#EFE6D8] border border-[#E0D2BE] px-5 py-4">
                     <p className="text-[13.5px] font-semibold text-[#7A5633]">
                       ! Pengajuan ganda dengan {duplicateIdsText}
@@ -647,7 +700,7 @@ export default function DetailPengajuanPage() {
                   </div>
                 )}
 
-                <form onSubmit={handleSaveFitting} className="space-y-4">
+                <form onSubmit={handleSaveFitting} className="space-y-3">
                   <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Keputusan Fitting
@@ -656,16 +709,19 @@ export default function DetailPengajuanPage() {
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
-                        onClick={() => setFittingChoice(true)}
+                        onClick={() => {
+                          setFittingChoice((prev) => (prev === true ? null : true));
+                          if (actionError) setActionError('');
+                        }}
                         className={`rounded-xl border px-4 py-2.5 flex items-center gap-2.5 text-[13px] transition cursor-pointer ${
-                          fittingChoice
+                          fittingChoice === true
                             ? 'bg-[#EFE9DF] border-[#8A7252] text-[#23201D] font-medium'
                             : 'bg-[#F3EFE8] border-[#E4DDD1] text-[#6E5946] hover:border-[#C9BBA8]'
                         }`}
                       >
                         <span
                           className={`w-2.5 h-2.5 rounded-full ${
-                            fittingChoice
+                            fittingChoice === true
                               ? 'bg-[#6E5946]'
                               : 'border border-[#6E5946] bg-transparent'
                           }`}
@@ -675,16 +731,19 @@ export default function DetailPengajuanPage() {
 
                       <button
                         type="button"
-                        onClick={() => setFittingChoice(false)}
+                        onClick={() => {
+                          setFittingChoice((prev) => (prev === false ? null : false));
+                          if (actionError) setActionError('');
+                        }}
                         className={`rounded-xl border px-4 py-2.5 flex items-center gap-2.5 text-[13px] transition cursor-pointer ${
-                          !fittingChoice
+                          fittingChoice === false
                             ? 'bg-[#EFE9DF] border-[#8A7252] text-[#23201D] font-medium'
                             : 'bg-[#F3EFE8] border-[#E4DDD1] text-[#6E5946] hover:border-[#C9BBA8]'
                         }`}
                       >
                         <span
                           className={`w-2.5 h-2.5 rounded-full ${
-                            !fittingChoice
+                            fittingChoice === false
                               ? 'bg-[#6E5946]'
                               : 'border border-[#6E5946] bg-transparent'
                           }`}
@@ -725,6 +784,37 @@ export default function DetailPengajuanPage() {
                   >
                     {submitting ? 'Menyimpan...' : 'Simpan'}
                   </button>
+
+                  {editingFitting ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingFitting(false);
+                        setFittingChoice(
+                          booking?.needsFitting === true
+                            ? true
+                            : booking?.needsFitting === false
+                              ? false
+                              : null
+                        );
+                        setFittingNote(booking?.adminNote || '');
+                        setActionError('');
+                      }}
+                      disabled={submitting}
+                      className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#7A5E3B] text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSkipFittingStep(true)}
+                      disabled={submitting}
+                      className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#7A5E3B] text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+                    >
+                      Lewati
+                    </button>
+                  )}
                 </form>
               </>
             )}
@@ -792,10 +882,14 @@ export default function DetailPengajuanPage() {
               </>
             )}
 
-            {/* 3. Pending -> Catat DP manual (setelah fitting disimpan) */}
-            {booking.status === 'pending' && booking.needsFitting !== null && !dpConflict && (
+            {/* 3. Pending -> Catat DP manual */}
+            {booking.status === 'pending' && !showFittingForm && !dpConflict && (
               <>
-                <BookingSummaryCard booking={booking} />
+                <BookingSummaryCard
+                  booking={booking}
+                  canEditFitting
+                  onEditFitting={() => setEditingFitting(true)}
+                />
 
                 <form onSubmit={handleRecordDp} className="space-y-3">
                   <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-4">
@@ -809,13 +903,13 @@ export default function DetailPengajuanPage() {
                           htmlFor="dp-amount"
                           className="block text-[11.5px] font-medium text-[#6E5946] mb-1.5"
                         >
-                          Nominal DP (&gt; Rp0) *
+                          Nominal DP *
                         </label>
                         <input
                           id="dp-amount"
                           type="number"
                           min="1"
-                          step="1000"
+                          step="1"
                           value={dpAmount}
                           onChange={(e) => {
                             setDpAmount(e.target.value);
@@ -889,9 +983,13 @@ export default function DetailPengajuanPage() {
             )}
 
             {/* 4. DP tercatat -> Catat Pelunasan */}
-            {booking.status === 'dp_paid' && (
+            {booking.status === 'dp_paid' && !showFittingForm && (
               <>
-                <BookingSummaryCard booking={booking} />
+                <BookingSummaryCard
+                  booking={booking}
+                  canEditFitting
+                  onEditFitting={() => setEditingFitting(true)}
+                />
 
                 <form onSubmit={handlePaidOff} className="space-y-3">
                   <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-4">

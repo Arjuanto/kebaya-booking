@@ -17,7 +17,7 @@ const PAGE_SIZE = 6;
 
 const CATEGORY_LABELS = {
   kebaya: 'Kebaya',
-  kemeja_couple: 'Baju Couple',
+  kemeja_couple: 'Kemeja Couple',
 };
 
 function formatSizeLabel(size) {
@@ -320,11 +320,7 @@ export default function KatalogAdminPage() {
 
                         <button
                           type="button"
-                          onClick={() =>
-                            navigate(`/admin/katalog/${item.id}/ubah`, {
-                              state: { kebaya: item },
-                            })
-                          }
+                          onClick={() => navigate(`/admin/katalog/${item.id}/ubah`)}
                           className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#6E5946] hover:text-[#23201D] transition cursor-pointer"
                         >
                           <span>Ubah</span>

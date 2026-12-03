@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Navbar from '../../components/Navbar';
@@ -44,65 +44,76 @@ function getJakartaGreeting() {
 export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [stats, setStats] = useState({
-    pending: 0,
-    duplicate: 0,
-    active: 0,
-    kebayaCount: 0,
+    pending: null,
+    duplicate: null,
+    active: null,
+    kebayaCount: null,
   });
   const [recentBookings, setRecentBookings] = useState([]);
+  const [recentError, setRecentError] = useState('');
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    setRecentError('');
+    try {
+      const [pendingRes, duplicateRes, activeRes, kebayaRes, recentRes] =
+        await Promise.allSettled([
+          apiClient.get('/admin/bookings', { params: { status: 'pending', limit: 1 } }),
+          apiClient.get('/admin/bookings', { params: { hasDuplicate: true, limit: 1 } }),
+          apiClient.get('/admin/bookings', {
+            params: { status: 'dp_paid,paid_off,handed_over', limit: 1 },
+          }),
+          apiClient.get('/admin/kebaya'),
+          apiClient.get('/admin/bookings', { params: { limit: 2 } }),
+        ]);
+
+      const firstFailed = [pendingRes, duplicateRes, activeRes, kebayaRes, recentRes].find(
+        (res) => res.status === 'rejected'
+      );
+      if (firstFailed) {
+        setLoadError(
+          firstFailed.reason?.message || 'Gagal memuat sebagian atau seluruh data dari server.'
+        );
+      }
+
+      setStats({
+        pending:
+          pendingRes.status === 'fulfilled'
+            ? pendingRes.value?.data?.pagination?.total ?? 0
+            : null,
+        duplicate:
+          duplicateRes.status === 'fulfilled'
+            ? duplicateRes.value?.data?.pagination?.total ?? 0
+            : null,
+        active:
+          activeRes.status === 'fulfilled'
+            ? activeRes.value?.data?.pagination?.total ?? 0
+            : null,
+        kebayaCount:
+          kebayaRes.status === 'fulfilled'
+            ? kebayaRes.value?.data?.kebaya?.length ?? 0
+            : null,
+      });
+
+      if (recentRes.status === 'fulfilled') {
+        setRecentBookings(recentRes.value?.data?.bookings ?? []);
+      } else {
+        setRecentBookings([]);
+        setRecentError(
+          recentRes.reason?.message || 'Gagal memuat daftar pengajuan terbaru.'
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-
-    async function loadDashboard() {
-      setLoading(true);
-      try {
-        const [pendingRes, duplicateRes, activeRes, kebayaRes, recentRes] =
-          await Promise.allSettled([
-            apiClient.get('/admin/bookings', { params: { status: 'pending', limit: 1 } }),
-            apiClient.get('/admin/bookings', { params: { hasDuplicate: true, limit: 1 } }),
-            apiClient.get('/admin/bookings', {
-              params: { status: 'dp_paid,paid_off,handed_over', limit: 1 },
-            }),
-            apiClient.get('/admin/kebaya'),
-            apiClient.get('/admin/bookings', { params: { limit: 2 } }),
-          ]);
-
-        if (!active) return;
-
-        setStats({
-          pending:
-            pendingRes.status === 'fulfilled'
-              ? pendingRes.value?.data?.pagination?.total ?? 0
-              : 0,
-          duplicate:
-            duplicateRes.status === 'fulfilled'
-              ? duplicateRes.value?.data?.pagination?.total ?? 0
-              : 0,
-          active:
-            activeRes.status === 'fulfilled'
-              ? activeRes.value?.data?.pagination?.total ?? 0
-              : 0,
-          kebayaCount:
-            kebayaRes.status === 'fulfilled'
-              ? kebayaRes.value?.data?.kebaya?.length ?? 0
-              : 0,
-        });
-
-        if (recentRes.status === 'fulfilled') {
-          setRecentBookings(recentRes.value?.data?.bookings ?? []);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
     loadDashboard();
-    return () => {
-      active = false;
-    };
-  }, []);
+  }, [loadDashboard]);
 
   return (
     <div className="min-h-screen flex bg-[#F7F3ED] text-[#23201D]">
@@ -126,6 +137,22 @@ export default function DashboardPage() {
         </h2>
       </div>
 
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-[14px] bg-rose-50 border border-rose-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <p className="text-xs text-rose-700">{loadError}</p>
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="px-3.5 py-1.5 rounded-lg bg-[#8A7252] text-white text-xs font-semibold hover:bg-[#776145] transition cursor-pointer"
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
+
       {/* 4 Kartu Ringkasan */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5">
         <Link
@@ -137,7 +164,7 @@ export default function DashboardPage() {
           </span>
           <div className="flex items-center justify-between my-1.5">
             <span className="font-serif text-[28px] sm:text-[30px] leading-none text-[#23201D]">
-              {loading ? '—' : stats.pending}
+              {loading || stats.pending === null ? '—' : stats.pending}
             </span>
             <ArrowRight
               className="w-4 h-4 text-[#8A7252] group-hover:translate-x-0.5 transition-transform"
@@ -152,7 +179,7 @@ export default function DashboardPage() {
             Pengajuan ganda
           </span>
           <span className="font-serif text-[28px] sm:text-[30px] leading-none text-[#23201D] my-1.5">
-            {loading ? '—' : stats.duplicate}
+            {loading || stats.duplicate === null ? '—' : stats.duplicate}
           </span>
           <span className="text-[11px] sm:text-[11.5px] text-[#7A7065]">
             berpotensi double booking
@@ -164,7 +191,7 @@ export default function DashboardPage() {
             Pengajuan aktif
           </span>
           <span className="font-serif text-[28px] sm:text-[30px] leading-none text-[#23201D] my-1.5">
-            {loading ? '—' : stats.active}
+            {loading || stats.active === null ? '—' : stats.active}
           </span>
           <span className="text-[11px] sm:text-[11.5px] text-[#7A7065]">
             pengajuan sedang berjalan
@@ -179,7 +206,7 @@ export default function DashboardPage() {
             Koleksi kebaya
           </span>
           <span className="font-serif text-[28px] sm:text-[30px] leading-none text-[#23201D] my-1.5">
-            {loading ? '—' : stats.kebayaCount}
+            {loading || stats.kebayaCount === null ? '—' : stats.kebayaCount}
           </span>
           <span className="text-[11px] sm:text-[11.5px] text-[#7A7065]">
             jumlah katalog
@@ -207,6 +234,10 @@ export default function DashboardPage() {
             {loading ? (
               <div className="py-6 text-xs text-[#7A7065] text-center">
                 Memuat pengajuan terbaru...
+              </div>
+            ) : recentError ? (
+              <div className="py-6 text-xs text-rose-700 text-center">
+                {recentError}
               </div>
             ) : recentBookings.length === 0 ? (
               <div className="py-6 text-xs text-[#7A7065] text-center">

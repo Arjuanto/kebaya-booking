@@ -22,9 +22,16 @@ import NotFoundPage from './pages/NotFoundPage';
 export default function App() {
   const location = useLocation();
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
+  const isLoginRoute = normalizedPath === '/admin/login';
+  const isAdminRoute = normalizedPath === '/admin' || normalizedPath.startsWith('/admin/');
+  const hasAdminToken = Boolean(localStorage.getItem('admin_token'));
+
+  if (isAdminRoute && !isLoginRoute && !hasAdminToken) {
+    return <Navigate to="/admin/login" replace />;
+  }
 
   if (
-    normalizedPath === '/admin/login' ||
+    isLoginRoute ||
     normalizedPath === '/admin/dashboard' ||
     normalizedPath === '/admin/katalog' ||
     normalizedPath === '/admin/katalog/tambah' ||
