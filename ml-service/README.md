@@ -6,9 +6,6 @@ Bagian ini mencakup model prediksi permintaan, layanan perkiraan ukuran, dan lay
 REST API yang dipanggil backend aplikasi. Bagian website dan backend ada di repositori
 tim Full-Stack.
 
-> Bagian bertanda **TODO** diisi setelah pekerjaannya selesai. Jangan dihapus sebelum diisi:
-> semuanya adalah syarat penilaian jalur AI.
-
 ---
 
 ## 1. Masalah dan pengguna sasaran
@@ -353,13 +350,19 @@ Fitur ini **pendamping**, bukan pengganti model utama. Angka prediksi tetap bera
 model yang dilatih sendiri; layanan generatif hanya mengubah angka menjadi kalimat.
 Kalau layanan generatif gagal, prediksi tetap tampil.
 
-- Penyedia: TODO
+- Penyedia: Gemini API (Google), model `gemini-3.5-flash-lite`, dipanggil dengan REST
+  `generateContent`. Nama model diatur lewat variabel `GEMINI_MODEL`.
 - Pemanggilan: hanya dari backend. Website tidak memanggil layanan AI secara langsung.
 - Kunci API: disimpan di variabel lingkungan, tidak pernah masuk repositori.
 - Riwayat ringkasan disimpan di database; saat API lambat atau kuota habis, ringkasan
   terakhir yang tersimpan tetap ditampilkan.
-- Prompt: TODO, sertakan larangan menyimpulkan di luar angka yang diberikan dan kewajiban
-  menyebut bila data berasal dari data contoh.
+- Prompt: `backend/src/ai/summary-prompt.js`. Model AI hanya boleh memakai fakta dan angka dari
+  DATA yang dikirim, wajib menyebut asal data (data asli UMKM atau data contoh), hanya boleh memberi
+  saran yang berasal dari analisis data asli, dan menulis 4 sampai 6 kalimat tanpa daftar.
+  Sebelum disimpan, jawaban diperiksa otomatis (`checkSummary`): ditolak jika memuat angka di luar
+  DATA, tidak menyebut asal data, atau memberi saran yang tidak semestinya.
+- Rincian prompt, riwayat uji prompt, pemetaan kegagalan, dan hasil uji di Render:
+  [`docs/ai-summary.md`](../docs/ai-summary.md).
 
 ---
 
