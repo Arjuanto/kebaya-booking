@@ -207,19 +207,23 @@ API key hanya di variabel lingkungan Render dan `.env` lokal, tidak pernah di ko
 
 | Skenario | Cara | Hasil yang diharapkan | Status uji |
 |---|---|---|---|
-| Ringkasan normal | Buat ringkasan dari data asli | 201, ringkasan menyebut asal data, tersimpan `success` | Lulus: uji prompt putaran 6 (18 dari 18) dan uji di Render 3 Des (lihat 8.1) |
+| Ringkasan normal | Buat ringkasan dari data asli | 201, ringkasan menyebut asal data, tersimpan `success` | Lulus: uji prompt putaran 6 (18 dari 18) dan uji di Render 3 Des (lihat 8.1). Online baru bagian prediksi, karena hasil analisis belum di-seed (#34) |
 | Data contoh | Seed analisis `dataSource: contoh` | Ringkasan menyebut data contoh, tanpa saran | Lulus di uji prompt putaran 6 (skenario `contoh`, 3 dari 3 tanpa saran) |
 | Layanan model mati | Matikan layanan model | Ringkasan tetap dibuat dari analisis; menyebut prediksi tidak tersedia | Lulus di tes backend (#43) dan uji prompt putaran 6 (skenario `prediksi-gagal`) |
-| Kunci salah | Isi `GEMINI_API_KEY` salah | 503 `AI_UNAVAILABLE`, ringkasan terakhir tetap tampil, riwayat `failed` | Lulus di tes backend (#43) dengan Gemini palsu. Uji online menyusul di #58 |
+| Kunci salah | Isi `GEMINI_API_KEY` salah | 503 `AI_UNAVAILABLE`, ringkasan terakhir tetap tampil, riwayat `failed` | Lulus di tes backend (#43) dengan Gemini palsu. "Ringkasan terakhir tetap tampil" diuji di skenario kuota habis (kode yang sama). Uji online menyusul di #58 |
 | Kuota habis | Tes dengan Gemini palsu yang membalas 429 | 503 `AI_QUOTA_EXCEEDED`, ringkasan terakhir tetap tampil | Lulus di tes backend (#43) |
-| API lambat | Gemini palsu tidak membalas | 504 `AI_TIMEOUT` setelah `AI_TIMEOUT_MS`, ringkasan terakhir tetap tampil | Lulus di tes backend (#43). Uji online menyusul di #58 |
+| API lambat | Gemini palsu tidak membalas | 504 `AI_TIMEOUT` setelah `AI_TIMEOUT_MS`, ringkasan terakhir tetap tampil | Lulus di tes backend (#43). "Ringkasan terakhir tetap tampil" diuji di skenario kuota habis (kode yang sama). Uji online menyusul di #58 |
 | Jawaban melanggar aturan | Gemini palsu membalas teks berangka karangan | 503 `AI_UNAVAILABLE`, riwayat `failed` dengan `AI_UNAVAILABLE`, alasan rinci di log backend | Lulus di tes backend (#43) dan tes unit `checkSummary` |
 | Tidak ada data untuk diringkas | Analisis belum di-seed dan layanan model gagal | 503, Gemini tidak dipanggil | Lulus di tes backend (#43), dan terjadi di Render 3 Des (8.1) |
 | Website tidak memanggil AI langsung | Periksa tab Network browser dan kode frontend | Tidak ada request ke `generativelanguage.googleapis.com`, tidak ada API key di frontend | Menunggu halaman admin (#57) |
 
 ### 8.1 Uji di Render
 
-Backend di Render memanggil layanan model (`kebaya-booking.onrender.com`, Random Forest 1.0.0) dan
+Backend resmi sejak 3 Des 2026 adalah layanan di region Oregon:
+`https://backend-kebaya-booking.onrender.com/api/v1`. Layanan lama (`kebaya-booking-api.onrender.com`)
+tidak dipakai lagi karena ringkasan AI ditolak Gemini di sana.
+
+Backend memanggil layanan model (`kebaya-booking.onrender.com`, Random Forest 1.0.0) dan
 Gemini `gemini-3.5-flash-lite`. Hasil analisis tim DS belum di-seed (#34), jadi ringkasan hanya
 memuat prediksi.
 
