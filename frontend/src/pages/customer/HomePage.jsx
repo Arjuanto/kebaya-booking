@@ -137,10 +137,10 @@ export default function HomePage() {
 
                 <div className="pt-1 mt-auto">
                   <Link
-                    to={`/katalog?kebaya=${encodeURIComponent(item.code)}`}
+                    to="/katalog"
                     className="w-full btn-ag-primary py-3 rounded-[14px] text-xs sm:text-sm font-bold flex items-center justify-center"
                   >
-                    Lihat detail
+                    Lihat di katalog
                   </Link>
                 </div>
               </div>

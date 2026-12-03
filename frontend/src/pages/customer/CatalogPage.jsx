@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   ChevronLeft,
@@ -16,32 +16,11 @@ const EVENT_PURPOSES = [
   { value: 'lainnya', label: 'Lainnya' },
 ];
 
-const DEFAULT_KEBAYA = [
-  {
-    id: 1,
-    name: 'Kebaya Ayu Ivory',
-    code: 'KBY-001',
-    size: 'M',
-    color: 'Ivory / Natural',
-    photoUrl: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80',
-  },
-  {
-    id: 2,
-    name: 'Kebaya Laras Sage',
-    code: 'KBY-002',
-    size: 'S',
-    color: 'Sage',
-    photoUrl: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80',
-  },
-];
-
 const EMPTY_CRITERIA = { useDate: '', ld: '', tb: '', bb: '' };
 const EMPTY_BOOKING = {
   customerName: '',
   customerContact: '',
   eventPurpose: 'wisuda',
-  notes: '',
-  agreeFitting: true,
   agreeTerms: false,
 };
 
@@ -131,27 +110,18 @@ const mapFieldErrors = (errors = []) =>
     return result;
   }, {});
 
-const photoUrlOf = (photoUrl, fallbackCode) => {
-  if (photoUrl) {
-    if (/^(https?:|data:|\/assets\/)/i.test(photoUrl)) return photoUrl;
-    return `${API_BASE_URL.replace(/\/+$/, '')}${photoUrl}`;
-  }
-  const fallback = DEFAULT_KEBAYA.find((item) => item.code === fallbackCode);
-  return fallback?.photoUrl || '';
+const photoUrlOf = (photoUrl) => {
+  if (!photoUrl) return '';
+  if (/^(https?:|data:|\/assets\/)/i.test(photoUrl)) return photoUrl;
+  return `${API_BASE_URL.replace(/\/+$/, '')}${photoUrl}`;
 };
 
-const inferColor = (k) => {
-  if (k?.color) return k.color;
-  if (k?.name?.toLowerCase().includes('sage')) return 'Sage';
-  return 'Ivory / Natural';
-};
-
-const isItemAvailable = (item) => {
-  if (typeof item?.isAvailable === 'boolean') return item.isAvailable;
-  if (typeof item?.available === 'boolean') return item.available;
-  if (item?.status === 'unavailable' || item?.status === 'locked') return false;
-  return true;
-};
+const sizeMatchLabel = (sizeMatch) =>
+  sizeMatch === true
+    ? 'Sesuai perkiraan'
+    : sizeMatch === false
+      ? 'Ukuran berbeda'
+      : 'Perlu fitting';
 
 const saveBookingLocally = (record) => {
   try {
@@ -197,7 +167,6 @@ const Alert = ({ message }) =>
   ) : null;
 
 export default function CatalogPage() {
-  const [searchParams] = useSearchParams();
   const minUseDate = getJakartaTomorrow();
 
   // flow steps: 'catalog' | 'detail' | 'form' | 'confirmation' | 'locked'
@@ -215,19 +184,6 @@ export default function CatalogPage() {
   const [saving, setSaving] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
 
-  useEffect(() => {
-    const kebayaParam = searchParams.get('kebaya');
-    if (kebayaParam && !selectedKebaya && step === 'catalog') {
-      const matched = DEFAULT_KEBAYA.find(
-        (item) => item.code.toLowerCase() === kebayaParam.toLowerCase() || String(item.id) === kebayaParam
-      );
-      if (matched) {
-        setSelectedKebaya(matched);
-        setStep('detail');
-      }
-    }
-  }, [searchParams]);
-
   const updateCriteria = (key) => (event) =>
     setCriteria((current) => ({ ...current, [key]: event.target.value }));
 
@@ -237,19 +193,15 @@ export default function CatalogPage() {
     setBooking((current) => ({ ...current, [key]: value }));
   };
 
-  const runAvailabilityCheck = async (e, overrideDate) => {
+  const runAvailabilityCheck = async (e) => {
     if (e) e.preventDefault();
-    const targetDate = overrideDate || criteria.useDate;
-    if (overrideDate) {
-      setCriteria((current) => ({ ...current, useDate: overrideDate }));
-    }
     setFieldErrors({});
     setRequestError('');
     setChecking(true);
     try {
       const envelope = await apiClient.get('/kebaya/available', {
         params: {
-          useDate: targetDate,
+          useDate: criteria.useDate,
           ld: Number(criteria.ld),
           tb: Number(criteria.tb),
           bb: Number(criteria.bb),
@@ -272,7 +224,7 @@ export default function CatalogPage() {
 
   const handleSubmitBooking = async (event) => {
     event.preventDefault();
-    if (!selectedKebaya) return;
+    if (!selectedKebaya || !availability) return;
     if (!booking.agreeTerms) {
       setTermsError('Setujui penggunaan data sebelum mengirim pengajuan.');
       return;
@@ -293,7 +245,7 @@ export default function CatalogPage() {
         eventPurpose: booking.eventPurpose,
       });
       const data = envelope.data;
-      const bookingNumber = data.id ? String(data.id) : '261';
+      const bookingNumber = data.id ? String(data.id) : '—';
       saveBookingLocally({
         bookingNumber,
         customerContact: booking.customerContact.trim(),
@@ -304,9 +256,6 @@ export default function CatalogPage() {
         useDate: criteria.useDate,
         rentalPeriod: resolveRentalPeriod(criteria.useDate, data.rentalPeriod || availability?.rentalPeriod),
         status: data.status || 'Menunggu konfirmasi',
-        dpStatus: data.dpPaid ? 'Diterima' : 'Belum tercatat',
-        dpConfirmed: Boolean(data.dpPaid),
-        adminApproved: Boolean(data.adminApproved),
       });
       setConfirmation(data);
       setStep('confirmation');
@@ -328,42 +277,17 @@ export default function CatalogPage() {
     }
   };
 
-  // Hitung daftar kebaya dengan status ketersediaan
   const hasChecked = Boolean(availability);
-  const rawApiList = Array.isArray(availability?.kebaya) ? availability.kebaya : null;
-
-  const kebayaList = (() => {
-    if (!rawApiList) return DEFAULT_KEBAYA;
-    if (rawApiList.length === 0) {
-      return DEFAULT_KEBAYA.map((item) => ({ ...item, isAvailable: false }));
-    }
-    const normalizedApi = rawApiList.map((item) => ({
-      ...item,
-      isAvailable: isItemAvailable(item),
-    }));
-    // Jika API hanya mengembalikan kebaya yang tersedia dan menyembunyikan kebaya bawaan yang bentrok,
-    // tampilkan juga status "tidak tersedia" agar konsisten dengan layar Hasil cek ketersediaan di Figcraft
-    const existingCodes = new Set(normalizedApi.map((item) => item.code));
-    const missingDefaults = DEFAULT_KEBAYA.filter((item) => !existingCodes.has(item.code)).map((item) => ({
-      ...item,
-      isAvailable: false,
-    }));
-    return [...normalizedApi, ...missingDefaults];
-  })();
-
-  const availableKebayas = kebayaList.filter((item) => item.isAvailable !== false);
-  const unavailableKebayas = kebayaList.filter((item) => item.isAvailable === false);
+  const kebayaList = Array.isArray(availability?.kebaya) ? availability.kebaya : [];
   const formattedUseDate = criteria.useDate ? formatIndoDate(criteria.useDate) : '';
   const rentalPeriod = resolveRentalPeriod(criteria.useDate, availability?.rentalPeriod);
 
   // =========================================================================
-  // 1. TAMPILAN: DETAIL KEBAYA (Tersedia & Tidak Tersedia)
+  // 1. TAMPILAN: DETAIL KEBAYA (Hanya aktif setelah cek ketersediaan)
   // =========================================================================
-  if (step === 'detail' && selectedKebaya) {
+  if (step === 'detail' && selectedKebaya && hasChecked) {
     const k = selectedKebaya;
-    const isUnavailable = hasChecked && k.isAvailable === false;
-    const suggestedNext1 = criteria.useDate ? addDaysIso(criteria.useDate, 7) : addDaysIso(minUseDate, 7);
-    const suggestedNext2 = criteria.useDate ? addDaysIso(criteria.useDate, 14) : addDaysIso(minUseDate, 14);
+    const photoSrc = photoUrlOf(k.photoUrl);
 
     return (
       <div className="space-y-6 py-2 sm:py-4">
@@ -379,24 +303,30 @@ export default function CatalogPage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Foto Kebaya Besar */}
           <div className="md:col-span-6 bg-white rounded-[24px] border border-[#E8CDB5] overflow-hidden aspect-[4/3] sm:aspect-square shadow-sm">
-            <img
-              src={photoUrlOf(k.photoUrl, k.code)}
-              alt={k.name}
-              className="w-full h-full object-cover"
-            />
+            {photoSrc ? (
+              <img
+                src={photoSrc}
+                alt={k.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-sm text-[#77716B] bg-[#F5ECE1]">
+                Foto {k.name}
+              </div>
+            )}
           </div>
 
           {/* Rincian Spesifikasi */}
           <div className="md:col-span-6 space-y-6">
             <div className="space-y-2">
               <span className="text-xs font-bold tracking-wider text-[#7A6549] uppercase block">
-                {k.code} · KOLEKSI KEBAYA
+                {k.code} · {k.category || 'KOLEKSI KEBAYA'}
               </span>
               <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#24221F] leading-tight">
                 {k.name}
               </h1>
               <p className="text-sm text-[#605C58] leading-relaxed">
-                {k.description || 'Kebaya bernuansa elegan untuk melengkapi momen spesial Anda.'}
+                Kebaya bernuansa elegan untuk melengkapi momen spesial Anda.
               </p>
             </div>
 
@@ -407,12 +337,12 @@ export default function CatalogPage() {
                 <span className="font-bold text-[#111111]">{k.size}</span>
               </div>
               <div className="flex justify-between items-center py-3">
-                <span className="text-[#77716B]">Warna</span>
-                <span className="font-bold text-[#111111]">{inferColor(k)}</span>
+                <span className="text-[#77716B]">Kesesuaian ukuran</span>
+                <span className="font-bold text-[#111111]">{sizeMatchLabel(k.sizeMatch)}</span>
               </div>
               <div className="flex justify-between items-center py-3">
                 <span className="text-[#77716B]">Tanggal pemakaian</span>
-                <span className="font-bold text-[#111111]">{formattedUseDate || 'Sesuai input'}</span>
+                <span className="font-bold text-[#111111]">{formattedUseDate}</span>
               </div>
               <div className="flex justify-between items-center py-3">
                 <span className="text-[#77716B]">Biaya sewa</span>
@@ -424,86 +354,20 @@ export default function CatalogPage() {
               Ukuran akhir dibantu admin. Fitting bersifat opsional.
             </p>
 
-            {/* Banner Ketersediaan */}
-            {isUnavailable ? (
-              <>
-                <div className="bg-[#FBEFEC] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#9A352B] leading-relaxed">
-                  Tidak tersedia di tanggal ini. Periode {rentalPeriod} sudah terkunci (ambil sampai kembali + jeda laundry).
-                </div>
+            <div className="bg-[#F3F7EF] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#2F6B3A] leading-relaxed">
+              Tersedia saat ini, belum terkunci sampai DP tercatat. Periode dicek: {rentalPeriod} (ambil sampai kembali + jeda laundry).
+            </div>
 
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-3.5 rounded-[14px] bg-[#DED8D0] text-[#605C58] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center cursor-not-allowed"
-                >
-                  AJUKAN SEWA · TIDAK TERSEDIA
-                </button>
-
-                {/* Saran tanggal lain */}
-                <div className="space-y-3 pt-2">
-                  <div>
-                    <h2 className="font-sans text-sm sm:text-base font-bold text-[#24221F]">
-                      Coba pemakaian {formatIndoDate(suggestedNext1)}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[#24221F] mt-0.5">
-                      Periode {resolveRentalPeriod(suggestedNext1)} tersedia saat ini. Cek ulang sebelum mengajukan.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCriteria((current) => ({ ...current, useDate: suggestedNext1 }));
-                        setStep('catalog');
-                      }}
-                      className="flex-1 btn-ag-primary py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
-                    >
-                      PILIH TANGGAL LAIN
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (criteria.ld && criteria.tb && criteria.bb) {
-                          const data = await runAvailabilityCheck(null, suggestedNext2);
-                          if (data) {
-                            const updated = (data.kebaya || []).find((item) => item.code === k.code);
-                            if (updated) {
-                              setSelectedKebaya({ ...updated, isAvailable: isItemAvailable(updated) });
-                            }
-                          }
-                        } else {
-                          setCriteria((current) => ({ ...current, useDate: suggestedNext2 }));
-                          setStep('catalog');
-                        }
-                      }}
-                      className="px-5 py-3.5 rounded-[14px] border border-[#EFD5BF] bg-white hover:bg-[#FAF7F2] text-[#24221F] text-xs sm:text-sm font-bold flex items-center justify-center transition"
-                    >
-                      Cek {formatIndoDate(suggestedNext2)}
-                    </button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="bg-[#F3F7EF] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#2F6B3A] leading-relaxed">
-                  {hasChecked
-                    ? `Tersedia saat ini, belum terkunci sampai DP tercatat. Periode dicek: ${rentalPeriod} (ambil sampai kembali + jeda laundry).`
-                    : 'Ketersediaan tanggal & ukuran akan dicek ulang saat pengajuan dikirim ke butik.'}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('form');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="w-full btn-ag-primary py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
-                >
-                  AJUKAN SEWA
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                setStep('form');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="w-full btn-ag-primary py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
+            >
+              AJUKAN SEWA
+            </button>
           </div>
         </div>
       </div>
@@ -513,8 +377,10 @@ export default function CatalogPage() {
   // =========================================================================
   // 2. TAMPILAN: AJUKAN SEWA (Form + Ringkasan Sewa)
   // =========================================================================
-  if (step === 'form' && selectedKebaya) {
+  if (step === 'form' && selectedKebaya && hasChecked) {
     const k = selectedKebaya;
+    const photoSrc = photoUrlOf(k.photoUrl);
+
     return (
       <div className="space-y-6 py-2 sm:py-4">
         <button
@@ -646,30 +512,7 @@ export default function CatalogPage() {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="notes" className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
-                  Catatan (opsional)
-                </label>
-                <input
-                  id="notes"
-                  type="text"
-                  placeholder="Misal: fitting ukuran terlebih dahulu"
-                  value={booking.notes}
-                  onChange={updateBooking('notes')}
-                  className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] placeholder:text-[#77716B] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition"
-                />
-              </div>
-
-              <div className="space-y-2.5 pt-1 text-xs sm:text-sm text-[#111111]">
-                <label className="flex items-center gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={booking.agreeFitting}
-                    onChange={updateBooking('agreeFitting')}
-                    className="w-4 h-4 rounded border-stone-400 text-[#8A7252] focus:ring-[#8A7252]"
-                  />
-                  <span>Saya bersedia fitting jika diperlukan.</span>
-                </label>
+              <div className="space-y-2 pt-1 text-xs sm:text-sm text-[#111111]">
                 <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
@@ -690,11 +533,17 @@ export default function CatalogPage() {
               <h2 className="font-serif text-xl font-bold text-[#24221F]">Ringkasan sewa</h2>
 
               <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5ECE1] border border-[#F0E1D2]">
-                <img
-                  src={photoUrlOf(k.photoUrl, k.code)}
-                  alt={k.name}
-                  className="w-full h-full object-cover"
-                />
+                {photoSrc ? (
+                  <img
+                    src={photoSrc}
+                    alt={k.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xs text-[#77716B]">
+                    Foto {k.name}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2.5 text-xs sm:text-sm text-[#605C58] border-t border-b border-[#F0E1D2] py-4">
@@ -715,7 +564,7 @@ export default function CatalogPage() {
                   <strong className="text-[#111111] text-right">{rentalPeriod || '—'}</strong>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <span>Perkiraan ukuran</span>
+                  <span>Ukuran kebaya</span>
                   <strong className="text-[#111111] text-right">{k.size}</strong>
                 </div>
               </div>
@@ -741,13 +590,13 @@ export default function CatalogPage() {
   }
 
   // =========================================================================
-  // 3. TAMPILAN: PENGAJUAN TERKIRIM (Sesuai Figcraft Customer · Pengajuan terkirim)
+  // 3. TAMPILAN: PENGAJUAN TERKIRIM
   // =========================================================================
   if (step === 'confirmation' && confirmation) {
-    const bookingNumber = confirmation.id ? String(confirmation.id) : '261';
+    const bookingNumber = confirmation.id ? String(confirmation.id) : '—';
     const kebayaName = confirmation.kebaya?.name || selectedKebaya?.name;
     const kebayaCode = confirmation.kebaya?.code || selectedKebaya?.code;
-    const kebayaSize = confirmation.estimatedSize || selectedKebaya?.size || 'M';
+    const kebayaSize = confirmation.estimatedSize || selectedKebaya?.size || '—';
 
     return (
       <div className="py-4 sm:py-8">
@@ -778,7 +627,7 @@ export default function CatalogPage() {
               <strong className="text-[#24221F]">{kebayaCode}</strong>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-[#605C58]">Ukuran</span>
+              <span className="text-[#605C58]">Perkiraan ukuran</span>
               <strong className="text-[#24221F]">{kebayaSize}</strong>
             </div>
             <div className="flex justify-between gap-4">
@@ -817,7 +666,7 @@ export default function CatalogPage() {
   }
 
   // =========================================================================
-  // 4. TAMPILAN: PENGAJUAN GAGAL · JADWAL TERKUNCI (Sesuai Figcraft 8:4279)
+  // 4. TAMPILAN: PENGAJUAN GAGAL · JADWAL TERKUNCI
   // =========================================================================
   if (step === 'locked' && selectedKebaya) {
     const k = selectedKebaya;
@@ -833,7 +682,6 @@ export default function CatalogPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-          {/* Box Kiri: Pesan Bentrok */}
           <div className="bg-[#FBEFEC] border border-[#EFD5BF] rounded-2xl p-6 sm:p-8 space-y-4">
             <span className="text-xs font-bold uppercase tracking-wider text-[#9A352B] block">
               PENGAJUAN BELUM DIKIRIM
@@ -875,7 +723,6 @@ export default function CatalogPage() {
             </div>
           </div>
 
-          {/* Box Kanan: Ringkasan Pilihan */}
           <div className="bg-white border border-[#EFD5BF] rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
               Ringkasan pilihan
@@ -909,8 +756,7 @@ export default function CatalogPage() {
   // =========================================================================
   // 5. TAMPILAN: KATALOG & HASIL CEK KETERSEDIAAN
   // =========================================================================
-  const availableNames = availableKebayas.map((item) => item.name).join(', ');
-  const unavailableNames = unavailableKebayas.map((item) => item.name).join(', ');
+  const availableNames = kebayaList.map((item) => item.name).join(', ');
 
   return (
     <div className="space-y-8 py-2 sm:py-4">
@@ -984,7 +830,7 @@ export default function CatalogPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#F0E1D2]">
           <p className="text-xs sm:text-sm text-[#77716B]">
             {hasChecked
-              ? `${availableKebayas.length} koleksi tersedia. Biaya dan ketersediaan final dikonfirmasi admin.`
+              ? `${kebayaList.length} koleksi tersedia. Biaya dan ketersediaan final dikonfirmasi admin.`
               : 'Isi tanggal dan ukuran tubuh untuk cek ketersediaan dari butik.'}
           </p>
 
@@ -999,9 +845,35 @@ export default function CatalogPage() {
         </div>
       </form>
 
-      {/* Banner Ringkasan Hasil Cek Ketersediaan (Sesuai Figcraft 8:4042 & 8:4175) */}
-      {hasChecked && (
-        availableKebayas.length > 0 ? (
+      {/* Kondisi Sebelum Cek Tanggal vs Hasil Cek Ketersediaan */}
+      {!hasChecked ? (
+        <div className="bg-white border border-[#E8CDB5] rounded-[24px] p-6 sm:p-8 text-center space-y-2">
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
+            Cek ketersediaan kebaya terlebih dahulu
+          </h2>
+          <p className="text-xs sm:text-sm text-[#605C58] max-w-xl mx-auto leading-relaxed">
+            Isi tanggal pemakaian dan ukuran tubuh Anda pada formulir di atas, lalu klik{' '}
+            <strong className="text-[#24221F]">CEK KETERSEDIAAN</strong> untuk melihat daftar kebaya yang tersedia di butik.
+          </p>
+        </div>
+      ) : kebayaList.length === 0 ? (
+        <div className="bg-[#FBEFEC] border border-[#EFD5BF] rounded-[24px] p-5 sm:p-6 space-y-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#9A352B] block">
+            TIDAK TERSEDIA
+          </span>
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
+            Belum ada kebaya tersedia di tanggal ini
+          </h2>
+          <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
+            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}), belum ada kebaya yang tersedia di database butik. Silakan coba tanggal lain.
+          </p>
+          <p className="text-xs text-[#605C58]">
+            Pengecekan memakai seluruh periode ambil sampai kembali + jeda laundry, bukan hanya tanggal pemakaian.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Banner Tersedia */}
           <div className="bg-[#F3F7EF] border border-[#B7D1AC] rounded-[24px] p-5 sm:p-6 space-y-3.5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="bg-[#2F6B3A] text-white text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full">
@@ -1014,7 +886,7 @@ export default function CatalogPage() {
 
             <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
               Rentang yang dicek: {rentalPeriod} (ambil sampai kembali + jeda laundry).
-              {unavailableKebayas.length > 0 ? ` ${unavailableNames} tidak tersedia pada rentang ini.` : ''}
+              {availability?.sizeEstimate?.message ? ` ${availability.sizeEstimate.message}.` : ''}
             </p>
 
             <div className="bg-[#FFF7E6] border border-[#ECD29A] rounded-[14px] p-3.5 sm:p-4 flex items-start gap-2.5 text-xs sm:text-sm text-[#5A4512]">
@@ -1024,83 +896,68 @@ export default function CatalogPage() {
               </span>
             </div>
           </div>
-        ) : (
-          <div className="bg-[#FBEFEC] border border-[#EFD5BF] rounded-[24px] p-5 sm:p-6 space-y-2.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#9A352B] block">
-              TIDAK TERSEDIA
-            </span>
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
-              Tidak tersedia di tanggal ini
-            </h2>
-            <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
-              Periode {rentalPeriod} sudah terkunci. Pengajuan tidak dapat dilanjutkan untuk pemakaian {formattedUseDate}.
-            </p>
-            <p className="text-xs text-[#605C58]">
-              Pengecekan memakai seluruh periode ambil sampai kembali + jeda laundry, bukan hanya tanggal pemakaian.
-            </p>
+
+          {/* Grid Koleksi Tersedia dari Database */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {kebayaList.map((k) => {
+              const photoSrc = photoUrlOf(k.photoUrl);
+              return (
+                <div
+                  key={k.id}
+                  className="bg-white rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col"
+                >
+                  <div className="h-64 sm:h-80 bg-[#F5ECE1] overflow-hidden relative">
+                    {photoSrc ? (
+                      <img
+                        src={photoSrc}
+                        alt={k.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xs text-[#77716B]">
+                        Foto {k.name}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">
+                    <div>
+                      <h2 className="font-serif font-bold text-xl text-[#24221F] leading-snug">
+                        {k.name}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#77716B] mt-0.5">
+                        {k.code} · Ukuran {k.size}
+                        {k.category ? ` · ${k.category}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#F3F7EF] rounded-[14px] px-4 py-2.5 text-xs sm:text-sm text-[#2F6B3A]">
+                      TERSEDIA · {formattedUseDate}
+                      {k.sizeMatch !== null && k.sizeMatch !== undefined
+                        ? ` · ${sizeMatchLabel(k.sizeMatch)}`
+                        : ''}
+                    </div>
+
+                    <div className="pt-1 mt-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedKebaya(k);
+                          setStep('detail');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="w-full py-3 rounded-[14px] border border-[#E8CDB5] hover:border-[#8A7252] bg-white hover:bg-[#FAF7F2] text-[#111111] text-xs sm:text-sm font-bold flex items-center justify-center transition"
+                      >
+                        Lihat detail
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        )
+        </>
       )}
-
-      {/* Grid Koleksi Kebaya */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {kebayaList.map((k) => {
-          const itemAvailable = !hasChecked || k.isAvailable !== false;
-          return (
-            <div
-              key={k.id}
-              className="bg-white rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col"
-            >
-              <div className="h-64 sm:h-80 bg-[#F5ECE1] overflow-hidden relative">
-                <img
-                  src={photoUrlOf(k.photoUrl, k.code)}
-                  alt={k.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <div className="p-5 sm:p-6 flex flex-col flex-1 gap-3">
-                <div>
-                  <h2 className="font-serif font-bold text-xl text-[#24221F] leading-snug">
-                    {k.name}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#77716B] mt-0.5">
-                    {k.code} · Ukuran {k.size}
-                  </p>
-                </div>
-
-                {!hasChecked ? (
-                  <p className="text-xs sm:text-sm font-bold text-[#8A7252]">
-                    Pilih tanggal untuk cek ketersediaan
-                  </p>
-                ) : itemAvailable ? (
-                  <div className="bg-[#F3F7EF] rounded-[14px] px-4 py-2.5 text-xs sm:text-sm text-[#2F6B3A]">
-                    TERSEDIA · {formattedUseDate}
-                  </div>
-                ) : (
-                  <div className="bg-[#FBEFEC] rounded-[14px] px-4 py-2.5 text-xs sm:text-sm text-[#9A352B]">
-                    TIDAK TERSEDIA · {formattedUseDate}
-                  </div>
-                )}
-
-                <div className="pt-1 mt-auto">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedKebaya(k);
-                      setStep('detail');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="w-full py-3 rounded-[14px] border border-[#E8CDB5] hover:border-[#8A7252] bg-white hover:bg-[#FAF7F2] text-[#111111] text-xs sm:text-sm font-bold flex items-center justify-center transition"
-                  >
-                    Lihat detail
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }
