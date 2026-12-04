@@ -157,3 +157,6 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 data/raw/
 .env
+
+.omo/
+

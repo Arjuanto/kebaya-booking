@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
-  Check,
-  ArrowRight,
   ChevronLeft,
-  Calendar,
   AlertCircle,
-  RefreshCw,
-  Sparkles,
+  Info,
 } from 'lucide-react';
 import { apiClient, API_BASE_URL } from '../../services/api';
 
@@ -19,14 +16,36 @@ const EVENT_PURPOSES = [
   { value: 'lainnya', label: 'Lainnya' },
 ];
 
-const EMPTY_CRITERIA = { useDate: '', ld: '', tb: '', bb: '' };
-const EMPTY_BOOKING = { customerName: '', customerContact: '', eventPurpose: 'wisuda' };
+const CATEGORY_OPTIONS = [
+  { value: '', label: 'Semua' },
+  { value: 'kebaya', label: 'Kebaya' },
+  { value: 'kemeja_couple', label: 'Kemeja Couple' },
+];
+
+const EMPTY_CRITERIA = { useDate: '', ld: '', tb: '', bb: '', category: '' };
+const EMPTY_BOOKING = {
+  customerName: '',
+  customerContact: '',
+  eventPurpose: 'wisuda',
+  agreeTerms: false,
+};
 
 const jakartaDateFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Jakarta',
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
+});
+
+const indoShortDateFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+const indoDayMonthFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
 });
 
 const getJakartaTomorrow = () => {
@@ -36,6 +55,52 @@ const getJakartaTomorrow = () => {
     Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')) + 1)
   );
   return tomorrow.toISOString().slice(0, 10);
+};
+
+const parseIsoDate = (isoDate) => {
+  if (!isoDate || typeof isoDate !== 'string') return null;
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+};
+
+const addDaysIso = (isoDate, offset) => {
+  const parsed = parseIsoDate(isoDate);
+  if (!parsed) return '';
+  parsed.setUTCDate(parsed.getUTCDate() + offset);
+  return parsed.toISOString().slice(0, 10);
+};
+
+const formatIndoDate = (isoDate) => {
+  const parsed = parseIsoDate(isoDate);
+  if (!parsed) return isoDate || '—';
+  return indoShortDateFormatter.format(parsed);
+};
+
+const formatDateRange = (startIso, endIso) => {
+  const start = parseIsoDate(startIso);
+  const end = parseIsoDate(endIso);
+  if (!start || !end) return '';
+  const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
+  const sameMonth = sameYear && start.getUTCMonth() === end.getUTCMonth();
+  if (sameMonth) {
+    return `${start.getUTCDate()}–${indoShortDateFormatter.format(end)}`;
+  }
+  if (sameYear) {
+    return `${indoDayMonthFormatter.format(start)}–${indoShortDateFormatter.format(end)}`;
+  }
+  return `${indoShortDateFormatter.format(start)}–${indoShortDateFormatter.format(end)}`;
+};
+
+const resolveRentalPeriod = (useDate, apiPeriod) => {
+  if (apiPeriod) {
+    if (typeof apiPeriod === 'string') return apiPeriod;
+    const start = apiPeriod.start || apiPeriod.mulai || apiPeriod.from || '';
+    const end = apiPeriod.end || apiPeriod.selesai || apiPeriod.to || '';
+    if (start && end) return formatDateRange(start, end) || `${start} – ${end}`;
+  }
+  if (!useDate) return '';
+  return formatDateRange(addDaysIso(useDate, -1), addDaysIso(useDate, 3));
 };
 
 const toEnvelope = (error) =>
@@ -49,6 +114,12 @@ const mapFieldErrors = (errors = []) =>
     return result;
   }, {});
 
+const photoUrlOf = (photoUrl) => {
+  if (!photoUrl) return '';
+  if (/^(https?:|data:|\/assets\/)/i.test(photoUrl)) return photoUrl;
+  return `${API_BASE_URL.replace(/\/+$/, '')}${photoUrl}`;
+};
+
 const sizeMatchLabel = (sizeMatch) =>
   sizeMatch === true
     ? 'Sesuai perkiraan'
@@ -56,47 +127,35 @@ const sizeMatchLabel = (sizeMatch) =>
       ? 'Ukuran berbeda'
       : 'Perlu fitting';
 
-const sizeMatchStyle = (sizeMatch) =>
-  sizeMatch === true
-    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-    : sizeMatch === false
-      ? 'bg-amber-50 text-amber-800 border-amber-200'
-      : 'bg-silk-50 text-silk-700 border-silk-300';
-
-const photoUrlOf = (photoUrl) =>
-  photoUrl ? `${API_BASE_URL.replace(/\/+$/, '')}${photoUrl}` : '';
-
-const rentalLabels = {
-  start: 'Mulai',
-  end: 'Selesai',
+const categoryLabel = (category) => {
+  if (category === 'kemeja_couple') return 'Kemeja Couple';
+  if (category === 'kebaya') return 'Kebaya';
+  return category || '';
 };
 
-const formatRentalPeriod = (rentalPeriod) => {
-  if (!rentalPeriod) return '—';
-  if (typeof rentalPeriod === 'string') return rentalPeriod;
-  return Object.entries(rentalPeriod)
-    .map(([key, value]) => `${rentalLabels[key] || key}: ${value}`)
-    .join(' · ');
+const statusLabel = (status) => {
+  if (!status || status === 'pending') return 'Menunggu';
+  return status;
 };
 
 const FieldError = ({ message }) =>
   message ? (
-    <p role="alert" className="mt-1 text-[11px] text-silk-700">
+    <p role="alert" className="mt-1.5 text-xs text-[#9A352B] font-medium">
       {message}
     </p>
   ) : null;
 
 const TextField = ({ id, label, hint, error, ...input }) => (
-  <div>
-    <label htmlFor={id} className="block text-xs font-semibold text-charcoal-800 mb-1.5">
+  <div className="min-w-0">
+    <label htmlFor={id} className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate">
       {label}
     </label>
     <input
       id={id}
       {...input}
-      className="w-full text-sm px-4 py-3 rounded-xl border border-silk-300 bg-silk-50/50 outline-none focus:bg-white focus:ring-1 focus:ring-silk-500"
+      className="w-full min-w-0 text-sm sm:text-base px-3 sm:px-4 py-2.5 sm:py-3 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] placeholder:text-[#77716B] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition"
     />
-    {hint && !error ? <p className="text-[11px] text-stone-400 mt-1">{hint}</p> : null}
+    {hint && !error ? <p className="text-xs text-[#77716B] mt-1.5">{hint}</p> : null}
     <FieldError message={error} />
   </div>
 );
@@ -105,25 +164,18 @@ const Alert = ({ message }) =>
   message ? (
     <div
       role="alert"
-      className="bg-silk-50 border border-silk-300 rounded-2xl p-4 text-sm text-silk-700 flex items-start gap-2"
+      className="bg-[#FBEFEC] border border-[#EFD5BF] rounded-2xl p-4 text-sm text-[#9A352B] flex items-start gap-2.5"
     >
       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
       <span>{message}</span>
     </div>
   ) : null;
 
-const InfoRow = ({ label, value, mono = false }) => (
-  <div className="flex justify-between gap-4 text-stone-600">
-    <span>{label}</span>
-    <strong className={`text-charcoal-900 text-right ${mono ? 'font-mono' : ''}`}>
-      {value ?? '—'}
-    </strong>
-  </div>
-);
-
 export default function CatalogPage() {
   const minUseDate = getJakartaTomorrow();
-  const [step, setStep] = useState('event');
+
+  // flow steps: 'catalog' | 'detail' | 'form' | 'confirmation' | 'locked'
+  const [step, setStep] = useState('catalog');
   const [criteria, setCriteria] = useState({ ...EMPTY_CRITERIA });
   const [availability, setAvailability] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -132,523 +184,795 @@ export default function CatalogPage() {
   const [selectedKebaya, setSelectedKebaya] = useState(null);
   const [booking, setBooking] = useState({ ...EMPTY_BOOKING });
   const [bookingErrors, setBookingErrors] = useState({});
+  const [termsError, setTermsError] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
 
-  const updateCriteria = (key) => (event) =>
+  const updateCriteria = (key) => (event) => {
     setCriteria((current) => ({ ...current, [key]: event.target.value }));
+    setAvailability(null);
+    setSelectedKebaya(null);
+  };
 
-  const updateBooking = (key) => (event) =>
-    setBooking((current) => ({ ...current, [key]: event.target.value }));
+  const updateBooking = (key) => (event) => {
+    const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    if (key === 'agreeTerms' && value) setTermsError('');
+    setBooking((current) => ({ ...current, [key]: value }));
+  };
 
-  const runAvailabilityCheck = async () => {
+  const runAvailabilityCheck = async (e) => {
+    if (e) e.preventDefault();
     setFieldErrors({});
     setRequestError('');
-    setAvailability(null);
     setChecking(true);
-    setStep('catalog');
     try {
-      const envelope = await apiClient.get('/kebaya/available', {
-        params: {
-          useDate: criteria.useDate,
-          ld: Number(criteria.ld),
-          tb: Number(criteria.tb),
-          bb: Number(criteria.bb),
-        },
-      });
+      const params = {
+        useDate: criteria.useDate,
+        ld: Number(criteria.ld),
+        tb: Number(criteria.tb),
+        bb: Number(criteria.bb),
+      };
+      if (criteria.category) {
+        params.category = criteria.category;
+      }
+      const envelope = await apiClient.get('/kebaya/available', { params });
       setAvailability(envelope.data);
+      return envelope.data;
     } catch (error) {
       const envelope = toEnvelope(error);
       if (envelope.code === 'VALIDATION_ERROR' && Array.isArray(envelope.errors)) {
         setFieldErrors(mapFieldErrors(envelope.errors));
-        setStep('event');
+      } else {
+        setRequestError(envelope.message || 'Gagal memeriksa ketersediaan kebaya.');
       }
-      setRequestError(envelope.message || 'Gagal memeriksa ketersediaan kebaya.');
+      return null;
     } finally {
       setChecking(false);
     }
   };
 
+  const openDetail = async (kebaya) => {
+    setSelectedKebaya(kebaya);
+    setStep('detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const { data } = await apiClient.get(`/kebaya/${kebaya.id}`);
+      setSelectedKebaya((current) =>
+        current?.id === kebaya.id ? { ...current, description: data.description } : current
+      );
+    } catch {
+      // Deskripsi hanya pelengkap: detail tetap bisa dipakai tanpa deskripsi.
+    }
+  };
+
   const handleSubmitBooking = async (event) => {
     event.preventDefault();
+    if (!selectedKebaya || !availability) return;
+    if (!booking.agreeTerms) {
+      setTermsError('Setujui penggunaan data sebelum mengirim pengajuan.');
+      return;
+    }
     setBookingErrors({});
+    setTermsError('');
     setSubmitError('');
     setSaving(true);
     try {
       const envelope = await apiClient.post('/bookings', {
-        customerName: booking.customerName,
-        customerContact: booking.customerContact,
+        kebayaId: selectedKebaya.id,
         useDate: criteria.useDate,
-        eventPurpose: booking.eventPurpose,
         ld: Number(criteria.ld),
         tb: Number(criteria.tb),
         bb: Number(criteria.bb),
-        kebayaId: selectedKebaya.id,
+        customerName: booking.customerName.trim(),
+        customerContact: booking.customerContact.trim() || undefined,
+        eventPurpose: booking.eventPurpose,
       });
-      setConfirmation(envelope.data);
-      setStep('success');
+      const data = envelope.data;
+      setConfirmation(data);
+      setStep('confirmation');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       const envelope = toEnvelope(error);
       if (envelope.code === 'VALIDATION_ERROR' && Array.isArray(envelope.errors)) {
         setBookingErrors(mapFieldErrors(envelope.errors));
+        // Tanggal dan ukuran tidak punya isian di form ini, jadi pesannya ditampilkan di Alert.
+        setSubmitError(envelope.errors.map((item) => item.message).join('. '));
       } else if (envelope.code === 'KEBAYA_NOT_AVAILABLE') {
         setSubmitError(envelope.message || 'Kebaya ini sudah tidak tersedia.');
-        setSelectedKebaya(null);
-        setStep('catalog');
+        setStep('locked');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         setSubmitError(envelope.message || 'Gagal mengirim pengajuan sewa.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } finally {
       setSaving(false);
     }
   };
 
-  const resetFlow = () => {
-    setStep('event');
-    setCriteria({ ...EMPTY_CRITERIA });
-    setAvailability(null);
-    setChecking(false);
-    setRequestError('');
-    setFieldErrors({});
-    setSelectedKebaya(null);
-    setBooking({ ...EMPTY_BOOKING });
-    setBookingErrors({});
-    setSubmitError('');
-    setSaving(false);
-    setConfirmation(null);
-  };
+  const hasChecked = Boolean(availability);
+  const kebayaList = Array.isArray(availability?.kebaya) ? availability.kebaya : [];
+  const formattedUseDate = criteria.useDate ? formatIndoDate(criteria.useDate) : '';
+  const rentalPeriod = resolveRentalPeriod(criteria.useDate, availability?.rentalPeriod);
 
-  const backToCriteria = () => {
-    setRequestError('');
-    setFieldErrors({});
-    setStep('event');
-  };
+  // =========================================================================
+  // 1. TAMPILAN: DETAIL KEBAYA (Hanya aktif setelah cek ketersediaan)
+  // =========================================================================
+  if (step === 'detail' && selectedKebaya && hasChecked) {
+    const k = selectedKebaya;
+    const photoSrc = photoUrlOf(k.photoUrl);
 
-  const backToCatalog = () => {
-    setSubmitError('');
-    setBookingErrors({});
-    setSelectedKebaya(null);
-    setStep('catalog');
-  };
-
-  if (step === 'event') {
     return (
-      <div className="space-y-6 py-2">
-        <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-widest text-silk-700">
-            Langkah 1 dari 4
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-charcoal-900">
-            Cari Kebaya
-          </h1>
-          <p className="text-sm text-stone-500">
-            Isi tanggal acara dan ukuran tubuh untuk melihat kebaya yang tersedia.
-          </p>
-        </div>
-
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            runAvailabilityCheck();
-          }}
-          className="bg-white p-5 sm:p-6 rounded-3xl border border-silk-300 shadow-sm space-y-5"
+      <div className="space-y-6 py-2 sm:py-4">
+        <button
+          type="button"
+          onClick={() => setStep('catalog')}
+          className="text-xs sm:text-sm font-bold text-[#605C58] hover:text-[#24221F] transition inline-flex items-center gap-1"
         >
-          <div className="flex items-center gap-3 border-b border-silk-200 pb-3">
-            <Calendar className="w-4 h-4 text-silk-700 shrink-0" />
-            <h2 className="font-display text-base font-semibold text-charcoal-900">
-              Detail Acara & Ukuran
-            </h2>
+          <ChevronLeft className="w-4 h-4" />
+          <span>Kembali ke katalog</span>
+        </button>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
+          {/* Foto Kebaya */}
+          <div className="md:col-span-5 bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden h-56 sm:h-72 md:h-80 shadow-sm">
+            {photoSrc ? (
+              <img
+                src={photoSrc}
+                alt={k.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-xs sm:text-sm text-[#77716B] bg-[#F5ECE1]">
+                Foto {k.name}
+              </div>
+            )}
           </div>
 
-          <Alert message={requestError} />
+          {/* Rincian Spesifikasi */}
+          <div className="md:col-span-7 space-y-5 sm:space-y-6">
+            <div className="space-y-2">
+              <span className="text-xs font-bold tracking-wider text-[#7A6549] uppercase block">
+                {k.code} · {categoryLabel(k.category) || 'KOLEKSI KEBAYA'}
+              </span>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#24221F] leading-tight">
+                {k.name}
+              </h1>
+              {k.description && (
+                <p className="text-sm text-[#605C58] leading-relaxed">{k.description}</p>
+              )}
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <TextField
-              id="useDate"
-              label="Tanggal Pemakaian *"
-              type="date"
-              required
-              min={minUseDate}
-              value={criteria.useDate}
-              onChange={updateCriteria('useDate')}
-              error={fieldErrors.useDate}
-              hint="Pilih hari H acara, minimal besok waktu Jakarta."
-            />
-            <TextField
-              id="ld"
-              label="Lingkar Dada (LD) *"
-              type="number"
-              required
-              min="60"
-              max="150"
-              placeholder="Contoh: 92"
-              value={criteria.ld}
-              onChange={updateCriteria('ld')}
-              error={fieldErrors.ld}
-            />
-            <TextField
-              id="tb"
-              label="Tinggi Badan (TB) *"
-              type="number"
-              required
-              min="130"
-              max="200"
-              placeholder="Contoh: 162"
-              value={criteria.tb}
-              onChange={updateCriteria('tb')}
-              error={fieldErrors.tb}
-            />
-            <TextField
-              id="bb"
-              label="Berat Badan (BB) *"
-              type="number"
-              required
-              min="30"
-              max="150"
-              placeholder="Contoh: 55"
-              value={criteria.bb}
-              onChange={updateCriteria('bb')}
-              error={fieldErrors.bb}
-            />
-          </div>
+            {/* Tabel Spesifikasi */}
+            <div className="bg-white rounded-2xl border border-[#E8CDB5] px-5 py-2 divide-y divide-[#F0E1D2] text-sm">
+              <div className="flex justify-between items-center py-3">
+                <span className="text-[#77716B]">Ukuran</span>
+                <span className="font-bold text-[#111111]">{k.size}</span>
+              </div>
+              <div className="flex justify-between items-center py-3">
+                <span className="text-[#77716B]">Kesesuaian ukuran</span>
+                <span className="font-bold text-[#111111]">{sizeMatchLabel(k.sizeMatch)}</span>
+              </div>
+              <div className="flex justify-between items-center py-3">
+                <span className="text-[#77716B]">Tanggal pemakaian</span>
+                <span className="font-bold text-[#111111]">{formattedUseDate}</span>
+              </div>
+              <div className="flex justify-between items-center py-3">
+                <span className="text-[#77716B]">Biaya sewa</span>
+                <span className="font-bold text-[#111111]">Dikonfirmasi admin</span>
+              </div>
+            </div>
 
-          <div className="flex justify-end">
+            <p className="text-xs text-[#77716B]">
+              Ukuran akhir dibantu admin. Fitting bersifat opsional.
+            </p>
+
+            <div className="bg-[#F3F7EF] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#2F6B3A] leading-relaxed">
+              Tersedia saat ini, belum terkunci sampai DP tercatat. Periode dicek: {rentalPeriod} (ambil sampai kembali + jeda laundry).
+            </div>
+
             <button
-              type="submit"
-              disabled={checking}
-              className="btn-ag-primary px-5 py-3 rounded-xl text-xs font-bold tracking-wider uppercase inline-flex items-center gap-2 disabled:opacity-60"
+              type="button"
+              onClick={() => {
+                setStep('form');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="w-full btn-ag-primary py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
             >
-              <Search className="w-3.5 h-3.5" />
-              Cek ketersediaan
+              AJUKAN SEWA
             </button>
           </div>
-        </form>
+        </div>
       </div>
     );
   }
 
-  if (step === 'catalog') {
-    const kebayaList = Array.isArray(availability?.kebaya) ? availability.kebaya : [];
+  // =========================================================================
+  // 2. TAMPILAN: AJUKAN SEWA (Form + Ringkasan Sewa)
+  // =========================================================================
+  if (step === 'form' && selectedKebaya && hasChecked) {
+    const k = selectedKebaya;
+    const photoSrc = photoUrlOf(k.photoUrl);
 
     return (
-      <div className="space-y-6 py-2">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={backToCriteria}
-              className="text-xs text-stone-500 hover:text-charcoal-900 transition flex items-center gap-1"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              Ubah kriteria
-            </button>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-charcoal-900">
-              Kebaya Tersedia
-            </h1>
-            <p className="text-xs text-stone-500">
-              Periode sewa: {formatRentalPeriod(availability?.rentalPeriod)}
-            </p>
-          </div>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-silk-700">
-            Langkah 2 dari 4
-          </span>
-        </div>
-
-        {availability?.sizeEstimate?.message ? (
-          <div className="bg-silk-50 border border-silk-200 rounded-2xl p-4 text-sm text-stone-700 flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-silk-700 mt-0.5 shrink-0" />
-            <span>{availability.sizeEstimate.message}</span>
-          </div>
-        ) : null}
-
-        <Alert message={submitError} />
-
-        {checking ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((key) => (
-              <div
-                key={key}
-                className="bg-white rounded-3xl border border-silk-300 overflow-hidden animate-pulse"
-              >
-                <div className="h-72 bg-silk-100" />
-                <div className="p-5 space-y-3">
-                  <div className="h-3 w-24 bg-silk-100 rounded" />
-                  <div className="h-5 w-3/4 bg-silk-100 rounded" />
-                  <div className="h-9 w-full bg-silk-100 rounded-xl" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : requestError ? (
-          <div className="bg-white rounded-3xl border border-silk-300 p-10 text-center space-y-3">
-            <AlertCircle className="w-8 h-8 text-silk-700 mx-auto" />
-            <p className="text-sm text-charcoal-900">{requestError}</p>
-            <button
-              type="button"
-              onClick={runAvailabilityCheck}
-              className="btn-ag-primary px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase inline-flex items-center gap-2"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Coba lagi
-            </button>
-          </div>
-        ) : kebayaList.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-dashed border-silk-300 p-10 text-center space-y-3">
-            <p className="font-display text-lg font-bold text-charcoal-900">
-              Tidak ada kebaya tersedia untuk tanggal ini
-            </p>
-            <p className="text-xs text-stone-500">
-              Coba ubah tanggal acara atau ukuran tubuh Anda.
-            </p>
-            <button
-              type="button"
-              onClick={backToCriteria}
-              className="text-xs font-semibold text-silk-700 hover:text-charcoal-900 transition"
-            >
-              Ubah kriteria pencarian
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {kebayaList.map((k) => (
-              <article
-                key={k.id}
-                className="bg-white rounded-3xl border border-silk-300 overflow-hidden shadow-sm flex flex-col"
-              >
-                <div className="relative h-72 bg-silk-100 overflow-hidden">
-                  {k.photoUrl ? (
-                    <img
-                      src={photoUrlOf(k.photoUrl)}
-                      alt={k.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs text-stone-400">
-                      Foto belum tersedia
-                    </div>
-                  )}
-                  <span
-                    className={`absolute top-3 left-3 text-[10px] font-bold px-2.5 py-1 rounded-full border ${sizeMatchStyle(
-                      k.sizeMatch
-                    )}`}
-                  >
-                    {sizeMatchLabel(k.sizeMatch)}
-                  </span>
-                  <span className="absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md bg-white text-charcoal-900 border border-silk-300">
-                    Size {k.size}
-                  </span>
-                </div>
-                <div className="p-5 flex flex-col flex-1 gap-3">
-                  <div>
-                    <div className="text-[11px] font-semibold text-stone-500 mb-0.5">
-                      {k.code} · {k.category}
-                    </div>
-                    <h2 className="font-display font-bold text-xl text-charcoal-900 leading-snug">
-                      {k.name}
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedKebaya(k);
-                      setSubmitError('');
-                      setStep('review');
-                    }}
-                    className="mt-auto text-xs font-semibold text-silk-700 hover:text-charcoal-900 flex items-center gap-1 transition"
-                  >
-                    Pilih kebaya
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  if (step === 'review' && selectedKebaya) {
-    return (
-      <div className="space-y-6 py-2">
-        <div className="space-y-1">
-          <button
-            type="button"
-            onClick={backToCatalog}
-            className="text-xs text-stone-500 hover:text-charcoal-900 transition flex items-center gap-1"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            Katalog
-          </button>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-charcoal-900">
-            Konfirmasi Sewa
-          </h1>
-          <p className="text-xs text-stone-500">
-            Periksa busana pilihan Anda dan lengkapi data pemesan.
-          </p>
-        </div>
-
-        <form
-          onSubmit={handleSubmitBooking}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      <div className="space-y-6 py-2 sm:py-4">
+        <button
+          type="button"
+          onClick={() => setStep('detail')}
+          className="text-xs sm:text-sm font-bold text-[#605C58] hover:text-[#24221F] transition inline-flex items-center gap-1"
         >
-          <div className="lg:col-span-7 space-y-5">
-            <section className="bg-white rounded-3xl border border-silk-300 p-6 space-y-4 shadow-sm">
-              <div className="flex items-center gap-3 border-b border-silk-200 pb-3">
-                <span className="w-7 h-7 rounded-full bg-silk-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                  1
-                </span>
-                <h2 className="font-display text-base font-semibold text-charcoal-900">
-                  Data Pemesan
-                </h2>
-              </div>
+          <ChevronLeft className="w-4 h-4" />
+          <span>Kembali ke detail</span>
+        </button>
 
-              <TextField
-                id="customerName"
-                label="Nama Lengkap *"
-                type="text"
-                required
-                placeholder="Contoh: Siti Rahmawati"
-                value={booking.customerName}
-                onChange={updateBooking('customerName')}
-                error={bookingErrors.customerName}
-              />
-              <TextField
-                id="customerContact"
-                label="WhatsApp atau Instagram (opsional)"
-                type="text"
-                maxLength={50}
-                placeholder="Nomor WhatsApp atau Instagram"
-                value={booking.customerContact}
-                onChange={updateBooking('customerContact')}
-                error={bookingErrors.customerContact}
-              />
-              <div>
-                <label
-                  htmlFor="eventPurpose"
-                  className="block text-xs font-semibold text-charcoal-800 mb-1.5"
-                >
-                  Keperluan Acara *
-                </label>
-                <select
-                  id="eventPurpose"
-                  required
-                  value={booking.eventPurpose}
-                  onChange={updateBooking('eventPurpose')}
-                  className="w-full text-sm px-4 py-3 rounded-xl border border-silk-300 bg-silk-50/50 outline-none focus:bg-white focus:ring-1 focus:ring-silk-500 cursor-pointer"
-                >
-                  {EVENT_PURPOSES.map((purpose) => (
-                    <option key={purpose.value} value={purpose.value}>
-                      {purpose.label}
-                    </option>
-                  ))}
-                </select>
-                <FieldError message={bookingErrors.eventPurpose} />
-              </div>
-            </section>
+        <div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#24221F]">
+            Ajukan sewa
+          </h1>
+          <p className="text-xs sm:text-sm text-[#77716B] mt-1">Tanda * wajib diisi.</p>
+        </div>
 
+        <form onSubmit={handleSubmitBooking} className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Kolom Kiri: Data Diri, Ukuran Tubuh, & Pemakaian */}
+          <div className="md:col-span-8 space-y-6">
             <Alert message={submitError} />
-          </div>
 
-          <div className="lg:col-span-5 space-y-4">
-            <section className="bg-white rounded-3xl border border-silk-300 p-6 space-y-4 shadow-sm">
-              <h2 className="font-display text-sm font-semibold text-charcoal-900 uppercase tracking-wider border-b border-silk-200 pb-2">
-                Ringkasan
-              </h2>
-              <div className="flex items-center gap-3.5">
-                {selectedKebaya.photoUrl ? (
-                  <img
-                    src={photoUrlOf(selectedKebaya.photoUrl)}
-                    alt={selectedKebaya.name}
-                    className="w-16 h-20 object-cover rounded-xl border border-silk-300 shrink-0"
-                  />
-                ) : null}
-                <div className="min-w-0">
-                  <div className="text-[11px] text-stone-500 font-semibold">
-                    {selectedKebaya.code} · {selectedKebaya.category}
-                  </div>
-                  <h3 className="font-display font-bold text-base text-charcoal-900 leading-tight">
-                    {selectedKebaya.name}
-                  </h3>
-                  <div className="mt-1 text-xs text-silk-700 font-semibold">
-                    Ukuran {selectedKebaya.size}
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-2 text-xs text-stone-600 border-t border-silk-200 pt-3">
-                <InfoRow label="Tanggal acara" value={criteria.useDate} />
-                <InfoRow
-                  label="LD / TB / BB"
-                  value={`${criteria.ld} cm / ${criteria.tb} cm / ${criteria.bb} kg`}
+            {/* Box 1: Data Diri */}
+            <section className="bg-white p-6 sm:p-7 rounded-[24px] border border-[#E8CDB5] space-y-5">
+              <h2 className="font-serif text-xl font-bold text-[#24221F]">Data diri</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <TextField
+                  id="customerName"
+                  label="Nama lengkap *"
+                  type="text"
+                  required
+                  placeholder="Contoh: Siti Rahmawati"
+                  value={booking.customerName}
+                  onChange={updateBooking('customerName')}
+                  error={bookingErrors.customerName}
+                />
+                <TextField
+                  id="customerContact"
+                  label="Nomor WhatsApp aktif *"
+                  type="text"
+                  required
+                  maxLength={50}
+                  placeholder="0812 0000 0000"
+                  hint="Admin menghubungi kamu lewat nomor ini."
+                  value={booking.customerContact}
+                  onChange={updateBooking('customerContact')}
+                  error={bookingErrors.customerContact}
                 />
               </div>
             </section>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full btn-ag-primary py-4 rounded-2xl text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {saving ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                  Mengirim...
-                </>
-              ) : (
-                <>
-                  Kirim Pengajuan <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+            {/* Box 2: Ukuran Tubuh (Hasil dari cek ketersediaan) */}
+            <section className="bg-white p-6 sm:p-7 rounded-[24px] border border-[#E8CDB5] space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-serif text-xl font-bold text-[#24221F]">Ukuran tubuh</h2>
+                <span className="text-xs text-[#77716B]">Sesuai hasil cek ketersediaan</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2]">
+                  <span className="block text-xs text-[#77716B]">Lingkar dada (LD)</span>
+                  <strong className="text-sm sm:text-base text-[#111111]">{criteria.ld} cm</strong>
+                </div>
+                <div className="px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2]">
+                  <span className="block text-xs text-[#77716B]">Tinggi badan (TB)</span>
+                  <strong className="text-sm sm:text-base text-[#111111]">{criteria.tb} cm</strong>
+                </div>
+                <div className="px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2]">
+                  <span className="block text-xs text-[#77716B]">Berat badan (BB)</span>
+                  <strong className="text-sm sm:text-base text-[#111111]">{criteria.bb} kg</strong>
+                </div>
+              </div>
+              <p className="text-xs text-[#77716B]">
+                Ingin mengubah ukuran atau tanggal? Kembali ke katalog dan lakukan cek ketersediaan ulang.
+              </p>
+            </section>
+
+            {/* Box 3: Pemakaian */}
+            <section className="bg-white p-6 sm:p-7 rounded-[24px] border border-[#E8CDB5] space-y-5">
+              <h2 className="font-serif text-xl font-bold text-[#24221F]">Pemakaian</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <span className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
+                    Tanggal pemakaian
+                  </span>
+                  <div className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2] text-[#111111] font-medium">
+                    {formattedUseDate || '—'}
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="eventPurpose" className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
+                    Keperluan *
+                  </label>
+                  <select
+                    id="eventPurpose"
+                    required
+                    value={booking.eventPurpose}
+                    onChange={updateBooking('eventPurpose')}
+                    className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+                  >
+                    {EVENT_PURPOSES.map((purpose) => (
+                      <option key={purpose.value} value={purpose.value}>
+                        {purpose.label}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError message={bookingErrors.eventPurpose} />
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1 text-xs sm:text-sm text-[#111111]">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={booking.agreeTerms}
+                    onChange={updateBooking('agreeTerms')}
+                    className="w-4 h-4 rounded border-stone-400 text-[#8A7252] focus:ring-[#8A7252]"
+                  />
+                  <span>Saya menyetujui data ini digunakan untuk proses penyewaan. *</span>
+                </label>
+                <FieldError message={termsError} />
+              </div>
+            </section>
+          </div>
+
+          {/* Kolom Kanan: Ringkasan Sewa */}
+          <div className="md:col-span-4 space-y-4">
+            <div className="bg-white p-6 rounded-[24px] border border-[#E8CDB5] space-y-5">
+              <h2 className="font-serif text-xl font-bold text-[#24221F]">Ringkasan sewa</h2>
+
+              <div className="h-40 sm:h-44 rounded-2xl overflow-hidden bg-[#F5ECE1] border border-[#F0E1D2]">
+                {photoSrc ? (
+                  <img
+                    src={photoSrc}
+                    alt={k.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xs text-[#77716B]">
+                    Foto {k.name}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2.5 text-xs sm:text-sm text-[#605C58] border-t border-b border-[#F0E1D2] py-4">
+                <div className="flex justify-between gap-3">
+                  <span>Kebaya</span>
+                  <strong className="text-[#111111] text-right">{k.name}</strong>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span>Kode</span>
+                  <strong className="text-[#111111] text-right">{k.code}</strong>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span>Tanggal</span>
+                  <strong className="text-[#111111] text-right">{formattedUseDate || '—'}</strong>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span>Periode dicek</span>
+                  <strong className="text-[#111111] text-right">{rentalPeriod || '—'}</strong>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span>Ukuran kebaya</span>
+                  <strong className="text-[#111111] text-right">{k.size}</strong>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#77716B] leading-relaxed">
+                Tersedia saat ini, belum terkunci sampai DP tercatat. Ketersediaan dicek ulang saat kirim. Jangan membayar sebelum diminta admin.
+              </p>
+
+              <Alert message={submitError} />
+
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full btn-ag-primary py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center disabled:opacity-60"
+              >
+                {saving ? 'MENGIRIM...' : 'KIRIM PENGAJUAN'}
+              </button>
+            </div>
           </div>
         </form>
       </div>
     );
   }
 
-  if (step === 'success' && confirmation) {
+  // =========================================================================
+  // 3. TAMPILAN: PENGAJUAN TERKIRIM
+  // =========================================================================
+  if (step === 'confirmation' && confirmation) {
+    const bookingNumber = confirmation.id ? String(confirmation.id) : '—';
+    const kebayaName = confirmation.kebaya?.name || selectedKebaya?.name;
+    const kebayaCode = confirmation.kebaya?.code || selectedKebaya?.code;
+    const estimatedSize = confirmation.estimatedSize || 'Belum tersedia';
+
     return (
-      <div className="min-h-[60vh] flex items-center justify-center py-10">
-        <div className="max-w-md w-full text-center space-y-6 ">
-          <div className="w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto border-2 border-emerald-300 shadow-sm">
-            <Check className="w-10 h-10" />
-          </div>
-
+      <div className="py-4 sm:py-8">
+        <div className="max-w-2xl mx-auto bg-white rounded-[24px] border border-[#E8CDB5] p-6 sm:p-10 space-y-6">
           <div className="space-y-2">
-            <div className="text-[11px] tracking-widest uppercase font-bold text-emerald-700">
-              Pemesanan berhasil
-            </div>
-            <h1 className="font-display text-3xl font-bold text-charcoal-900">
-              Terima kasih!
+            <span className="text-xs font-bold uppercase tracking-wider text-[#7A6549] block">
+              PENGAJUAN DITERIMA
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#24221F] leading-tight">
+              Pengajuan berhasil dikirim
             </h1>
+            <p className="text-sm text-[#605C58] leading-relaxed">
+              Simpan nomor pengajuan Anda. Admin akan menghubungi melalui nomor WhatsApp yang diisi untuk konfirmasi ketersediaan, ukuran, biaya, dan jadwal.
+            </p>
           </div>
 
-          <div className="bg-silk-50 rounded-2xl border border-silk-200 p-5 text-left space-y-2 text-sm">
-            <InfoRow label="ID Pemesanan" value={confirmation.id} mono />
-            <InfoRow label="Status" value={confirmation.status} />
-            <InfoRow
-              label="Periode sewa"
-              value={formatRentalPeriod(confirmation.rentalPeriod)}
-            />
-            <InfoRow label="Kebaya" value={confirmation.kebaya?.name} />
-            <InfoRow
-              label="Estimasi ukuran"
-              value={confirmation.estimatedSize || 'Perlu fitting'}
-            />
+          <div className="bg-[#F5EBDF] rounded-2xl p-5 sm:p-6 space-y-3 text-sm">
+            <div className="flex justify-between gap-4">
+              <span className="text-[#605C58]">Nomor pengajuan</span>
+              <strong className="text-[#24221F]">#{bookingNumber}</strong>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-[#605C58]">Kebaya</span>
+              <strong className="text-[#24221F] text-right">{kebayaName}</strong>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-[#605C58]">Kode</span>
+              <strong className="text-[#24221F]">{kebayaCode}</strong>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-[#605C58]">Perkiraan ukuran</span>
+              <strong className="text-[#24221F]">{estimatedSize}</strong>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-[#605C58]">Status</span>
+              <strong className="text-[#24221F]">{statusLabel(confirmation.status)}</strong>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={resetFlow}
-            className="w-full btn-ag-primary py-3 rounded-xl text-sm font-bold tracking-wider uppercase"
-          >
-            Buat pemesanan lagi
-          </button>
+          <p className="text-xs sm:text-sm text-[#77716B]">
+            Belum ada pembayaran. Jadwal baru dikunci setelah DP tercatat oleh admin.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setStep('catalog');
+                setSelectedKebaya(null);
+                setConfirmation(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="btn-ag-primary py-3.5 px-6 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
+            >
+              KEMBALI KE KATALOG
+            </button>
+            <Link
+              to="/panduan-sewa"
+              className="py-3.5 px-6 rounded-[14px] border border-[#E8CDB5] bg-white hover:bg-[#FAF7F2] text-[#111111] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center transition"
+            >
+              PANDUAN SEWA
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
-  return null;
+  // =========================================================================
+  // 4. TAMPILAN: PENGAJUAN GAGAL · JADWAL TERKUNCI
+  // =========================================================================
+  if (step === 'locked' && selectedKebaya) {
+    const k = selectedKebaya;
+    return (
+      <div className="space-y-6 py-4 sm:py-6">
+        <div className="space-y-2">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#24221F]">
+            Jadwal baru saja terkunci
+          </h1>
+          <p className="text-sm sm:text-base text-[#605C58]">
+            Ketersediaan berubah saat pengajuan Anda dikirim.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+          <div className="bg-[#FBEFEC] border border-[#EFD5BF] rounded-2xl p-6 sm:p-8 space-y-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#9A352B] block">
+              PENGAJUAN BELUM DIKIRIM
+            </span>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#24221F] leading-snug">
+              Maaf, tanggal ini sudah tidak tersedia
+            </h2>
+            <p className="text-sm sm:text-base text-[#9A352B] leading-relaxed">
+              {submitError ||
+                `Saat dicek ulang, periode ${rentalPeriod || formattedUseDate} untuk ${k.name} sudah terkunci karena DP pelanggan lain telah tercatat.`}
+            </p>
+            <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
+              Tidak ada pengajuan baru yang dibuat. Data form tetap dipertahankan; pilih tanggal atau kebaya lain lalu cek ulang.
+            </p>
+
+            <div className="space-y-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitError('');
+                  setAvailability(null);
+                  setSelectedKebaya(null);
+                  setStep('catalog');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="w-full btn-ag-primary py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
+              >
+                UBAH TANGGAL &amp; CEK ULANG
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white border border-[#EFD5BF] rounded-2xl p-6 sm:p-8 space-y-4">
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
+              Ringkasan pilihan
+            </h2>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <span className="text-[#605C58]">Kebaya</span>
+                <strong className="text-[#24221F] text-right">{k.name}</strong>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#605C58]">Kode</span>
+                <strong className="text-[#24221F] text-right">
+                  {k.code} · Ukuran {k.size}
+                </strong>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#605C58]">Pemakaian</span>
+                <strong className="text-[#24221F] text-right">{formattedUseDate || '—'}</strong>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#605C58]">Periode bentrok</span>
+                <strong className="text-[#9A352B] text-right">{rentalPeriod || '—'}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 5. TAMPILAN: KATALOG & HASIL CEK KETERSEDIAAN
+  // =========================================================================
+  const availableNames = kebayaList.map((item) => item.name).join(', ');
+
+  return (
+    <div className="space-y-6 sm:space-y-8 py-2 sm:py-4">
+      <div className="space-y-1.5">
+        <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-bold text-[#24221F] leading-tight">
+          {hasChecked ? 'Hasil cek ketersediaan' : 'Kebaya untuk momen istimewamu'}
+        </h1>
+        <p className="text-xs sm:text-base text-[#605C58]">
+          {hasChecked
+            ? `Pakai ${formattedUseDate} · LD ${criteria.ld} · TB ${criteria.tb} · BB ${criteria.bb}. Rentang yang dicek: ${rentalPeriod}.`
+            : 'Pilih koleksi, tentukan tanggal, dan ajukan sewa tanpa membuat akun.'}
+        </p>
+      </div>
+
+      {/* Filter Tanggal, Kategori & Ukuran Tubuh */}
+      <form
+        onSubmit={runAvailabilityCheck}
+        className="bg-white p-4 sm:p-6 rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] space-y-3.5 sm:space-y-4"
+      >
+        <fieldset disabled={checking} className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 min-w-0">
+          <div className="grid grid-cols-12 gap-2 sm:gap-4 lg:contents min-w-0">
+            <div className="col-span-7 lg:col-span-3 lg:order-1 min-w-0">
+              <TextField
+                id="useDate"
+                label="Tanggal pemakaian *"
+                type="date"
+                required
+                min={minUseDate}
+                value={criteria.useDate}
+                onChange={updateCriteria('useDate')}
+                error={fieldErrors.useDate}
+              />
+            </div>
+            <div className="col-span-5 lg:col-span-3 lg:order-5 min-w-0">
+              <label
+                htmlFor="category"
+                className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate"
+              >
+                Kategori
+              </label>
+              <select
+                id="category"
+                value={criteria.category}
+                onChange={updateCriteria('category')}
+                className="w-full min-w-0 text-sm sm:text-base px-3 sm:px-4 py-2.5 sm:py-3 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+              >
+                {CATEGORY_OPTIONS.map((option) => (
+                  <option key={option.value || 'all'} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:contents min-w-0">
+            <div className="lg:col-span-2 lg:order-2 min-w-0">
+              <TextField
+                id="ld"
+                label="LD (cm) *"
+                type="number"
+                required
+                min="60"
+                step="0.1"
+                max="150"
+                placeholder="90"
+                value={criteria.ld}
+                onChange={updateCriteria('ld')}
+                error={fieldErrors.ld}
+              />
+            </div>
+            <div className="lg:col-span-2 lg:order-3 min-w-0">
+              <TextField
+                id="tb"
+                label="TB (cm) *"
+                type="number"
+                required
+                min="130"
+                step="0.1"
+                max="200"
+                placeholder="160"
+                value={criteria.tb}
+                onChange={updateCriteria('tb')}
+                error={fieldErrors.tb}
+              />
+            </div>
+            <div className="lg:col-span-2 lg:order-4 min-w-0">
+              <TextField
+                id="bb"
+                label="BB (kg) *"
+                type="number"
+                required
+                min="30"
+                step="0.1"
+                max="150"
+                placeholder="52"
+                value={criteria.bb}
+                onChange={updateCriteria('bb')}
+                error={fieldErrors.bb}
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <Alert message={requestError} />
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#F0E1D2]">
+          <p className="text-xs sm:text-sm text-[#77716B]">
+            {hasChecked
+              ? `${kebayaList.length} koleksi tersedia. Biaya dan ketersediaan final dikonfirmasi admin.`
+              : 'Isi tanggal dan ukuran tubuh untuk cek ketersediaan dari butik.'}
+          </p>
+
+          <button
+            type="submit"
+            disabled={checking}
+            className="btn-ag-primary px-6 py-3 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase inline-flex items-center justify-center gap-2 shrink-0"
+          >
+            <Search className="w-4 h-4" />
+            <span>{checking ? 'MEMERIKSA...' : 'CEK KETERSEDIAAN'}</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Kondisi Sebelum Cek Tanggal vs Hasil Cek Ketersediaan */}
+      {!hasChecked ? (
+        <div className="bg-white border border-[#E8CDB5] rounded-[24px] p-6 sm:p-8 text-center space-y-2">
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
+            Cek ketersediaan kebaya terlebih dahulu
+          </h2>
+          <p className="text-xs sm:text-sm text-[#605C58] max-w-xl mx-auto leading-relaxed">
+            Isi tanggal pemakaian dan ukuran tubuh Anda pada formulir di atas, lalu klik{' '}
+            <strong className="text-[#24221F]">CEK KETERSEDIAAN</strong> untuk melihat daftar kebaya yang tersedia di butik.
+          </p>
+        </div>
+      ) : kebayaList.length === 0 ? (
+        <div className="bg-[#FBEFEC] border border-[#EFD5BF] rounded-[24px] p-5 sm:p-6 space-y-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#9A352B] block">
+            TIDAK TERSEDIA
+          </span>
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
+            Belum ada kebaya tersedia di tanggal ini
+          </h2>
+          <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
+            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}), belum ada kebaya yang tersedia di database butik. Silakan coba tanggal lain.
+          </p>
+          <p className="text-xs text-[#605C58]">
+            Pengecekan memakai seluruh periode ambil sampai kembali + jeda laundry, bukan hanya tanggal pemakaian.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Banner Tersedia */}
+          <div className="bg-[#F3F7EF] border border-[#B7D1AC] rounded-[24px] p-5 sm:p-6 space-y-3.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="bg-[#2F6B3A] text-white text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full">
+                TERSEDIA
+              </span>
+              <h2 className="font-serif text-lg sm:text-xl font-bold text-[#24221F]">
+                {availableNames} tersedia untuk {formattedUseDate}
+              </h2>
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
+              Rentang yang dicek: {rentalPeriod} (ambil sampai kembali + jeda laundry).
+              {availability?.sizeEstimate?.message ? ` ${availability.sizeEstimate.message}.` : ''}
+            </p>
+
+            <div className="bg-[#FFF7E6] border border-[#ECD29A] rounded-[14px] p-3.5 sm:p-4 flex items-start gap-2.5 text-xs sm:text-sm text-[#5A4512]">
+              <Info className="w-4 h-4 text-[#8A6A1F] shrink-0 mt-0.5" />
+              <span>
+                Tersedia saat ini, belum terkunci sampai DP tercatat. Pelanggan lain masih bisa mengajukan kebaya dan tanggal yang sama sebelum DP masuk.
+              </span>
+            </div>
+          </div>
+
+          {/* Grid Koleksi Tersedia dari Database */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {kebayaList.map((k) => {
+              const photoSrc = photoUrlOf(k.photoUrl);
+              return (
+                <div
+                  key={k.id}
+                  className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col shadow-[0_10px_24px_rgba(102,77,51,0.06)]"
+                >
+                  <div className="h-44 sm:h-52 bg-[#F5ECE1] overflow-hidden relative">
+                    {photoSrc ? (
+                      <img
+                        src={photoSrc}
+                        alt={k.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xs text-[#77716B]">
+                        Foto {k.name}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-4 sm:p-5 flex flex-col flex-1 gap-2.5 sm:gap-3">
+                    <div>
+                      <h2 className="font-serif font-bold text-xl text-[#24221F] leading-snug">
+                        {k.name}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#77716B] mt-0.5">
+                        {k.code} · Ukuran {k.size}
+                        {k.category ? ` · ${categoryLabel(k.category)}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#F3F7EF] rounded-[14px] px-4 py-2.5 text-xs sm:text-sm text-[#2F6B3A]">
+                      TERSEDIA · {formattedUseDate}
+                      {k.sizeMatch !== null && k.sizeMatch !== undefined
+                        ? ` · ${sizeMatchLabel(k.sizeMatch)}`
+                        : ''}
+                    </div>
+
+                    <div className="pt-1 mt-auto">
+                      <button
+                        type="button"
+                        onClick={() => openDetail(k)}
+                        className="w-full py-3 rounded-[14px] border border-[#E8CDB5] hover:border-[#8A7252] bg-white hover:bg-[#FAF7F2] text-[#111111] text-xs sm:text-sm font-bold flex items-center justify-center transition"
+                      >
+                        Lihat detail
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
 }

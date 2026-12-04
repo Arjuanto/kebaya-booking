@@ -1,13 +1,13 @@
 # Dokumentasi Mockup Halaman Customer — Sewa Kebaya By Ariegunarti
 **Proyek:** Sistem Booking Sewa Kebaya By Ariegunarti (Capstone A26-CS010)  
 **Penanggung Jawab:** David Balbo (`@superrbalbo`, AI Full-Stack Developer)  
-**Referensi Desain:** Figma Resmi Tim (`Sewa-Kebaya` / Node `0:1`) & Pemenuhan Issue #5 / #15 / #23 / #26  
+**Referensi Desain:** [Figma Resmi Tim (`Sewa-Kebaya` / Node `0:1`)](https://www.figma.com/design/dP0YLOZuOFYO9Vny961Jpi/Sewa-Kebaya?node-id=0-1&t=x1pnFTECEK7uzJW4-1) & Pemenuhan Issue #5 / #15 / #23 / #26  
 
 ---
 
 ## 1. Alur Lengkap Customer (End-to-End Customer Journey)
 
-Berdasarkan rancangan desain Figma tim dan kelengkapan siklus penyewaan, mockup interaktif pada [docs/mockup/index.html](file:///c:/laragon/www/kebaya-booking/docs/mockup/index.html) mencakup seluruh tahapan secara terintegrasi:
+Berdasarkan rancangan desain Figma tim pada [Figma Resmi Tim (`Sewa-Kebaya`)](https://www.figma.com/design/dP0YLOZuOFYO9Vny961Jpi/Sewa-Kebaya?node-id=0-1&t=x1pnFTECEK7uzJW4-1), halaman customer mencakup tahapan secara terintegrasi:
 
 ```
 [1. Katalog Kebaya] 
@@ -57,14 +57,3 @@ Berdasarkan rancangan desain Figma tim dan kelengkapan siklus penyewaan, mockup 
 
 2. **Responsif Desktop & Mobile:**
    - Tersedia tombol pengalih **Desktop (1120px)** dan **Ponsel (420px)** untuk menguji kenyamanan tampilan di smartphone.
-
----
-
-## 3. Cara Menguji di Komputer Lokal
-
-1. Buka file [docs/mockup/index.html](file:///c:/laragon/www/kebaya-booking/docs/mockup/index.html) langsung di Google Chrome / Edge / browser favorit Anda.
-2. Coba klik kartu kebaya di katalog untuk melihat **Detail Kebaya**.
-3. Klik tombol **Ajukan sewa →** untuk mengisi data pemesanan.
-4. Klik **Kirim pengajuan →** dan amati modal popup konfirmasi berhasil yang muncul.
-5. Klik **Lihat di Pengajuan Saya →** untuk melihat kartu pesanan dan melacak tahapan proses sewanya.
-6. Coba ganti **Status Demo** di bilah atas untuk melihat perubahan status secara langsung!
