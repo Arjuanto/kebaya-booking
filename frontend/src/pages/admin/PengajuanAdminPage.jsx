@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowRight,
   Calendar,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
+  RefreshCw,
   X,
 } from 'lucide-react';
 import Navbar from '../../components/Navbar';
@@ -70,47 +73,55 @@ function getBookingNote(booking) {
   if (booking.hasDuplicate && Array.isArray(booking.duplicateWith) && booking.duplicateWith.length > 0) {
     const ids = booking.duplicateWith.map((id) => `#${id}`).join(', ');
     return {
-      text: `! Ganda dengan ${ids} · belum ada DP`,
-      className: 'text-[#8B6443]',
+      isDuplicate: true,
+      text: `Ganda dengan ${ids} · belum ada DP`,
+      className: 'text-[#8B6443] font-medium',
     };
   }
   if (booking.status === 'dp_paid') {
     return {
+      isDuplicate: false,
       text: 'DP tercatat · periode sewa dikunci',
-      className: 'text-[#23201D]',
+      className: 'text-[#2F684E] font-medium',
     };
   }
   if (booking.status === 'paid_off') {
     return {
+      isDuplicate: false,
       text: 'Lunas · periode sewa dikunci',
-      className: 'text-[#23201D]',
+      className: 'text-[#2F684E] font-medium',
     };
   }
   if (booking.status === 'handed_over') {
     return {
+      isDuplicate: false,
       text: 'Busana sedang diserahkan kepada penyewa',
       className: 'text-[#23201D]',
     };
   }
   if (booking.status === 'returned') {
     return {
+      isDuplicate: false,
       text: 'Busana sudah dikembalikan',
       className: 'text-[#7A7065]',
     };
   }
   if (booking.status === 'rejected') {
     return {
+      isDuplicate: false,
       text: 'Pengajuan ditolak',
       className: 'text-[#7A7065]',
     };
   }
   if (booking.status === 'cancelled') {
     return {
+      isDuplicate: false,
       text: 'Pengajuan dibatalkan',
       className: 'text-[#7A7065]',
     };
   }
   return {
+    isDuplicate: false,
     text: 'Menunggu konfirmasi DP',
     className: 'text-[#7A7065]',
   };
@@ -201,6 +212,7 @@ export default function PengajuanAdminPage() {
         input.showPicker();
         return;
       } catch {
+        // Fallback ke fokus/klik standar browser
       }
     }
     input.focus();
@@ -225,123 +237,166 @@ export default function PengajuanAdminPage() {
         />
 
         <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-10">
-          {/* Bar Filter */}
-          <div className="flex flex-wrap md:flex-nowrap items-end gap-2.5 sm:gap-4">
-            {/* Tanggal Pakai */}
-            <div className="flex-1 min-w-[138px] md:max-w-[330px]">
-              <label
-                htmlFor="filter-tanggal-pakai"
-                className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+          {/* Header & Bar Filter */}
+          <section className="rounded-[20px] bg-gradient-to-br from-[#FFFEFC] via-[#FFFAF4] to-[#F2E9DC] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+                  <ClipboardList className="w-3 h-3" strokeWidth={2} />
+                  <span>Antrean Sewa</span>
+                </span>
+                <h2 className="font-serif text-[25px] sm:text-[28px] font-normal text-[#23201D] leading-tight">
+                  Daftar pengajuan sewa
+                </h2>
+                <p className="text-[12.5px] text-[#605C58]">
+                  Tinjau pengajuan masuk, cek jadwal ganda, dan kelola status penyewaan.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={loadBookings}
+                disabled={loading}
+                aria-label="Muat ulang daftar pengajuan"
+                title="Muat ulang"
+                className="w-10 h-10 rounded-[12px] bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#DED4C5] text-[#6E5946] flex items-center justify-center shadow-[0_2px_6px_rgba(35,32,29,0.05)] transition cursor-pointer disabled:opacity-60 shrink-0"
               >
-                Tanggal Pakai
-              </label>
-              <div className="relative flex items-center bg-[#FFFEFC] border border-[#E6DFD3] rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.06)] px-3.5 py-2.5">
-                <button
-                  type="button"
-                  onClick={openDatePicker}
-                  className={`flex-1 text-left text-[12.5px] sm:text-[13px] truncate cursor-pointer pr-2 ${
-                    selectedDate ? 'text-[#23201D]' : 'text-[#5C5349]'
-                  }`}
-                >
-                  {selectedDate ? formatDisplayDate(selectedDate) : 'Pilih Tanggal'}
-                </button>
-
-                <input
-                  ref={dateInputRef}
-                  id="filter-tanggal-pakai"
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => {
-                    setSelectedDate(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  aria-label="Filter tanggal pakai"
-                  className="sr-only"
+                <RefreshCw
+                  className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}
+                  strokeWidth={1.8}
                 />
+              </button>
+            </div>
 
-                {selectedDate ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedDate('');
-                      setCurrentPage(1);
-                    }}
-                    aria-label="Hapus filter tanggal"
-                    className="text-[#7A7065] hover:text-[#23201D] p-0.5 cursor-pointer shrink-0"
-                  >
-                    <X className="w-4 h-4" strokeWidth={1.8} />
-                  </button>
-                ) : (
+            <div className="mt-5 pt-4 border-t border-[#E6DFD3] flex flex-wrap md:flex-nowrap items-end gap-2.5 sm:gap-4">
+              {/* Tanggal Pakai */}
+              <div className="flex-1 min-w-[138px] md:max-w-[330px]">
+                <label
+                  htmlFor="filter-tanggal-pakai"
+                  className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
+                >
+                  Tanggal Pakai
+                </label>
+                <div className="relative flex items-center bg-[#FFFEFC] border border-[#E6DFD3] rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.04)] px-3.5 py-2.5">
                   <button
                     type="button"
                     onClick={openDatePicker}
-                    aria-label="Buka pemilih tanggal"
-                    className="text-[#6E5946] hover:text-[#23201D] cursor-pointer shrink-0"
+                    className={`flex-1 text-left text-[12.5px] sm:text-[13px] truncate cursor-pointer pr-2 ${
+                      selectedDate ? 'text-[#23201D]' : 'text-[#5C5349]'
+                    }`}
                   >
-                    <Calendar className="w-4 h-4" strokeWidth={1.75} />
+                    {selectedDate ? formatDisplayDate(selectedDate) : 'Pilih Tanggal'}
                   </button>
-                )}
-              </div>
-            </div>
 
-            {/* Status */}
-            <div className="flex-1 min-w-[124px] md:max-w-[270px]">
-              <label
-                htmlFor="filter-status"
-                className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
-              >
-                Status
-              </label>
-              <div className="relative">
-                <select
-                  id="filter-status"
-                  value={statusFilter}
-                  onChange={(e) => {
-                    setStatusFilter(e.target.value);
+                  <input
+                    ref={dateInputRef}
+                    id="filter-tanggal-pakai"
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => {
+                      setSelectedDate(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Filter tanggal pakai"
+                    className="sr-only"
+                  />
+
+                  {selectedDate ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDate('');
+                        setCurrentPage(1);
+                      }}
+                      aria-label="Hapus filter tanggal"
+                      className="text-[#7A7065] hover:text-[#23201D] p-0.5 cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" strokeWidth={1.8} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={openDatePicker}
+                      aria-label="Buka pemilih tanggal"
+                      className="text-[#6E5946] hover:text-[#23201D] cursor-pointer shrink-0"
+                    >
+                      <Calendar className="w-4 h-4" strokeWidth={1.75} />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Status */}
+              <div className="flex-1 min-w-[124px] md:max-w-[270px]">
+                <label
+                  htmlFor="filter-status"
+                  className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
+                >
+                  Status
+                </label>
+                <div className="relative">
+                  <select
+                    id="filter-status"
+                    value={statusFilter}
+                    onChange={(e) => {
+                      setStatusFilter(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-full appearance-none bg-[#FFFEFC] border border-[#E6DFD3] rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.04)] pl-3.5 pr-9 py-2.5 text-[12.5px] sm:text-[13px] text-[#23201D] outline-none focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 cursor-pointer transition"
+                  >
+                    {STATUS_OPTIONS.map((option) => (
+                      <option key={option.value || 'all'} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="w-4 h-4 text-[#6E5946] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    strokeWidth={1.8}
+                  />
+                </div>
+              </div>
+
+              {/* Tombol Filter Pengajuan Ganda */}
+              <div className="shrink-0 md:ml-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnlyDuplicate((prev) => !prev);
                     setCurrentPage(1);
                   }}
-                  className="w-full appearance-none bg-[#FFFEFC] border border-[#E6DFD3] rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.06)] pl-3.5 pr-9 py-2.5 text-[12.5px] sm:text-[13px] text-[#23201D] outline-none focus:border-[#B6A186] cursor-pointer"
+                  aria-pressed={onlyDuplicate}
+                  className={`rounded-full px-4 sm:px-6 py-2.5 text-[12.5px] sm:text-[13px] font-semibold shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer whitespace-nowrap ${
+                    onlyDuplicate
+                      ? 'bg-[#5B4832] text-white ring-2 ring-[#C5B39A]'
+                      : 'bg-[#8A7252] hover:bg-[#776145] text-white'
+                  }`}
                 >
-                  {STATUS_OPTIONS.map((option) => (
-                    <option key={option.value || 'all'} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="w-4 h-4 text-[#6E5946] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                  strokeWidth={1.8}
-                />
+                  {onlyDuplicate ? 'Pengajuan Ganda ✓' : 'Pengajuan Ganda'}
+                </button>
               </div>
             </div>
-
-            {/* Tombol Filter Pengajuan Ganda */}
-            <div className="shrink-0 md:ml-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  setOnlyDuplicate((prev) => !prev);
-                  setCurrentPage(1);
-                }}
-                aria-pressed={onlyDuplicate}
-                className={`rounded-full px-4 sm:px-6 py-2.5 text-[12.5px] sm:text-[13px] font-medium shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer whitespace-nowrap ${
-                  onlyDuplicate
-                    ? 'bg-[#5B4832] text-white ring-2 ring-[#C5B39A]'
-                    : 'bg-[#8A7252] hover:bg-[#776145] text-white'
-                }`}
-              >
-                {onlyDuplicate ? 'Pengajuan Ganda ✓' : 'Pengajuan Ganda'}
-              </button>
-            </div>
-          </div>
+          </section>
 
           {/* Daftar Pengajuan */}
           {loading ? (
-            <div className="mt-5 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] p-8 text-center text-xs text-[#7A7065]">
-              Memuat daftar pengajuan...
+            <div className="mt-5 space-y-3.5 sm:space-y-4">
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] p-5 space-y-3 animate-pulse"
+                >
+                  <div className="flex justify-between">
+                    <div className="h-3 w-28 bg-[#EFE8DD] rounded" />
+                    <div className="h-5 w-20 bg-[#EFE8DD] rounded-full" />
+                  </div>
+                  <div className="h-5 w-48 bg-[#EFE8DD] rounded" />
+                  <div className="h-3 w-64 bg-[#EFE8DD] rounded" />
+                </div>
+              ))}
             </div>
           ) : listError ? (
-            <div className="mt-5 bg-[#FFFEFC] rounded-[16px] border border-rose-200 p-6 text-center space-y-3">
+            <div className="mt-5 bg-[#FFFEFC] rounded-[16px] border border-rose-200 p-6 text-center space-y-3 shadow-[0_4px_14px_rgba(35,32,29,0.06)]">
               <p className="text-xs text-rose-700">{listError}</p>
               <button
                 type="button"
@@ -352,8 +407,8 @@ export default function PengajuanAdminPage() {
               </button>
             </div>
           ) : bookings.length === 0 ? (
-            <div className="mt-5 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] p-8 text-center space-y-2">
-              <p className="text-sm font-medium text-[#23201D]">
+            <div className="mt-5 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] p-10 text-center space-y-2 shadow-[0_4px_14px_rgba(35,32,29,0.06)]">
+              <p className="font-serif text-lg text-[#23201D]">
                 {selectedDate || statusFilter || onlyDuplicate
                   ? 'Tidak ada pengajuan yang sesuai dengan filter.'
                   : 'Belum ada pengajuan sewa masuk.'}
@@ -362,7 +417,7 @@ export default function PengajuanAdminPage() {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="text-xs font-medium text-[#6E5946] hover:text-[#23201D] underline cursor-pointer"
+                  className="text-xs font-semibold text-[#6E5946] hover:text-[#23201D] underline cursor-pointer"
                 >
                   Reset semua filter
                 </button>
@@ -381,7 +436,8 @@ export default function PengajuanAdminPage() {
                   return (
                     <article
                       key={booking.id}
-                      className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] px-4 sm:px-5 py-4"
+                      onClick={() => navigate(`/admin/bookings/${booking.id}`)}
+                      className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] hover:border-[#CBBBA3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] hover:shadow-[0_8px_20px_rgba(102,77,51,0.10)] px-4 sm:px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer group"
                     >
                       {/* ID & Tanggal Masuk + Badge Status */}
                       <div className="flex items-start justify-between gap-3">
@@ -389,9 +445,9 @@ export default function PengajuanAdminPage() {
                           <p className="text-[11.5px] sm:text-[12px] text-[#7A7065]">
                             #{booking.id} · {formatDisplayDate(booking.createdAt)}
                           </p>
-                          <h2 className="font-serif text-[21px] sm:text-[22px] font-normal text-[#23201D] leading-snug mt-0.5 truncate">
+                          <h3 className="font-serif text-[21px] sm:text-[22px] font-normal text-[#23201D] leading-snug mt-0.5 truncate">
                             {booking.customerName}
-                          </h2>
+                          </h3>
                           <p className="text-[12.5px] sm:text-[13px] text-[#7A7065] mt-0.5 truncate">
                             {booking.kebaya?.code} · {booking.kebaya?.name}
                           </p>
@@ -414,20 +470,25 @@ export default function PengajuanAdminPage() {
                           {formatEventLabel(booking.eventPurpose)}
                         </p>
 
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/admin/bookings/${booking.id}`)}
-                          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#6E5946] hover:text-[#23201D] transition cursor-pointer shrink-0"
-                        >
+                        <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#6E5946] group-hover:text-[#23201D] transition shrink-0">
                           <span>Detail</span>
-                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-                        </button>
+                          <ArrowRight
+                            className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"
+                            strokeWidth={1.75}
+                          />
+                        </span>
                       </div>
 
                       {/* Keterangan Bawah */}
-                      <p className={`text-[12px] mt-1.5 ${note.className}`}>
-                        {note.text}
-                      </p>
+                      <div className="mt-1.5 flex items-center gap-1.5">
+                        {note.isDuplicate && (
+                          <AlertTriangle
+                            className="w-3.5 h-3.5 text-[#8B6443] shrink-0"
+                            strokeWidth={2}
+                          />
+                        )}
+                        <p className={`text-[12px] ${note.className}`}>{note.text}</p>
+                      </div>
                     </article>
                   );
                 })}
@@ -439,7 +500,7 @@ export default function PengajuanAdminPage() {
                   type="button"
                   onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                   disabled={safePage === 1}
-                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md text-[#6E5946] hover:bg-[#EAE3D7] disabled:text-[#B5AAA0] disabled:hover:bg-transparent disabled:cursor-not-allowed transition cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[#6E5946] hover:bg-[#EAE3D7] disabled:text-[#B5AAA0] disabled:hover:bg-transparent disabled:cursor-not-allowed transition cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.8} />
                   <span>Previous</span>
@@ -456,9 +517,9 @@ export default function PengajuanAdminPage() {
                       type="button"
                       onClick={() => setCurrentPage(item)}
                       aria-current={item === safePage ? 'page' : undefined}
-                      className={`w-7 h-7 rounded-md font-medium transition cursor-pointer ${
+                      className={`w-7 h-7 rounded-lg font-medium transition cursor-pointer ${
                         item === safePage
-                          ? 'bg-[#23201D] text-white'
+                          ? 'bg-[#23201D] text-white shadow-sm'
                           : 'text-[#23201D] hover:bg-[#EAE3D7]'
                       }`}
                     >
@@ -471,7 +532,7 @@ export default function PengajuanAdminPage() {
                   type="button"
                   onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                   disabled={safePage === totalPages}
-                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md text-[#23201D] hover:bg-[#EAE3D7] disabled:text-[#B5AAA0] disabled:hover:bg-transparent disabled:cursor-not-allowed transition cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[#23201D] hover:bg-[#EAE3D7] disabled:text-[#B5AAA0] disabled:hover:bg-transparent disabled:cursor-not-allowed transition cursor-pointer"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.8} />

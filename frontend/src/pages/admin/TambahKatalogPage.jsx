@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, Image as ImageIcon, Upload } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Image as ImageIcon, Plus, Upload } from 'lucide-react';
 import Footer from '../../components/Footer';
 import { apiClient } from '../../services/api';
 
@@ -188,7 +188,7 @@ export default function TambahKatalogPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F3ED] text-[#23201D]">
-      {/* Header Kelola Katalog */}
+      {/* Header Kelola Busana */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-silk-300 px-5 sm:px-8 py-3.5">
         <div className="max-w-[1220px] mx-auto flex items-center justify-between">
           <button
@@ -209,21 +209,34 @@ export default function TambahKatalogPage() {
       </header>
 
       <main className="flex-1 w-full max-w-[1060px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
-        <div className="mb-5">
-          <h2 className="font-serif text-[25px] sm:text-[28px] font-normal text-[#23201D] leading-tight">
-            Tambah busana
-          </h2>
-          <p className="text-[12.5px] text-[#7A7065] mt-1">
-            Semua kolom bertanda * wajib diisi.
-          </p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10.5px] font-semibold tracking-[0.08em] uppercase mb-2">
+              <Plus className="w-3 h-3" strokeWidth={2} />
+              <span>Koleksi Baru</span>
+            </span>
+            <h2 className="font-serif text-[26px] sm:text-[30px] font-normal text-[#23201D] leading-tight">
+              Tambah busana
+            </h2>
+            <p className="text-[12.5px] text-[#7A7065] mt-1">
+              Semua kolom bertanda * wajib diisi.
+            </p>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="bg-[#FFFEFC] rounded-[18px] border border-[#E6DFD3] shadow-[0_2px_10px_rgba(35,32,29,0.07)] p-5 sm:p-8">
+          <div className="bg-[#FFFEFC] rounded-[20px] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-8">
             <div className="md:grid md:grid-cols-[210px_1fr] lg:grid-cols-[230px_1fr] md:gap-8 lg:gap-10">
               {/* Bagian Foto */}
               <div className="flex gap-4 md:block items-start">
-                <div className="w-[108px] h-[142px] md:w-full md:h-auto md:aspect-[3/4] rounded-[12px] overflow-hidden border border-[#E6DFD3] bg-[#F3EFE8] shrink-0 flex items-center justify-center">
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`w-[108px] h-[142px] md:w-full md:h-auto md:aspect-[3/4] rounded-[14px] overflow-hidden bg-[#F7F3ED] shrink-0 flex items-center justify-center cursor-pointer transition ${
+                    photoPreview
+                      ? 'border border-[#E6DFD3] shadow-sm'
+                      : 'border border-dashed border-[#CDBFA9] hover:border-[#8A7252]'
+                  }`}
+                >
                   {photoPreview ? (
                     <img
                       src={photoPreview}
@@ -231,9 +244,9 @@ export default function TambahKatalogPage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="flex flex-col items-center justify-center text-[#A09486]">
+                    <div className="flex flex-col items-center justify-center text-[#9A8F83] px-3 text-center">
                       <ImageIcon className="w-6 h-6" strokeWidth={1.5} />
-                      <span className="text-[10px] mt-1">Tanpa foto</span>
+                      <span className="text-[10.5px] mt-1.5">Pilih foto busana</span>
                     </div>
                   )}
                 </div>
@@ -258,7 +271,7 @@ export default function TambahKatalogPage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F7F3ED] hover:bg-[#EEE7DC] border border-[#E2D9CB] shadow-[0_1px_4px_rgba(35,32,29,0.06)] text-[12px] font-medium text-[#342F2B] transition cursor-pointer"
+                    className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F7F3ED] hover:bg-[#EEE7DC] border border-[#DED4C5] shadow-[0_2px_6px_rgba(35,32,29,0.05)] text-[12px] font-medium text-[#342F2B] transition cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5 text-[#6E5946]" strokeWidth={1.8} />
                     <span>Unggah foto</span>
@@ -282,7 +295,7 @@ export default function TambahKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-code"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Kode busana *
                     </label>
@@ -292,8 +305,8 @@ export default function TambahKatalogPage() {
                       maxLength={20}
                       value={form.code}
                       onChange={(e) => handleFieldChange('code', e.target.value)}
-                      placeholder="Contoh: SYGR098"
-                      className="w-full rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
+                      placeholder="Contoh: KBY-004"
+                      className="w-full rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
                     />
                     {fieldErrors.code && (
                       <p role="alert" className="text-[11.5px] text-rose-700 mt-1">
@@ -305,7 +318,7 @@ export default function TambahKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-name"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Nama busana *
                     </label>
@@ -316,7 +329,7 @@ export default function TambahKatalogPage() {
                       value={form.name}
                       onChange={(e) => handleFieldChange('name', e.target.value)}
                       placeholder="Contoh: Kebaya Kuning Soft"
-                      className="w-full rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
+                      className="w-full rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
                     />
                     {fieldErrors.name && (
                       <p role="alert" className="text-[11.5px] text-rose-700 mt-1">
@@ -328,7 +341,7 @@ export default function TambahKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-size"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Ukuran *
                     </label>
@@ -337,7 +350,7 @@ export default function TambahKatalogPage() {
                         id="busana-size"
                         value={form.size}
                         onChange={(e) => handleFieldChange('size', e.target.value)}
-                        className={`w-full appearance-none rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 pr-10 text-[13.5px] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition cursor-pointer ${
+                        className={`w-full appearance-none rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 pr-10 text-[13.5px] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition cursor-pointer ${
                           form.size ? 'text-[#23201D]' : 'text-[#9A8F83]'
                         }`}
                       >
@@ -365,7 +378,7 @@ export default function TambahKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-category"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Kategori *
                     </label>
@@ -374,7 +387,7 @@ export default function TambahKatalogPage() {
                         id="busana-category"
                         value={form.category}
                         onChange={(e) => handleFieldChange('category', e.target.value)}
-                        className={`w-full appearance-none rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 pr-10 text-[13.5px] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition cursor-pointer ${
+                        className={`w-full appearance-none rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 pr-10 text-[13.5px] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition cursor-pointer ${
                           form.category ? 'text-[#23201D]' : 'text-[#9A8F83]'
                         }`}
                       >
@@ -382,7 +395,11 @@ export default function TambahKatalogPage() {
                           Pilih Kategori
                         </option>
                         {CATEGORIES.map((category) => (
-                          <option key={category.value} value={category.value} className="text-[#23201D]">
+                          <option
+                            key={category.value}
+                            value={category.value}
+                            className="text-[#23201D]"
+                          >
                             {category.label}
                           </option>
                         ))}
@@ -403,7 +420,7 @@ export default function TambahKatalogPage() {
                 <div>
                   <label
                     htmlFor="busana-description"
-                    className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                    className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                   >
                     Deskripsi (opsional, maks. 500)
                   </label>
@@ -413,8 +430,8 @@ export default function TambahKatalogPage() {
                     maxLength={500}
                     value={form.description}
                     onChange={(e) => handleFieldChange('description', e.target.value)}
-                    placeholder=""
-                    className="w-full rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition resize-y"
+                    placeholder="Contoh: Kebaya kuning soft atau set kemeja couple untuk acara wisuda."
+                    className="w-full rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition resize-y"
                   />
                   {fieldErrors.description && (
                     <p role="alert" className="text-[11.5px] text-rose-700 mt-1">
@@ -423,9 +440,9 @@ export default function TambahKatalogPage() {
                   )}
                 </div>
 
-                <p className="text-[11.5px] text-[#7A7065] pt-0.5">
-                  Status awal: Aktif • dapat dinonaktifkan saat diubah.
-                </p>
+                <div className="rounded-xl bg-[#F7F3ED] border border-[#EAE3D7] px-3.5 py-2.5 text-[11.5px] text-[#6E5946]">
+                  Status awal: <span className="font-semibold">Aktif</span> · dapat dinonaktifkan kapan saja saat diubah.
+                </div>
 
                 {formError && (
                   <div
@@ -444,16 +461,16 @@ export default function TambahKatalogPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto sm:min-w-[200px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+              className="w-full sm:w-auto sm:min-w-[210px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
             >
-              {submitting ? 'Menyimpan...' : 'Simpan'}
+              {submitting ? 'Menyimpan...' : 'Simpan busana baru'}
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/admin/katalog')}
               disabled={submitting}
-              className="w-full sm:w-auto sm:min-w-[140px] bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#E6DFD3] text-[#6E5946] text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+              className="w-full sm:w-auto sm:min-w-[140px] bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#DED4C5] text-[#5C4934] text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_2px_6px_rgba(35,32,29,0.05)] transition cursor-pointer"
             >
               Batal
             </button>
