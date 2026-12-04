@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-h1, h2, h3 {
+h1, h2, h3, .font-serif {
   font-family: 'Playfair Display', Georgia, serif;
   font-feature-settings: "lnum" 1, "tnum" 1;
 }

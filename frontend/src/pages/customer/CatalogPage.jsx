@@ -232,6 +232,20 @@ export default function CatalogPage() {
     }
   };
 
+  const openDetail = async (kebaya) => {
+    setSelectedKebaya(kebaya);
+    setStep('detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const { data } = await apiClient.get(`/kebaya/${kebaya.id}`);
+      setSelectedKebaya((current) =>
+        current?.id === kebaya.id ? { ...current, description: data.description } : current
+      );
+    } catch {
+      // Deskripsi hanya pelengkap: detail tetap bisa dipakai tanpa deskripsi.
+    }
+  };
+
   const handleSubmitBooking = async (event) => {
     event.preventDefault();
     if (!selectedKebaya || !availability) return;
@@ -262,6 +276,8 @@ export default function CatalogPage() {
       const envelope = toEnvelope(error);
       if (envelope.code === 'VALIDATION_ERROR' && Array.isArray(envelope.errors)) {
         setBookingErrors(mapFieldErrors(envelope.errors));
+        // Tanggal dan ukuran tidak punya isian di form ini, jadi pesannya ditampilkan di Alert.
+        setSubmitError(envelope.errors.map((item) => item.message).join('. '));
       } else if (envelope.code === 'KEBAYA_NOT_AVAILABLE') {
         setSubmitError(envelope.message || 'Kebaya ini sudah tidak tersedia.');
         setStep('locked');
@@ -323,9 +339,9 @@ export default function CatalogPage() {
               <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#24221F] leading-tight">
                 {k.name}
               </h1>
-              <p className="text-sm text-[#605C58] leading-relaxed">
-                Kebaya bernuansa elegan untuk melengkapi momen spesial Anda.
-              </p>
+              {k.description && (
+                <p className="text-sm text-[#605C58] leading-relaxed">{k.description}</p>
+              )}
             </div>
 
             {/* Tabel Spesifikasi */}
@@ -688,17 +704,6 @@ export default function CatalogPage() {
               >
                 UBAH TANGGAL &amp; CEK ULANG
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmitError('');
-                  setStep('form');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="w-full py-3.5 rounded-[14px] border border-[#EFD5BF] bg-white hover:bg-[#FAF7F2] text-[#24221F] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center transition"
-              >
-                KEMBALI KE FORM
-              </button>
             </div>
           </div>
 
@@ -755,7 +760,7 @@ export default function CatalogPage() {
         onSubmit={runAvailabilityCheck}
         className="bg-white p-4 sm:p-6 rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] space-y-3.5 sm:space-y-4"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        <fieldset disabled={checking} className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 min-w-0">
           <div className="grid grid-cols-12 gap-2 sm:gap-4 lg:contents min-w-0">
             <div className="col-span-7 lg:col-span-3 lg:order-1 min-w-0">
               <TextField
@@ -798,6 +803,7 @@ export default function CatalogPage() {
                 type="number"
                 required
                 min="60"
+                step="0.1"
                 max="150"
                 placeholder="90"
                 value={criteria.ld}
@@ -812,6 +818,7 @@ export default function CatalogPage() {
                 type="number"
                 required
                 min="130"
+                step="0.1"
                 max="200"
                 placeholder="160"
                 value={criteria.tb}
@@ -826,6 +833,7 @@ export default function CatalogPage() {
                 type="number"
                 required
                 min="30"
+                step="0.1"
                 max="150"
                 placeholder="52"
                 value={criteria.bb}
@@ -834,7 +842,7 @@ export default function CatalogPage() {
               />
             </div>
           </div>
-        </div>
+        </fieldset>
 
         <Alert message={requestError} />
 
@@ -952,11 +960,7 @@ export default function CatalogPage() {
                     <div className="pt-1 mt-auto">
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedKebaya(k);
-                          setStep('detail');
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
+                        onClick={() => openDetail(k)}
                         className="w-full py-3 rounded-[14px] border border-[#E8CDB5] hover:border-[#8A7252] bg-white hover:bg-[#FAF7F2] text-[#111111] text-xs sm:text-sm font-bold flex items-center justify-center transition"
                       >
                         Lihat detail
