@@ -55,11 +55,6 @@ const satuDesimal = (n) => Math.round(Number(n) * 10) / 10;
 // prediction : objek data prediksi, atau null jika layanan model gagal / timeout
 //
 // Hasil `ringkasMungkin` false berarti tidak ada yang bisa diringkas; backend sebaiknya tidak memanggil AI.
-function namaBerbeda(nama, kode) {
-  const n = String(nama ?? '').trim();
-  return n && n.toLowerCase() !== String(kode ?? '').trim().toLowerCase() ? n : undefined;
-}
-
 function prepareFacts({ analytics = null, prediction = null } = {}) {
   const facts = {};
 
@@ -69,9 +64,7 @@ function prepareFacts({ analytics = null, prediction = null } = {}) {
       periode: { dari: namaTanggal(analytics.period?.from), sampai: namaTanggal(analytics.period?.to) },
       kebayaTerlaris: (analytics.topKebaya ?? []).slice(0, MAKS_DAFTAR).map((k) => ({
         kode: k.code,
-        // Dataset tidak punya nama kebaya, jadi analisis DS mengisi name dengan kodenya. Kalau tetap
-        // dikirim, model AI menulis "BSO0015 (BSO0015)". Nama hanya dikirim bila berbeda dari kode.
-        nama: namaBerbeda(k.name, k.code),
+        nama: k.name,
         jumlahPemesanan: k.count,
       })),
       periodeRamai: (analytics.busyPeriods ?? []).slice(0, MAKS_DAFTAR).map((p) => {
