@@ -3,8 +3,27 @@
 Capstone Asah 2026 · Tim A26-CS010 · Jalur Next-Gen AI Engineer
 
 Bagian ini mencakup model prediksi permintaan, layanan perkiraan ukuran, dan layanan
-REST API yang dipanggil backend aplikasi. Bagian website dan backend ada di repositori
-tim Full-Stack.
+REST API yang dipanggil backend aplikasi. Seluruh isi folder `ml-service/`, notebook
+`notebooks/eksplorasi_permintaan.ipynb`, serta prompt dan pemeriksaan ringkasan AI dikerjakan
+oleh **Muhammad Ilham (AI Engineer)**. Website dan backend ada di folder `frontend/` dan
+`backend/` di repositori yang sama.
+
+## Pemenuhan checklist wajib AI Engineer
+
+| Checklist wajib | Bagian | Bukti di repositori |
+|---|---|---|
+| Menjelaskan masalah, pengguna sasaran, dan cara masalah ditangani sebelum ada solusi | 1 | Wawancara owner, jawaban owner, dan catatan pemesanan asli |
+| Model AI disesuaikan dengan keadaan data dari tim Data Science | 2 dan 4 | Dataset final tim DS; model dilatih dari data asli saja dengan fitur hari wisuda |
+| Menerapkan preprocessing sebelum data dipakai model | 3 | `src/preprocessing.py`, `src/train.py`, `src/check_dataset.py` |
+| Mencantumkan sumber data, dataset, dan library | 2 | `config/size_table.json`, `config/event_days.json`, `requirements.txt` |
+| Fitur tambahan AI generatif dengan API proprietary | 6 | `backend/src/ai/summary-prompt.js`, [`docs/ai-summary.md`](../docs/ai-summary.md) |
+| Membandingkan minimal 2 model dengan metrik yang sama, dalam tabel, beserta alasan pemilihan | 4 | [`notebooks/eksplorasi_permintaan.ipynb`](../notebooks/eksplorasi_permintaan.ipynb), `models/metrics.json` |
+| Model dilayani lewat REST API FastAPI yang online dan dipakai backend | 5 | `https://kebaya-booking.onrender.com`, `app/` |
+
+Larangan jalur AI juga dipenuhi: model utama (Random Forest dan Ridge) dilatih sendiri dengan
+scikit-learn, bukan model siap pakai; Gemini hanya meringkas angka dari model, bukan pengganti
+model; pemilihan model dilakukan manual tanpa AutoML; dan repositori dibuat tim dari nol, bukan
+fork repositori orang lain.
 
 ---
 
@@ -65,9 +84,9 @@ owner adalah bahwa pemesanan paling ramai saat wisuda dan acara besar.
 
 | Komponen | Membantu apa | Bukan untuk apa |
 |---|---|---|
-| Prediksi permintaan (`/v1/predict/demand`) | Memperkirakan jumlah pemesanan pada bulan yang diminta (jumlah dari prediksi mingguan, termasuk lonjakan wisuda yang jadwalnya sudah diketahui), agar admin dapat menyiapkan diri sebelum musim ramai sebelum musim ramai | Tidak menentukan kebaya mana yang tersedia |
+| Prediksi permintaan (`/v1/predict/demand`) | Memperkirakan jumlah pemesanan pada bulan yang diminta (jumlah dari prediksi mingguan, termasuk lonjakan wisuda yang jadwalnya sudah diketahui), agar admin dapat menyiapkan diri sebelum musim ramai | Tidak menentukan kebaya mana yang tersedia |
 | Perkiraan ukuran (`/v1/size-estimate`) | Memberi petunjuk ukuran awal kepada customer dari lingkar dada | Tidak menggantikan fitting. Ini aturan tabel, bukan model |
-| Ringkasan temuan (fitur generatif) | Menjelaskan angka prediksi dalam 3 sampai 5 kalimat sederhana untuk admin | Tidak menyimpulkan hal di luar angka yang diberikan |
+| Ringkasan temuan (fitur generatif) | Menjelaskan hasil analisis dan angka prediksi dalam 4 sampai 6 kalimat sederhana untuk admin | Tidak menyimpulkan hal di luar angka yang diberikan |
 
 **Pencegahan double booking tidak bergantung pada model.** Aturannya dijalankan oleh
 backend dan database: kebaya yang sudah tercatat DP tidak bisa diajukan lagi pada periode
@@ -118,23 +137,26 @@ uv pip compile requirements-dev.in --universal --python-version 3.11 -o requirem
 
 ---
 
-## 3. Preprocessing
+## 3. Preprocessing (dikerjakan AI Engineer)
 
-Pembersihan data (data wrangling) dikerjakan tim Data Science. Bagian ini mengubah data
-bersih menjadi masukan model.
+Preprocessing untuk model dikerjakan oleh AI Engineer dan berjalan otomatis setiap kali model
+dilatih maupun dipanggil lewat API. Masukannya adalah dataset bersih dari tim Data Science:
+tim DS membersihkan catatan owner (data wrangling), lalu semua langkah di tabel ini mengubah
+data bersih itu menjadi masukan model.
 
-| Langkah | Alasan |
-|---|---|
-| Agregasi per minggu (mulai Senin) | Target yang diprediksi adalah jumlah pemesanan per minggu; per hari terlalu banyak nol dan bergerombol |
-| Minggu tanpa pemesanan diisi 0 | Nilainya memang nol, bukan data hilang |
-| Fitur: jumlah hari wisuda dalam minggu itu (`n_acara`) | 76% pemesanan asli (210 dari 277) jatuh tepat di 7 hari wisuda. Jadwal wisuda diketahui sebelum harinya tiba, jadi sah dipakai untuk memprediksi |
-| Bulan **tidak** dipakai sebagai fitur | Tiap bulan hanya diwakili satu atau dua minggu wisuda, sehingga model menghafal minggu itu sebagai sifat seluruh bulan: prediksi November 2026 menjadi sekitar 220, lebih dari dua kali catatan asli (93) |
-| "Minggu ke-" (nomor minggu dalam setahun) tidak dipakai | Data asli berakhir di minggu ke-45 tepat setelah lonjakan terbesar, sehingga model membaca minggu sesudahnya sebagai kelanjutan lonjakan. Saat diuji, prediksi Desember melambung sekitar dua kali bulan tersibuk, pada Ridge maupun Random Forest (lihat `notebooks/eksplorasi_permintaan.ipynb`) |
-| "Jumlah hari akhir pekan" tidak dipakai | Setiap minggu penuh selalu punya 2 hari akhir pekan, jadi nilainya sama untuk semua baris |
-| Penskalaan `n_acara` | Agar penalti Ridge tidak bergantung pada satuan fitur |
-| Prediksi bulanan = jumlah minggu yang **hari Kamisnya** jatuh di bulan itu | Setiap minggu terhitung tepat satu kali, dan wisuda di awal bulan masuk ke bulannya sendiri (minggu 30 Nov sampai 6 Des 2026 masuk Desember, sehingga wisuda Poltekkes 2 Des terhitung di Desember) |
-| Pipeline hanya dipelajari dari data latih | Mencegah kebocoran data uji |
-| Minggu dengan lonjakan besar tidak dibuang | Itu pola asli hari acara; membuang data tanpa alasan dilarang aturan program |
+| Langkah | Kode | Alasan |
+|---|---|---|
+| Pemeriksaan dataset sebelum dipakai | `src/check_dataset.py` | Dataset yang tidak memenuhi syarat (lihat di bawah) dikembalikan ke tim DS sebelum dipakai melatih |
+| Agregasi per minggu (mulai Senin) | `to_weekly` di `src/preprocessing.py` | Target yang diprediksi adalah jumlah pemesanan per minggu; per hari terlalu banyak nol dan bergerombol |
+| Minggu tanpa pemesanan diisi 0 | `to_weekly` | Nilainya memang nol, bukan data hilang |
+| Fitur: jumlah hari wisuda dalam minggu itu (`n_acara`) | `load_event_days`, `add_features` | 76% pemesanan asli (210 dari 277) jatuh tepat di 7 hari wisuda. Jadwal wisuda diketahui sebelum harinya tiba, jadi sah dipakai untuk memprediksi |
+| Bulan **tidak** dipakai sebagai fitur | `FEATURE_COLUMNS` | Tiap bulan hanya diwakili satu atau dua minggu wisuda, sehingga model menghafal minggu itu sebagai sifat seluruh bulan: prediksi November 2026 menjadi sekitar 220, lebih dari dua kali catatan asli (93) |
+| "Minggu ke-" (nomor minggu dalam setahun) tidak dipakai | `FEATURE_COLUMNS` | Data asli berakhir di minggu ke-45 tepat setelah lonjakan terbesar, sehingga model membaca minggu sesudahnya sebagai kelanjutan lonjakan. Saat diuji, prediksi Desember melambung sekitar dua kali bulan tersibuk, pada Ridge maupun Random Forest (lihat `notebooks/eksplorasi_permintaan.ipynb`) |
+| "Jumlah hari akhir pekan" tidak dipakai | `FEATURE_COLUMNS` | Setiap minggu penuh selalu punya 2 hari akhir pekan, jadi nilainya sama untuk semua baris |
+| Penskalaan `n_acara` | `build_preprocessor` di `src/train.py` | Agar penalti Ridge tidak bergantung pada satuan fitur |
+| Prediksi bulanan = jumlah minggu yang **hari Kamisnya** jatuh di bulan itu | `weeks_in_month`, `month_of_week` | Setiap minggu terhitung tepat satu kali, dan wisuda di awal bulan masuk ke bulannya sendiri (minggu 30 Nov sampai 6 Des 2026 masuk Desember, sehingga wisuda Poltekkes 2 Des terhitung di Desember) |
+| Pipeline hanya dipelajari dari data latih | `build_candidates`, `rolling_evaluation` di `src/train.py` | Mencegah kebocoran data uji |
+| Minggu dengan lonjakan besar tidak dibuang | `to_weekly` | Itu pola asli hari acara; membuang data tanpa alasan dilarang aturan program |
 
 Pemilihan model dilakukan **manual**, tanpa AutoML.
 
@@ -349,6 +371,16 @@ angka tiruan agar backend bisa menyambung lebih dulu. Angka tiruan ditandai
 Fitur ini **pendamping**, bukan pengganti model utama. Angka prediksi tetap berasal dari
 model yang dilatih sendiri; layanan generatif hanya mengubah angka menjadi kalimat.
 Kalau layanan generatif gagal, prediksi tetap tampil.
+
+Pembagian kerja mengikuti Capstone Playbook: AI Engineer merancang respons yang dibutuhkan,
+dan tim Full-Stack membuat endpoint-nya.
+
+| Dikerjakan AI Engineer | Dikerjakan Full-Stack |
+|---|---|
+| Prompt, penyaring fakta yang dikirim ke Gemini, dan pemeriksaan jawaban sebelum disimpan (`backend/src/ai/summary-prompt.js` beserta tesnya) | Endpoint `POST /admin/ai-summaries`, riwayat, dan `/latest` di backend |
+| Uji prompt 6 putaran ke Gemini sungguhan dan skrip ujinya (`backend/scripts/coba-ringkasan.js`) | Penyimpanan ringkasan dan status kegagalan di database |
+| Rancangan respons dan pemetaan kegagalan di kontrak API dan `docs/ai-summary.md` | Tampilan ringkasan di halaman admin |
+| Uji ujung ke ujung di Render (`docs/ai-summary.md` bagian 8.1) | Deploy backend di Render |
 
 - Penyedia: Gemini API (Google), model `gemini-3.5-flash-lite`, dipanggil dengan REST
   `generateContent`. Nama model diatur lewat variabel `GEMINI_MODEL`.
