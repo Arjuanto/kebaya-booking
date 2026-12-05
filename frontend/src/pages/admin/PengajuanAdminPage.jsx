@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
@@ -141,7 +141,6 @@ function getPaginationItems(currentPage, totalPages) {
 }
 
 export default function PengajuanAdminPage() {
-  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const dateInputRef = useRef(null);
 
@@ -434,10 +433,10 @@ export default function PengajuanAdminPage() {
                   const note = getBookingNote(booking);
 
                   return (
-                    <article
+                    <Link
                       key={booking.id}
-                      onClick={() => navigate(`/admin/bookings/${booking.id}`)}
-                      className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] hover:border-[#CBBBA3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] hover:shadow-[0_8px_20px_rgba(102,77,51,0.10)] px-4 sm:px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer group"
+                      to={`/admin/bookings/${booking.id}`}
+                      className="block bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] hover:border-[#CBBBA3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] hover:shadow-[0_8px_20px_rgba(102,77,51,0.10)] px-4 sm:px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer group"
                     >
                       {/* ID & Tanggal Masuk + Badge Status */}
                       <div className="flex items-start justify-between gap-3">
@@ -489,7 +488,7 @@ export default function PengajuanAdminPage() {
                         )}
                         <p className={`text-[12px] ${note.className}`}>{note.text}</p>
                       </div>
-                    </article>
+                    </Link>
                   );
                 })}
               </div>

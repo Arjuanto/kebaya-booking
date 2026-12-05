@@ -452,7 +452,7 @@ export default function AnalisisAdminPage() {
                         <span className="inline-block w-5 text-[11px] font-semibold text-[#8A7252]">
                           #{idx + 1}
                         </span>
-                        {item.code} · {item.name}
+                        {item.name && item.name !== item.code ? `${item.code} · ${item.name}` : item.code}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full bg-[#F7F3ED] border border-[#E6DFD3] text-[#23201D] text-[12px] font-semibold tabular-nums shrink-0">
                         {item.count}x
