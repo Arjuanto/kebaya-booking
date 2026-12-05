@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Lock, Sparkles } from 'lucide-react';
 import apiClient from '../../services/api';
 
 export default function LoginPage() {
@@ -33,54 +33,67 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen w-full grid grid-cols-1 md:grid-cols-12 bg-[#F7F3ED] text-[#23201D]">
       {/* Panel Kiri */}
-      <aside className="hidden md:flex md:col-span-5 flex-col items-center justify-center bg-[#E6DCCC] px-10 py-12 text-center">
+      <aside className="hidden md:flex md:col-span-5 flex-col items-center justify-center bg-gradient-to-br from-[#EFE6D8] via-[#E6DCCC] to-[#DDD0BC] border-r border-[#DED3C1] px-10 py-12 text-center">
+
         <img
           src="/assets/logo-ag-transparent.png"
           alt="AG By Arie Gunarti"
-          className="w-[150px] lg:w-[170px] h-auto object-contain select-none [filter:drop-shadow(0_3px_4px_rgba(0,0,0,0.22))]"
+          className="w-[155px] lg:w-[175px] h-auto object-contain select-none [filter:drop-shadow(0_3px_5px_rgba(0,0,0,0.22))]"
         />
-        <p className="mt-7 font-serif text-[18px] leading-[1.45] text-[#60564B]">
+
+        <p className="mt-7 font-serif text-[20px] leading-[1.45] text-[#4E453B] max-w-xs">
           Kebaya untuk setiap momen istimewa.
-          <br />
-          Temukan koleksi yang tersedia untuk acaramu.
+        </p>
+        <p className="mt-2 text-xs text-[#6B6156] leading-relaxed max-w-xs">
+          Kelola pengajuan sewa, ketersediaan katalog busana, dan analisis permintaan butik dalam satu tempat.
         </p>
       </aside>
 
       {/* Panel Kanan */}
-      <section className="md:col-span-7 min-h-screen flex flex-col items-center gap-8 px-6 py-6 mt-5 md:px-10 md:py-8 bg-[#F7F3ED]">
-        {/* Header Atas */}
-        <div className="flex flex-col items-center text-center mt-0 md:mt-2">
+      <section className="md:col-span-7 min-h-screen flex flex-col justify-between items-center px-6 py-8 md:px-10 md:py-10 bg-[#F7F3ED]">
+        {/* Header Atas Mobile & Subjudul */}
+        <div className="flex flex-col items-center text-center pt-2">
           <img
             src="/assets/logo-ag-transparent.png"
             alt="AG By Arie Gunarti"
-            className="md:hidden w-[150px] h-auto object-contain select-none [filter:drop-shadow(0_3px_4px_rgba(0,0,0,0.22))]"
+            className="md:hidden w-[135px] h-auto object-contain select-none [filter:drop-shadow(0_3px_4px_rgba(0,0,0,0.22))]"
           />
-          <p className="mt-3 md:mt-0 text-xs leading-[1.5] text-[#6B6156]">
-            Kelola pemesanan, koleksi,
-            <br />
-            dan persiapan stok.
-          </p>
+          <span className="md:hidden mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10px] font-semibold tracking-[0.1em] uppercase">
+            <Sparkles className="w-3 h-3" strokeWidth={2} />
+            <span>Portal Admin</span>
+          </span>
         </div>
 
         {/* Kartu Form Login */}
-        <div className="w-full flex justify-center py-4">
-          <div className="w-full max-w-[340px] md:max-w-[350px] bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_3px_14px_rgba(35,32,29,0.08)] px-5 py-6 sm:px-5 sm:py-6">
-            <h1 className="font-serif text-[22px] font-normal text-center text-[#23201D] mb-5 tracking-[-0.01em]">
-              Login sebagai admin
-            </h1>
+        <div className="w-full flex justify-center py-6">
+          <div className="w-full max-w-[370px] bg-gradient-to-b from-[#FFFEFC] to-[#FFFAF4] rounded-[20px] border border-[#E6DFD3] shadow-[0_12px_32px_rgba(102,77,51,0.10)] px-6 py-7 sm:px-7 sm:py-8">
+            <div className="flex flex-col items-center text-center mb-6">
+              <span className="w-10 h-10 rounded-2xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center mb-3">
+                <Lock className="w-4 h-4" strokeWidth={1.8} />
+              </span>
+              <h1 className="font-serif text-[25px] font-normal text-[#23201D] tracking-[-0.01em]">
+                Login sebagai admin
+              </h1>
+              <p className="text-[11.5px] text-[#7A7065] mt-1">
+                Masukkan akun admin untuk login.
+              </p>
+            </div>
 
             {error && (
-              <div className="mb-3.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] flex items-center gap-2">
-                <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+              <div
+                role="alert"
+                className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11.5px] flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="space-y-3">
+            <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label
                   htmlFor="username"
-                  className="block text-xs font-medium text-[#342F2B] mb-1"
+                  className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                 >
                   Username
                 </label>
@@ -92,14 +105,14 @@ export default function LoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="admin"
-                  className="w-full h-9 px-3 rounded-lg border border-[#DFD7CB] bg-[#FBF9F5] text-xs text-[#23201D] placeholder:text-[#8E8479] shadow-[0_1px_2px_rgba(0,0,0,0.04)] focus:outline-none focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252]/30 transition"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#DFD7CB] bg-[#FAF7F2] text-[13px] text-[#23201D] placeholder:text-[#8E8479] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-xs font-medium text-[#342F2B] mb-1"
+                  className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                 >
                   Password
                 </label>
@@ -112,13 +125,13 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full h-9 pl-3 pr-9 rounded-lg border border-[#DFD7CB] bg-[#FBF9F5] text-xs text-[#23201D] placeholder:text-[#8E8479] shadow-[0_1px_2px_rgba(0,0,0,0.04)] focus:outline-none focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252]/30 transition"
+                    className="w-full h-10 pl-3.5 pr-10 rounded-xl border border-[#DFD7CB] bg-[#FAF7F2] text-[13px] text-[#23201D] placeholder:text-[#8E8479] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5C5349] hover:text-[#23201D] p-1 transition"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5C5349] hover:text-[#23201D] p-1 transition cursor-pointer"
                   >
                     {showPassword ? (
                       <Eye className="w-4 h-4" strokeWidth={1.6} />
@@ -129,13 +142,13 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-9 rounded-lg bg-[#8A7252] hover:bg-[#7A6447] active:bg-[#6E593E] disabled:opacity-70 text-white text-xs font-medium shadow-[0_2px_6px_rgba(35,32,29,0.16)] transition cursor-pointer"
+                  className="w-full h-10 rounded-xl bg-[#8A7252] hover:bg-[#776145] active:bg-[#6E593E] disabled:opacity-70 text-white text-[13px] font-semibold shadow-[0_3px_10px_rgba(138,114,82,0.28)] transition cursor-pointer"
                 >
-                  {loading ? 'Memverifikasi...' : 'Login'}
+                  {loading ? 'Memverifikasi...' : 'Masuk'}
                 </button>
               </div>
             </form>
@@ -143,7 +156,7 @@ export default function LoginPage() {
         </div>
 
         {/* Footer Bawah */}
-        <footer className="fixed bottom-3 left-0 right-0 md:left-[41.666667%] text-center space-y-1 pointer-events-none">
+        <footer className="pb-2 text-center">
           <p className="text-[10px] tracking-[0.22em] uppercase text-[#73695F] font-medium">
             BY_ARIEGUNARTI
           </p>

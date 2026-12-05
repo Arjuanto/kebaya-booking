@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { Award, BarChart2, Calendar, ChevronDown, Package, RefreshCw, Sparkles, TrendingUp, X } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Sidebar from '../../components/Sidebar';
 import Footer from '../../components/Footer';
@@ -179,6 +179,11 @@ export default function AnalisisAdminPage() {
     loadPrediction(targetMonth);
   }, [targetMonth, loadPrediction]);
 
+  const handleRefreshAll = () => {
+    loadAnalyticsAndSummary();
+    loadPrediction(targetMonth);
+  };
+
   const handleGenerateSummary = async () => {
     setGeneratingSummary(true);
     setSummaryError('');
@@ -234,6 +239,8 @@ export default function AnalisisAdminPage() {
       ? Math.round(Number(prediction.model.maeValidasi))
       : null;
 
+  const isRefreshing = analyticsLoading || predictionLoading;
+
   return (
     <div className="min-h-screen flex bg-[#F7F3ED] text-[#23201D]">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -245,48 +252,71 @@ export default function AnalisisAdminPage() {
         />
 
         <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-10">
-          {/* Judul & Periode Halaman */}
-          <div>
-            <h2 className="font-serif text-[23px] sm:text-[25px] font-normal text-[#23201D] leading-tight">
-              Riwayat dan perkiraan pengajuan
-            </h2>
-            <p className="text-[12px] text-[#7A7065] mt-1">
-              {periodText
-                ? `Periode: ${periodText}${dataSourceBadge ? ` · ${dataSourceBadge}` : ''}`
-                : analyticsLoading
-                  ? 'Memuat periode analisis...'
-                  : 'Periode analisis belum tersedia'}
-            </p>
-          </div>
+          {/* Header Banner Analisis */}
+          <section className="rounded-[20px] bg-gradient-to-br from-[#FFFEFC] via-[#FFFAF4] to-[#F2E9DC] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+                    <BarChart2 className="w-3 h-3" strokeWidth={2} />
+                    <span>Analisis &amp; Prediksi</span>
+                  </span>
+                  {dataSourceBadge && (
+                    <span className="px-2.5 py-1 rounded-full bg-[#FFFEFC] border border-[#E6DFD3] text-[10.5px] font-semibold tracking-[0.04em] text-[#6E5946]">
+                      {dataSourceBadge}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="font-serif text-[25px] sm:text-[28px] font-normal text-[#23201D] leading-tight">
+                  Riwayat dan perkiraan pengajuan
+                </h2>
+                <p className="text-[12.5px] text-[#605C58]">
+                  {periodText
+                    ? `Periode analisis: ${periodText}`
+                    : analyticsLoading
+                      ? 'Memuat periode analisis...'
+                      : 'Periode analisis belum tersedia'}
+                </p>
+              </div>
+            </div>
+          </section>
 
           {/* Baris 1: Riwayat Pengajuan + Perkiraan Bulan Berikutnya */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-stretch">
             {/* Kartu Riwayat Pengajuan */}
-            <div className="lg:col-span-5 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 flex flex-col justify-between">
               <div>
-                <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
-                  Riwayat pengajuan
-                </h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
+                    Riwayat pengajuan
+                  </h3>
+                  <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                    <Calendar className="w-4 h-4" strokeWidth={1.8} />
+                  </span>
+                </div>
 
                 {analyticsLoading ? (
-                  <p className="text-xs text-[#7A7065] mt-4">
-                    Memuat riwayat pengajuan...
-                  </p>
+                  <div className="mt-4 space-y-3 animate-pulse">
+                    <div className="h-4 bg-[#EFE8DD] rounded w-full" />
+                    <div className="h-4 bg-[#EFE8DD] rounded w-5/6" />
+                    <div className="h-4 bg-[#EFE8DD] rounded w-4/5" />
+                  </div>
                 ) : analyticsError || busyPeriods.length === 0 ? (
                   <p className="text-xs text-[#7A7065] mt-4">
                     {analyticsError || 'Belum ada data riwayat pengajuan.'}
                   </p>
                 ) : (
-                  <div className="mt-4 space-y-3.5">
+                  <div className="mt-4 divide-y divide-[#F0E9DE]">
                     {busyPeriods.map((item, idx) => (
                       <div
                         key={`${item.month || item.label}-${idx}`}
-                        className="flex items-center justify-between gap-4 text-[13px]"
+                        className="py-2.5 flex items-center justify-between gap-4 text-[13px]"
                       >
                         <span className="text-[#5C5349]">
                           {item.label || formatMonthLong(item.month)}
                         </span>
-                        <span className="text-[#23201D] font-medium tabular-nums shrink-0">
+                        <span className="text-[#23201D] font-semibold tabular-nums shrink-0">
                           {item.count} pengajuan
                         </span>
                       </div>
@@ -295,7 +325,7 @@ export default function AnalisisAdminPage() {
                 )}
               </div>
 
-              <p className="mt-6 pt-2 text-[11px] text-[#7A7065]">
+              <p className="mt-5 pt-3 border-t border-[#F0E9DE] text-[11px] text-[#7A7065]">
                 {analytics?.dataSource
                   ? formatDataSourceFooter(analytics.dataSource)
                   : 'Menunggu hasil analisis'}
@@ -303,42 +333,54 @@ export default function AnalisisAdminPage() {
             </div>
 
             {/* Kartu Perkiraan Bulan Berikutnya */}
-            <div className="lg:col-span-7 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 flex flex-col justify-between">
+            <div className="lg:col-span-7 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 flex flex-col justify-between">
               <div>
-                <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
-                  Perkiraan bulan berikutnya
-                </h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
+                    Perkiraan bulan berikutnya
+                  </h3>
+                  <span className="w-8 h-8 rounded-xl bg-[#DCEAE2] text-[#2F684E] flex items-center justify-center shrink-0">
+                    <TrendingUp className="w-4 h-4" strokeWidth={1.8} />
+                  </span>
+                </div>
 
                 {/* Pemilih Bulan Target */}
-                <div className="mt-3">
+                <div className="mt-3.5">
                   <label htmlFor="target-month-select" className="sr-only">
                     Pilih bulan perkiraan
                   </label>
-                  <select
-                    id="target-month-select"
-                    value={targetMonth}
-                    onChange={(e) => setTargetMonth(e.target.value)}
-                    className="w-full rounded-[10px] bg-[#8A7252] hover:bg-[#7A6347] text-white text-center text-[13px] font-semibold py-2 px-4 shadow-[0_2px_6px_rgba(35,32,29,0.12)] outline-none transition cursor-pointer"
-                  >
-                    {monthOptions.map((opt) => (
-                      <option
-                        key={opt.value}
-                        value={opt.value}
-                        className="bg-[#FFFEFC] text-[#23201D]"
-                      >
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="target-month-select"
+                      value={targetMonth}
+                      onChange={(e) => setTargetMonth(e.target.value)}
+                      className="w-full appearance-none rounded-[12px] bg-[#8A7252] hover:bg-[#776145] text-white text-center text-[13px] font-semibold py-2.5 px-10 shadow-[0_3px_10px_rgba(138,114,82,0.22)] outline-none transition cursor-pointer"
+                    >
+                      {monthOptions.map((opt) => (
+                        <option
+                          key={opt.value}
+                          value={opt.value}
+                          className="bg-[#FFFEFC] text-[#23201D]"
+                        >
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="w-4 h-4 text-white absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      strokeWidth={1.8}
+                    />
+                  </div>
                 </div>
 
                 {predictionLoading ? (
-                  <p className="text-xs text-[#7A7065] mt-4">
-                    Memuat perkiraan pengajuan...
-                  </p>
+                  <div className="mt-4 space-y-2 animate-pulse">
+                    <div className="h-7 w-48 bg-[#EFE8DD] rounded" />
+                    <div className="h-4 w-64 bg-[#EFE8DD] rounded" />
+                  </div>
                 ) : validPrediction ? (
                   <div className="mt-4">
-                    <p className="font-serif text-[26px] sm:text-[28px] font-normal text-[#23201D] leading-tight">
+                    <p className="font-serif text-[28px] sm:text-[32px] font-normal text-[#23201D] leading-tight">
                       Sekitar {predictedCount} pengajuan
                     </p>
                     {maeValue !== null && (
@@ -346,8 +388,11 @@ export default function AnalisisAdminPage() {
                         Rata-rata meleset ±{maeValue} pengajuan per minggu
                       </p>
                     )}
-                    <p className="text-[11.5px] text-[#7A7065] mt-3">
-                      Sumber data: {String(prediction.dataSource).toUpperCase()}
+                    <p className="text-[11.5px] text-[#7A7065] mt-2.5">
+                      Sumber data:{' '}
+                      <span className="font-semibold text-[#5C4934]">
+                        {String(prediction.dataSource).toUpperCase()}
+                      </span>
                     </p>
                   </div>
                 ) : (
@@ -358,8 +403,8 @@ export default function AnalisisAdminPage() {
               </div>
 
               {/* Catatan Model */}
-              <div className="mt-4 rounded-[10px] bg-[#F5EFE6] border border-[#E5DDD0] px-4 py-3 text-[11.5px] leading-relaxed">
-                <p className="font-medium text-[#5C5349]">Catatan model</p>
+              <div className="mt-4 rounded-[12px] bg-[#F5EFE6] border border-[#E5DDD0] px-4 py-3 text-[11.5px] leading-relaxed">
+                <p className="font-semibold text-[#5C4934]">Catatan model</p>
                 <p className="text-[#7A7065] mt-1">
                   Perkiraan, bukan jaminan.
                   {validPrediction && prediction.note ? ` ${prediction.note}` : ''}
@@ -376,29 +421,41 @@ export default function AnalisisAdminPage() {
           {/* Baris 2: Kebaya Terlaris + Rekomendasi Persiapan Stok */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
             {/* Busana / Kebaya Terlaris */}
-            <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6">
-              <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
-                Kebaya terlaris
-              </h3>
+            <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
+                  Kebaya terlaris
+                </h3>
+                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                  <Award className="w-4 h-4" strokeWidth={1.8} />
+                </span>
+              </div>
 
               {analyticsLoading ? (
-                <p className="text-xs text-[#7A7065] mt-4">Memuat daftar terlaris...</p>
+                <div className="mt-4 space-y-2.5 animate-pulse">
+                  <div className="h-4 bg-[#EFE8DD] rounded w-full" />
+                  <div className="h-4 bg-[#EFE8DD] rounded w-5/6" />
+                  <div className="h-4 bg-[#EFE8DD] rounded w-4/5" />
+                </div>
               ) : topKebaya.length === 0 ? (
                 <p className="text-[12.5px] text-[#7A7065] mt-3.5">
                   Belum ada data busana terlaris.
                 </p>
               ) : (
-                <div className="mt-4 space-y-2.5">
+                <div className="mt-4 divide-y divide-[#F0E9DE]">
                   {topKebaya.map((item, idx) => (
                     <div
                       key={`${item.code}-${idx}`}
-                      className="flex items-center justify-between gap-4 text-[13px]"
+                      className="py-2.5 flex items-center justify-between gap-4 text-[13px]"
                     >
                       <span className="text-[#5C5349] truncate">
-                        {item.code} {item.name}
+                        <span className="inline-block w-5 text-[11px] font-semibold text-[#8A7252]">
+                          #{idx + 1}
+                        </span>
+                        {item.name && item.name !== item.code ? `${item.code} · ${item.name}` : item.code}
                       </span>
-                      <span className="text-[#23201D] font-medium tabular-nums shrink-0">
-                        {item.count}
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F7F3ED] border border-[#E6DFD3] text-[#23201D] text-[12px] font-semibold tabular-nums shrink-0">
+                        {item.count}x
                       </span>
                     </div>
                   ))}
@@ -407,19 +464,27 @@ export default function AnalisisAdminPage() {
             </div>
 
             {/* Rekomendasi Persiapan Stok */}
-            <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6">
-              <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
-                Rekomendasi persiapan stok
-              </h3>
+            <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
+                  Rekomendasi persiapan stok
+                </h3>
+                <span className="w-8 h-8 rounded-xl bg-[#DCEAE2] text-[#2F684E] flex items-center justify-center shrink-0">
+                  <Package className="w-4 h-4" strokeWidth={1.8} />
+                </span>
+              </div>
 
               {analyticsLoading ? (
-                <p className="text-xs text-[#7A7065] mt-4">Memuat rekomendasi...</p>
+                <div className="mt-4 space-y-2.5 animate-pulse">
+                  <div className="h-4 bg-[#EFE8DD] rounded w-full" />
+                  <div className="h-4 bg-[#EFE8DD] rounded w-3/4" />
+                </div>
               ) : recommendations.length === 0 ? (
-                <p className="text-[12.5px] text-[#7A7065] mt-3.5">
+                <div className="mt-4 rounded-[12px] bg-[#F7F3ED] border border-[#EAE3D7] px-4 py-3 text-[12.5px] text-[#7A7065]">
                   Rekomendasi hanya dari data asli.
-                </p>
+                </div>
               ) : (
-                <ul className="mt-3.5 space-y-2 text-[13px] text-[#5C5349] list-disc pl-4">
+                <ul className="mt-4 space-y-2 text-[13px] text-[#5C5349] list-disc pl-4">
                   {recommendations.map((rec, idx) => (
                     <li key={idx}>{rec}</li>
                   ))}
@@ -429,15 +494,18 @@ export default function AnalisisAdminPage() {
           </section>
 
           {/* Baris 3: Ringkasan AI */}
-          <section className="mt-5 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6">
-            <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
-              Ringkasan AI
-            </h3>
+          <section className="mt-5 rounded-[18px] bg-gradient-to-br from-[#FFFEFC] to-[#FAF5EC] border border-[#E6DFD3] shadow-[0_6px_18px_rgba(102,77,51,0.07)] p-5 sm:p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" strokeWidth={1.8} />
+              </span>
+              <h3 className="font-serif text-[20px] sm:text-[22px] font-normal text-[#23201D]">
+                Ringkasan AI
+              </h3>
+            </div>
 
-            <p className="text-[12.5px] text-[#7A7065] mt-2 leading-relaxed">
-              Buat ringkasan deskriptif dari data pada halaman ini.
-              <br />
-              Data contoh tidak menghasilkan rekomendasi.
+            <p className="text-[12.5px] text-[#605C58] mt-2.5 leading-relaxed">
+              Buat ringkasan deskriptif dari data pada halaman ini. Data contoh tidak menghasilkan rekomendasi.
             </p>
 
             {summaryError && (
@@ -450,7 +518,7 @@ export default function AnalisisAdminPage() {
             )}
 
             {latestSummary?.summary && (
-              <div className="mt-4 rounded-[12px] bg-[#F7F3ED] border border-[#E6DFD3] p-4 space-y-1.5">
+              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.05)] p-4 sm:p-5 space-y-2">
                 <p className="text-[13px] text-[#23201D] leading-relaxed">
                   {latestSummary.summary}
                 </p>
@@ -463,22 +531,20 @@ export default function AnalisisAdminPage() {
               </div>
             )}
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={handleGenerateSummary}
                 disabled={generatingSummary}
-                className="w-full sm:w-auto sm:min-w-[220px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13px] font-semibold px-6 py-2.5 rounded-[10px] shadow-[0_2px_6px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                className="w-full sm:w-auto sm:min-w-[220px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13px] font-semibold px-6 py-3 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
               >
                 {generatingSummary ? 'Membuat ringkasan...' : 'Buat ringkasan'}
               </button>
-            </div>
 
-            <div className="mt-3">
               <button
                 type="button"
                 onClick={openHistoryModal}
-                className="text-[11.5px] text-[#7A7065] hover:text-[#23201D] underline underline-offset-2 transition cursor-pointer"
+                className="text-[12px] font-medium text-[#6E5946] hover:text-[#23201D] underline underline-offset-2 transition cursor-pointer"
               >
                 Lihat riwayat ringkasan
               </button>

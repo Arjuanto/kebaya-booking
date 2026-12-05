@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, Image as ImageIcon, Upload } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Image as ImageIcon, PencilLine, Upload } from 'lucide-react';
 import Footer from '../../components/Footer';
 import { apiClient, API_BASE_URL } from '../../services/api';
 
@@ -269,8 +269,19 @@ export default function EditKatalogPage() {
         <EditHeader onBack={() => navigate('/admin/katalog')} />
 
         <main className="flex-1 w-full max-w-[1060px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
-          <div className="bg-[#FFFEFC] rounded-[18px] border border-[#E6DFD3] p-8 text-center text-xs text-[#7A7065]">
-            Memuat detail busana...
+          <div className="bg-[#FFFEFC] rounded-[20px] border border-[#E6DFD3] p-6 sm:p-8 shadow-[0_8px_24px_rgba(102,77,51,0.08)] animate-pulse">
+            <div className="md:grid md:grid-cols-[220px_1fr] gap-8">
+              <div className="aspect-[3/4] rounded-[14px] bg-[#EFE8DD]" />
+              <div className="space-y-4 mt-4 md:mt-0">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="h-11 rounded-xl bg-[#EFE8DD]" />
+                  <div className="h-11 rounded-xl bg-[#EFE8DD]" />
+                  <div className="h-11 rounded-xl bg-[#EFE8DD]" />
+                  <div className="h-11 rounded-xl bg-[#EFE8DD]" />
+                </div>
+                <div className="h-24 rounded-xl bg-[#EFE8DD]" />
+              </div>
+            </div>
           </div>
         </main>
 
@@ -287,7 +298,7 @@ export default function EditKatalogPage() {
         <EditHeader onBack={() => navigate('/admin/katalog')} />
 
         <main className="flex-1 w-full max-w-[1060px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
-          <div className="bg-[#FFFEFC] rounded-[18px] border border-rose-200 p-8 text-center space-y-3">
+          <div className="bg-[#FFFEFC] rounded-[18px] border border-rose-200 p-8 text-center space-y-3 shadow-[0_4px_14px_rgba(35,32,29,0.06)]">
             <p className="text-xs text-rose-700">{loadError}</p>
             <div className="flex items-center justify-center gap-2">
               <button
@@ -321,7 +332,11 @@ export default function EditKatalogPage() {
 
       <main className="flex-1 w-full max-w-[1060px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
         <div className="mb-5">
-          <h2 className="font-serif text-[25px] sm:text-[28px] font-normal text-[#23201D] leading-tight">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10.5px] font-semibold tracking-[0.08em] uppercase mb-2">
+            <PencilLine className="w-3 h-3" strokeWidth={2} />
+            <span>Sunting Koleksi</span>
+          </span>
+          <h2 className="font-serif text-[26px] sm:text-[30px] font-normal text-[#23201D] leading-tight">
             Ubah busana
           </h2>
           <p className="text-[12.5px] text-[#7A7065] mt-1">
@@ -330,11 +345,14 @@ export default function EditKatalogPage() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="bg-[#FFFEFC] rounded-[18px] border border-[#E6DFD3] shadow-[0_2px_10px_rgba(35,32,29,0.07)] p-5 sm:p-8">
+          <div className="bg-[#FFFEFC] rounded-[20px] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-8">
             <div className="md:grid md:grid-cols-[210px_1fr] lg:grid-cols-[230px_1fr] md:gap-8 lg:gap-10">
               {/* Bagian Foto */}
               <div className="flex gap-4 md:block items-start">
-                <div className="w-[108px] h-[142px] md:w-full md:h-auto md:aspect-[3/4] rounded-[12px] overflow-hidden border border-[#E6DFD3] bg-[#F3EFE8] shrink-0 flex items-center justify-center">
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-[108px] h-[142px] md:w-full md:h-auto md:aspect-[3/4] rounded-[14px] overflow-hidden border border-[#E6DFD3] bg-[#F3EFE8] shadow-sm shrink-0 flex items-center justify-center cursor-pointer"
+                >
                   {photoPreview && !photoImgFailed ? (
                     <img
                       src={photoPreview}
@@ -373,7 +391,7 @@ export default function EditKatalogPage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F7F3ED] hover:bg-[#EEE7DC] border border-[#E2D9CB] shadow-[0_1px_4px_rgba(35,32,29,0.06)] text-[12px] font-medium text-[#342F2B] transition cursor-pointer"
+                    className="mt-2.5 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F7F3ED] hover:bg-[#EEE7DC] border border-[#DED4C5] shadow-[0_2px_6px_rgba(35,32,29,0.05)] text-[12px] font-medium text-[#342F2B] transition cursor-pointer"
                   >
                     <Upload className="w-3.5 h-3.5 text-[#6E5946]" strokeWidth={1.8} />
                     <span>Unggah foto</span>
@@ -397,7 +415,7 @@ export default function EditKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-code"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Kode busana *
                     </label>
@@ -407,8 +425,8 @@ export default function EditKatalogPage() {
                       maxLength={20}
                       value={form.code}
                       onChange={(e) => handleFieldChange('code', e.target.value)}
-                      placeholder="Contoh: KBY-001 / CPL-001"
-                      className="w-full rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
+                      placeholder="Contoh: KBY-001 / KMC-001"
+                      className="w-full rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
                     />
                     {fieldErrors.code && (
                       <p role="alert" className="text-[11.5px] text-rose-700 mt-1">
@@ -420,7 +438,7 @@ export default function EditKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-name"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Nama busana *
                     </label>
@@ -430,8 +448,8 @@ export default function EditKatalogPage() {
                       maxLength={100}
                       value={form.name}
                       onChange={(e) => handleFieldChange('name', e.target.value)}
-                      placeholder="Contoh: Kebaya Ayu Ivory / Baju Couple"
-                      className="w-full rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
+                      placeholder="Contoh: Kebaya Ayu Ivory / Kemeja Couple"
+                      className="w-full rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
                     />
                     {fieldErrors.name && (
                       <p role="alert" className="text-[11.5px] text-rose-700 mt-1">
@@ -443,7 +461,7 @@ export default function EditKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-size"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Ukuran *
                     </label>
@@ -452,7 +470,7 @@ export default function EditKatalogPage() {
                         id="busana-size"
                         value={form.size}
                         onChange={(e) => handleFieldChange('size', e.target.value)}
-                        className="w-full appearance-none rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 pr-10 text-[13.5px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition cursor-pointer"
+                        className="w-full appearance-none rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 pr-10 text-[13.5px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition cursor-pointer"
                       >
                         {SIZES.map((size) => (
                           <option key={size} value={size}>
@@ -475,7 +493,7 @@ export default function EditKatalogPage() {
                   <div>
                     <label
                       htmlFor="busana-category"
-                      className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                     >
                       Kategori *
                     </label>
@@ -484,7 +502,7 @@ export default function EditKatalogPage() {
                         id="busana-category"
                         value={form.category}
                         onChange={(e) => handleFieldChange('category', e.target.value)}
-                        className="w-full appearance-none rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 pr-10 text-[13.5px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition cursor-pointer"
+                        className="w-full appearance-none rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 pr-10 text-[13.5px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition cursor-pointer"
                       >
                         {CATEGORIES.map((category) => (
                           <option key={category.value} value={category.value}>
@@ -508,7 +526,7 @@ export default function EditKatalogPage() {
                 <div>
                   <label
                     htmlFor="busana-description"
-                    className="block text-[12px] font-medium text-[#6E5946] mb-1.5"
+                    className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
                   >
                     Deskripsi (opsional, maks. 500)
                   </label>
@@ -518,8 +536,8 @@ export default function EditKatalogPage() {
                     maxLength={500}
                     value={form.description}
                     onChange={(e) => handleFieldChange('description', e.target.value)}
-                    placeholder="Contoh: Brokat ivory atau set baju couple untuk acara wisuda."
-                    className="w-full rounded-xl bg-[#F3EFE8] border border-[#E4DDD1] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition resize-y"
+                    placeholder="Contoh: Brokat ivory atau set kemeja couple untuk acara wisuda."
+                    className="w-full rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#9A8F83] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition resize-y"
                   />
                   {fieldErrors.description && (
                     <p role="alert" className="text-[11.5px] text-rose-700 mt-1">
@@ -529,7 +547,7 @@ export default function EditKatalogPage() {
                 </div>
 
                 <div>
-                  <span className="block text-[12px] font-medium text-[#6E5946] mb-1.5">
+                  <span className="block text-[12px] font-medium text-[#5C4934] mb-1.5">
                     Status
                   </span>
                   <div className="grid grid-cols-2 gap-3 sm:gap-4">
@@ -538,8 +556,8 @@ export default function EditKatalogPage() {
                       onClick={() => handleFieldChange('isActive', true)}
                       className={`rounded-xl border px-4 py-2.5 flex items-center gap-2.5 text-[13px] transition cursor-pointer ${
                         form.isActive
-                          ? 'bg-[#F3EFE8] border-[#8A7252] text-[#23201D] font-medium'
-                          : 'bg-[#F3EFE8] border-[#E4DDD1] text-[#6E5946] hover:border-[#C9BBA8]'
+                          ? 'bg-[#EFE9DF] border-[#8A7252] text-[#23201D] font-medium'
+                          : 'bg-[#FAF7F2] border-[#DFD7CB] text-[#6E5946] hover:border-[#C9BBA8]'
                       }`}
                     >
                       <span
@@ -557,8 +575,8 @@ export default function EditKatalogPage() {
                       onClick={() => handleFieldChange('isActive', false)}
                       className={`rounded-xl border px-4 py-2.5 flex items-center gap-2.5 text-[13px] transition cursor-pointer ${
                         !form.isActive
-                          ? 'bg-[#F3EFE8] border-[#8A7252] text-[#23201D] font-medium'
-                          : 'bg-[#F3EFE8] border-[#E4DDD1] text-[#6E5946] hover:border-[#C9BBA8]'
+                          ? 'bg-[#EFE9DF] border-[#8A7252] text-[#23201D] font-medium'
+                          : 'bg-[#FAF7F2] border-[#DFD7CB] text-[#6E5946] hover:border-[#C9BBA8]'
                       }`}
                     >
                       <span
@@ -590,7 +608,7 @@ export default function EditKatalogPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto sm:min-w-[200px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+              className="w-full sm:w-auto sm:min-w-[200px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
             >
               {submitting ? 'Menyimpan...' : 'Simpan perubahan'}
             </button>
@@ -599,7 +617,7 @@ export default function EditKatalogPage() {
               type="button"
               onClick={() => navigate('/admin/katalog')}
               disabled={submitting}
-              className="w-full sm:w-auto sm:min-w-[140px] bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#E6DFD3] text-[#6E5946] text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+              className="w-full sm:w-auto sm:min-w-[140px] bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#DED4C5] text-[#5C4934] text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_2px_6px_rgba(35,32,29,0.05)] transition cursor-pointer"
             >
               Batal
             </button>

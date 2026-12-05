@@ -1,6 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ClipboardList,
+  Sparkles,
+  User,
+} from 'lucide-react';
 import Footer from '../../components/Footer';
 import apiClient from '../../services/api';
 
@@ -167,10 +174,15 @@ function BookingSummaryCard({ booking, canEditFitting = false, onEditFitting }) 
       : '-';
 
   return (
-    <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6">
-      <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
-        Ringkasan Pengajuan
-      </h3>
+    <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
+          Ringkasan Pengajuan
+        </h3>
+        <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+          <ClipboardList className="w-4 h-4" strokeWidth={1.8} />
+        </span>
+      </div>
       <div className="my-3.5 border-t border-[#EAE3D7]" />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-4 text-[12.5px]">
@@ -413,9 +425,14 @@ export default function DetailPengajuanPage() {
     return (
       <div className="min-h-screen flex flex-col bg-[#F7F3ED] text-[#23201D]">
         <DetailHeader onBack={() => navigate('/admin/bookings')} />
-        <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
-          <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] p-8 text-center text-xs text-[#7A7065]">
-            Memuat detail pengajuan...
+        <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12 space-y-5 animate-pulse">
+          <div className="h-28 rounded-[18px] bg-[#FFFEFC] border border-[#E6DFD3]" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="space-y-4">
+              <div className="h-44 rounded-[16px] bg-[#FFFEFC] border border-[#E6DFD3]" />
+              <div className="h-44 rounded-[16px] bg-[#FFFEFC] border border-[#E6DFD3]" />
+            </div>
+            <div className="h-64 rounded-[16px] bg-[#FFFEFC] border border-[#E6DFD3]" />
           </div>
         </main>
         <div className="fixed bottom-0 inset-x-0 z-30 bg-[#F7F3ED] md:static md:bg-transparent mt-auto">
@@ -486,75 +503,86 @@ export default function DetailPengajuanPage() {
       <DetailHeader onBack={() => navigate('/admin/bookings')} />
 
       <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
-        {/* Baris ID, Tanggal Diajukan & Badge Status */}
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-[12px] text-[#7A7065]">
-            #{booking.id} · Diajukan {formatDisplayDate(booking.createdAt)}
-          </p>
-          <span
-            className={`px-4 py-1 rounded-full text-[11.5px] font-medium whitespace-nowrap shrink-0 ${badge.className}`}
-          >
-            {badge.label}
-          </span>
-        </div>
-
-        {/* Subjudul Tahap */}
-        <h2 className="font-serif text-[18px] sm:text-[19px] font-normal text-[#23201D] mt-2">
-          {getStageSubtitle(booking, dpConflict, showFittingForm)}
-        </h2>
-
-        {/* Stepper 5 Tahap */}
-        {!isTerminalRejectedOrCancelled && (
-          <div className="mt-4 px-0 sm:px-6">
-            <div className="flex items-start justify-between">
-              {STEPPER_STAGES.map((stage, idx) => {
-                const isCompleted = idx < activeStepIndex;
-                const isCurrent = idx === activeStepIndex;
-                const isLast = idx === STEPPER_STAGES.length - 1;
-
-                return (
-                  <React.Fragment key={stage.key}>
-                    <div className="flex flex-col items-center text-center shrink-0 w-[62px] sm:w-20">
-                      <div
-                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-medium transition ${
-                          isCompleted || isCurrent
-                            ? 'bg-[#8A7252] text-white'
-                            : 'bg-[#EEE7DC] border border-[#D7CBB9] text-[#6E5946]'
-                        }`}
-                      >
-                        {isCompleted ? (
-                          <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
-                        ) : (
-                          idx + 1
-                        )}
-                      </div>
-                      <span className="text-[9.5px] sm:text-[11px] text-[#5C5349] mt-1.5 sm:mt-2 leading-tight whitespace-nowrap">
-                        {stage.label}
-                      </span>
-                    </div>
-
-                    {!isLast && (
-                      <div
-                        className={`flex-1 h-[1.5px] mt-3.5 sm:mt-4 -mx-2 sm:mx-1 ${
-                          idx < activeStepIndex ? 'bg-[#B7A68F]' : 'bg-[#EAE3D7]'
-                        }`}
-                      />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </div>
+        {/* Ringkasan Atas: ID, Status, Subjudul & Stepper */}
+        <section className="rounded-[20px] bg-gradient-to-br from-[#FFFEFC] via-[#FFFAF4] to-[#F2E9DC] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[12px] font-medium text-[#7A7065]">
+              #{booking.id} · Diajukan {formatDisplayDate(booking.createdAt)}
+            </p>
+            <span
+              className={`px-4 py-1 rounded-full text-[11.5px] font-medium whitespace-nowrap shrink-0 shadow-sm ${badge.className}`}
+            >
+              {badge.label}
+            </span>
           </div>
-        )}
+
+          <h2 className="font-serif text-[21px] sm:text-[24px] font-normal text-[#23201D] mt-2">
+            {getStageSubtitle(booking, dpConflict, showFittingForm)}
+          </h2>
+
+          {!isTerminalRejectedOrCancelled && (
+            <div className="mt-5 pt-4 border-t border-[#E6DFD3] px-0 sm:px-4">
+              <div className="flex items-start justify-between">
+                {STEPPER_STAGES.map((stage, idx) => {
+                  const isCompleted = idx < activeStepIndex;
+                  const isCurrent = idx === activeStepIndex;
+                  const isLast = idx === STEPPER_STAGES.length - 1;
+
+                  return (
+                    <React.Fragment key={stage.key}>
+                      <div className="flex flex-col items-center text-center shrink-0 w-[62px] sm:w-20">
+                        <div
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-medium transition ${
+                            isCompleted || isCurrent
+                              ? 'bg-[#8A7252] text-white shadow-[0_2px_6px_rgba(138,114,82,0.28)]'
+                              : 'bg-[#FFFEFC] border border-[#D7CBB9] text-[#6E5946]'
+                          }`}
+                        >
+                          {isCompleted ? (
+                            <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
+                          ) : (
+                            idx + 1
+                          )}
+                        </div>
+                        <span
+                          className={`text-[9.5px] sm:text-[11px] mt-1.5 sm:mt-2 leading-tight whitespace-nowrap ${
+                            isCompleted || isCurrent
+                              ? 'font-semibold text-[#23201D]'
+                              : 'text-[#6E5946]'
+                          }`}
+                        >
+                          {stage.label}
+                        </span>
+                      </div>
+
+                      {!isLast && (
+                        <div
+                          className={`flex-1 h-[1.5px] mt-3.5 sm:mt-4 -mx-2 sm:mx-1 ${
+                            idx < activeStepIndex ? 'bg-[#8A7252]' : 'bg-[#DFD4C5]'
+                          }`}
+                        />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* Konten Utama 2 Kolom */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start mt-6">
           <div className="space-y-4">
             {/* Kartu Data Pelanggan */}
-            <section className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6">
-              <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
-                Data Pelanggan
-              </h3>
+            <section className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
+                  Data Pelanggan
+                </h3>
+                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                  <User className="w-4 h-4" strokeWidth={1.8} />
+                </span>
+              </div>
 
               <div className="grid grid-cols-2 gap-4 mt-3.5">
                 <div>
@@ -600,13 +628,20 @@ export default function DetailPengajuanPage() {
             </section>
 
             {/* Kartu Info Busana & Jadwal */}
-            <section className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6">
-              <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
-                {booking.kebaya?.name}
-              </h3>
-              <p className="text-[12.5px] text-[#7A7065] mt-0.5">
-                {booking.kebaya?.code} · {formatEventLabel(booking.eventPurpose)}
-              </p>
+            <section className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
+                    {booking.kebaya?.name}
+                  </h3>
+                  <p className="text-[12.5px] text-[#7A7065] mt-0.5">
+                    {booking.kebaya?.code} · {formatEventLabel(booking.eventPurpose)}
+                  </p>
+                </div>
+                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" strokeWidth={1.8} />
+                </span>
+              </div>
 
               <div className="my-3.5 border-t border-[#EAE3D7]" />
 
@@ -706,7 +741,7 @@ export default function DetailPengajuanPage() {
                 )}
 
                 <form onSubmit={handleSaveFitting} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Keputusan Fitting
                     </h3>
@@ -785,7 +820,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Simpan'}
                   </button>
@@ -852,7 +887,7 @@ export default function DetailPengajuanPage() {
                   )}
                 </div>
 
-                <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5">
+                <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5">
                   <label
                     htmlFor="conflict-reject-note"
                     className="block text-[11.5px] font-medium text-[#6E5946] mb-1.5"
@@ -880,7 +915,7 @@ export default function DetailPengajuanPage() {
                   type="button"
                   onClick={handleReject}
                   disabled={submitting}
-                  className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                  className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                 >
                   {submitting ? 'Memproses...' : 'Tolak pengajuan'}
                 </button>
@@ -897,7 +932,7 @@ export default function DetailPengajuanPage() {
                 />
 
                 <form onSubmit={handleRecordDp} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Catat DP
                     </h3>
@@ -970,7 +1005,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Catat DP & kunci periode'}
                   </button>
@@ -997,7 +1032,7 @@ export default function DetailPengajuanPage() {
                 />
 
                 <form onSubmit={handlePaidOff} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Catat Pelunasan
                     </h3>
@@ -1046,7 +1081,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Tandai lunas'}
                   </button>
@@ -1069,7 +1104,7 @@ export default function DetailPengajuanPage() {
                 <BookingSummaryCard booking={booking} />
 
                 <form onSubmit={handleHandover} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Penyerahan Kebaya
                     </h3>
@@ -1100,7 +1135,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Catat penyerahan'}
                   </button>
@@ -1114,7 +1149,7 @@ export default function DetailPengajuanPage() {
                 <BookingSummaryCard booking={booking} />
 
                 <form onSubmit={handleReturn} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5 sm:p-6 space-y-3">
+                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-3">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Pengembalian Kebaya
                     </h3>
@@ -1149,7 +1184,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Catat pengembalian'}
                   </button>
@@ -1175,7 +1210,7 @@ export default function DetailPengajuanPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/bookings')}
-                  className="w-full bg-[#8A7252] hover:bg-[#776145] text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                  className="w-full bg-[#8A7252] hover:bg-[#776145] text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                 >
                   Kembali ke daftar pengajuan
                 </button>
@@ -1198,7 +1233,7 @@ export default function DetailPengajuanPage() {
                   </p>
                 </div>
 
-                <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.07)] p-5">
+                <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5">
                   <p className="text-[11px] text-[#7A7065]">Catatan admin</p>
                   <p className="text-[13.5px] font-medium text-[#23201D] mt-1">
                     {booking.adminNote || 'Tidak ada catatan admin.'}
@@ -1208,7 +1243,7 @@ export default function DetailPengajuanPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/bookings')}
-                  className="w-full bg-[#8A7252] hover:bg-[#776145] text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_8px_rgba(35,32,29,0.12)] transition cursor-pointer"
+                  className="w-full bg-[#8A7252] hover:bg-[#776145] text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                 >
                   Kembali ke daftar pengajuan
                 </button>
