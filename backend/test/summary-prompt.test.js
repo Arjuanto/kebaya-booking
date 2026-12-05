@@ -63,6 +63,26 @@ test('fakta lengkap dari data asli membawa saran, total, dan catatan wisuda', ()
   ]);
 });
 
+test('nama kebaya yang sama dengan kodenya tidak dikirim ke model AI', () => {
+  // Analisis DS mengisi name dengan kode karena dataset tidak punya nama kebaya (#68).
+  const f = prepareFacts({
+    analytics: {
+      ...analyticsAsli,
+      topKebaya: [
+        { code: 'BSO0015', name: 'BSO0015', count: 7 },
+        { code: 'BDOC032', name: ' bdoc032 ', count: 6 },
+        { code: 'MROC033', name: null, count: 6 },
+        { code: 'KB-012', name: 'Kebaya Kutubaru Hijau Sage', count: 5 },
+      ],
+    },
+  });
+  assert.deepEqual(f.analisis.kebayaTerlaris.map((k) => k.nama), [
+    undefined, undefined, undefined, 'Kebaya Kutubaru Hijau Sage',
+  ]);
+  const teks = buildGeminiRequest(f).contents[0].parts[0].text;
+  assert.equal(teks.match(/BSO0015/g).length, 1);
+});
+
 test('saran dari data contoh atau campuran tidak pernah dikirim ke model AI', () => {
   for (const dataSource of ['contoh', 'campuran']) {
     const f = prepareFacts({ analytics: { ...analyticsAsli, dataSource }, prediction: prediksiNormal });
