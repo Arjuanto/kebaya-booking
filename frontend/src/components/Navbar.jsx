@@ -81,8 +81,8 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
     },
     {
       to: '/katalog',
-      label: 'Katalog Kebaya',
-      subtitle: 'Koleksi & cek ketersediaan',
+      label: 'Katalog Koleksi',
+      subtitle: 'Kebaya, kemeja couple & cek tanggal',
       icon: Grid,
     },
     {
@@ -250,7 +250,7 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
                   Sewa Tanpa Repot
                 </h3>
                 <p className="text-xs text-[#605C58] leading-relaxed">
-                  Pilih kebaya impian, tentukan tanggal, lalu ajukan sewa langsung tanpa perlu mendaftar akun.
+                  Pilih kebaya atau kemeja couple, cek tanggal acara, lalu ajukan sewa dengan mudah.
                 </p>
               </div>
             </div>
