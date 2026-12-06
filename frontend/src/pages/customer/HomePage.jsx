@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { MapPin, Sparkles, Scissors } from 'lucide-react';
 
 export default function HomePage() {
   const steps = [
@@ -37,7 +38,7 @@ export default function HomePage() {
       <section className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
         <div className="md:col-span-7 space-y-4 sm:space-y-5">
           <span className="text-[11px] sm:text-xs tracking-[0.06em] uppercase font-bold text-[#7A6549] block">
-            SELAMAT DATANG DI BY ARIE GUNARTI
+            SEWA KEBAYA · PANGKALPINANG, BANGKA
           </span>
 
           <h1 className="font-serif text-[28px] sm:text-5xl font-bold text-[#24221F] leading-[1.2] sm:leading-[1.08]">
@@ -45,7 +46,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-[#605C58] leading-relaxed max-w-xl">
-            Temukan kebaya untuk hari spesial Anda. Pilih koleksi, tentukan tanggal, dan ajukan sewa langsung tanpa membuat akun.
+            Pilih koleksi kebaya dan kemeja couple, cek ketersediaan tanggal, lalu ajukan sewa langsung untuk hari spesial Anda.
           </p>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
@@ -64,22 +65,35 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Kartu Ringkas Butik (Foto dikosongkan sesuai arahan tim) */}
+        {/* Kartu Info Butik & Fasilitas Sewa */}
         <div className="md:col-span-5">
-          <div className="rounded-[24px] bg-[#FFFAF4] border border-[#E8CDB5] p-6 sm:p-8 shadow-[0_16px_36px_rgba(102,77,51,0.10)] flex flex-col justify-between gap-4 min-h-[180px] sm:min-h-[240px]">
-            <div className="space-y-2">
+          <div className="rounded-[24px] bg-[#FFFAF4] border border-[#E8CDB5] p-5 sm:p-7 shadow-[0_16px_36px_rgba(102,77,51,0.10)] flex flex-col justify-between gap-4">
+            <div className="space-y-1">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A6549] block">
-                KOLEKSI &amp; LAYANAN
+                INFO BUTIK &amp; FASILITAS
               </span>
               <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
-                Sewa Kebaya By Ariegunarti
+                By Ariegunarti
               </h2>
-              <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
-                Cek ketersediaan kebaya sesuai tanggal acara dan ukuran tubuh Anda secara langsung dari katalog butik.
-              </p>
             </div>
-            <div className="pt-2 border-t border-[#F0E1D2] flex items-center justify-between text-xs text-[#7A6549] font-semibold">
-              <span>Wisuda · Kartini · Lamaran · Pernikahan</span>
+
+            <ul className="space-y-3 text-xs sm:text-sm text-[#605C58]">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#7A6549] shrink-0 mt-0.5" />
+                <span>Jl. KH. Abdul Hamid (Jl. Balai), Pangkalpinang, Bangka</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Sparkles className="w-4 h-4 text-[#7A6549] shrink-0 mt-0.5" />
+                <span>Termasuk jilbab, rok, kamisol, dan biaya laundry (tidak perlu dicuci)</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Scissors className="w-4 h-4 text-[#7A6549] shrink-0 mt-0.5" />
+                <span>Free resize &amp; fitting dengan janji temu via WhatsApp</span>
+              </li>
+            </ul>
+
+            <div className="pt-2.5 border-t border-[#F0E1D2] text-xs text-[#7A6549] font-semibold">
+              Wisuda · Kartini · Lamaran · Pernikahan
             </div>
           </div>
         </div>
@@ -108,26 +122,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Koleksi kebaya sesuai ketersediaan */}
+      {/* Koleksi Butik sesuai ketersediaan */}
       <section className="space-y-4 sm:space-y-5">
         <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
-          Koleksi kebaya
+          Koleksi Butik
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-6">
           {occasions.map((item) => (
             <div
               key={item.title}
-              className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] p-5 sm:p-7 shadow-[0_12px_28px_rgba(102,77,51,0.08)] flex flex-col justify-between gap-4 sm:gap-5"
+              className="bg-white rounded-[16px] sm:rounded-[24px] border border-[#E8CDB5] p-3.5 sm:p-7 shadow-[0_12px_28px_rgba(102,77,51,0.08)] flex flex-col justify-between gap-3 sm:gap-5"
             >
-              <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A6549] block">
+              <div className="space-y-1 sm:space-y-2">
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#7A6549] block">
                   KOLEKSI BUTIK
                 </span>
-                <h3 className="font-serif font-bold text-xl text-[#24221F]">
+                <h3 className="font-serif font-bold text-sm sm:text-xl text-[#24221F] leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
+                <p className="text-[11px] sm:text-sm text-[#605C58] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -135,23 +149,13 @@ export default function HomePage() {
               <div>
                 <Link
                   to="/katalog"
-                  className="w-full btn-ag-primary py-3 rounded-[14px] text-xs sm:text-sm font-bold flex items-center justify-center"
+                  className="w-full btn-ag-primary py-2.5 sm:py-3 px-2 rounded-[12px] sm:rounded-[14px] text-[11px] sm:text-sm font-bold flex items-center justify-center text-center"
                 >
-                  Cek koleksi tersedia
+                  Cek koleksi
                 </Link>
               </div>
             </div>
           ))}
-        </div>
-
-        {/* Tombol Lihat Semua Koleksi */}
-        <div className="pt-2">
-          <Link
-            to="/katalog"
-            className="w-full btn-ag-primary py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase flex items-center justify-center"
-          >
-            LIHAT SEMUA KOLEKSI
-          </Link>
         </div>
       </section>
     </div>

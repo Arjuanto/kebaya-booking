@@ -102,7 +102,7 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="sm:hidden w-11 h-11 rounded-xl border border-[#EADFD2] bg-white hover:bg-[#FAF7F2] active:scale-95 transition-all flex items-center justify-center focus:outline-none shrink-0"
+              className="sm:hidden w-10 h-10 rounded-xl hover:bg-[#FAF7F2] active:scale-95 transition-all flex items-center justify-center focus:outline-none shrink-0"
               aria-label="Buka menu navigasi"
             >
               <Menu className="w-5 h-5 text-[#78634F]" />
@@ -111,13 +111,13 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
             {/* Brand / Logo Asli Resmi UMKM */}
             <Link to="/" className="flex items-center gap-3 group">
               <img
-                src="/assets/logo-ag.jpg"
+                src="/assets/logo-ag-transparent.png"
                 alt="Logo Sewa Kebaya by Ariegunarti"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-[14px] object-contain border border-[#E8CDB5] shadow-sm bg-white p-0.5 shrink-0 transition-transform group-hover:scale-105"
+                className="w-11 sm:w-12 h-auto object-contain select-none [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.18))] shrink-0 transition-transform group-hover:scale-105"
               />
               <div className="leading-tight">
                 <span className="font-serif font-bold text-[#24221F] text-[19px] sm:text-xl leading-tight block">
-                  By Arie Gunarti
+                  By Ariegunarti
                 </span>
               </div>
             </Link>
@@ -158,16 +158,13 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <img
-                    src="/assets/logo-ag.jpg"
+                    src="/assets/logo-ag-transparent.png"
                     alt="Logo Sewa Kebaya by Ariegunarti"
-                    className="w-12 h-12 rounded-[14px] object-contain border border-[#E8CDB5] shadow-sm bg-white p-0.5 shrink-0"
+                    className="w-12 h-auto object-contain select-none [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.18))] shrink-0"
                   />
                   <div>
                     <span className="font-serif font-bold text-lg text-[#24221F] block leading-tight">
-                      By Arie Gunarti
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider text-[#78634F] font-medium block mt-0.5">
-                      BOUTIQUE & RENTAL
+                      By Ariegunarti
                     </span>
                   </div>
                 </div>

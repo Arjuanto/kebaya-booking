@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search,
@@ -188,6 +188,30 @@ export default function CatalogPage() {
   const [submitError, setSubmitError] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
+  const [previewKebaya, setPreviewKebaya] = useState([]);
+  const [previewLoading, setPreviewLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const loadPreview = async () => {
+      try {
+        const envelope = await apiClient.get('/kebaya/available', {
+          params: { useDate: '2099-12-31', ld: 90, tb: 160, bb: 52 },
+        });
+        if (active && Array.isArray(envelope?.data?.kebaya)) {
+          setPreviewKebaya(envelope.data.kebaya);
+        }
+      } catch {
+        // Jika gagal memuat pratinjau, tetap tampilkan panduan cek ketersediaan
+      } finally {
+        if (active) setPreviewLoading(false);
+      }
+    };
+    loadPreview();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateCriteria = (key) => (event) => {
     setCriteria((current) => ({ ...current, [key]: event.target.value }));
@@ -746,12 +770,12 @@ export default function CatalogPage() {
     <div className="space-y-6 sm:space-y-8 py-2 sm:py-4">
       <div className="space-y-1.5">
         <h1 className="font-serif text-[26px] sm:text-4xl lg:text-5xl font-bold text-[#24221F] leading-tight">
-          {hasChecked ? 'Hasil cek ketersediaan' : 'Kebaya untuk momen istimewamu'}
+          {hasChecked ? 'Hasil cek ketersediaan' : 'Katalog Kebaya & Kemeja Couple'}
         </h1>
         <p className="text-xs sm:text-base text-[#605C58]">
           {hasChecked
             ? `Pakai ${formattedUseDate} · LD ${criteria.ld} · TB ${criteria.tb} · BB ${criteria.bb}. Rentang yang dicek: ${rentalPeriod}.`
-            : 'Pilih koleksi, tentukan tanggal, dan ajukan sewa tanpa membuat akun.'}
+            : 'Pilih kategori, tentukan tanggal dan ukuran tubuh, lalu cek ketersediaan koleksi dari butik.'}
         </p>
       </div>
 
@@ -866,14 +890,85 @@ export default function CatalogPage() {
 
       {/* Kondisi Sebelum Cek Tanggal vs Hasil Cek Ketersediaan */}
       {!hasChecked ? (
-        <div className="bg-white border border-[#E8CDB5] rounded-[24px] p-6 sm:p-8 text-center space-y-2">
-          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
-            Cek ketersediaan kebaya terlebih dahulu
-          </h2>
-          <p className="text-xs sm:text-sm text-[#605C58] max-w-xl mx-auto leading-relaxed">
-            Isi tanggal pemakaian dan ukuran tubuh Anda pada formulir di atas, lalu klik{' '}
-            <strong className="text-[#24221F]">CEK KETERSEDIAAN</strong> untuk melihat daftar kebaya yang tersedia di butik.
-          </p>
+        <div className="space-y-4 sm:space-y-6">
+          <div className="bg-white border border-[#E8CDB5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-center space-y-1.5">
+            <h2 className="font-serif text-lg sm:text-2xl font-bold text-[#24221F]">
+              Koleksi Butik
+            </h2>
+            <p className="text-xs sm:text-sm text-[#605C58] max-w-xl mx-auto leading-relaxed">
+              Pilih tanggal pemakaian dan isi ukuran tubuh di atas, lalu klik{' '}
+              <strong className="text-[#24221F]">CEK KETERSEDIAAN</strong> untuk melihat pilihan yang tersedia dan mengajukan sewa.
+            </p>
+          </div>
+
+          {(() => {
+            const filteredPreview = criteria.category
+              ? previewKebaya.filter((item) => item.category === criteria.category)
+              : previewKebaya;
+
+            if (previewLoading) {
+              return (
+                <p className="text-center text-xs sm:text-sm text-[#77716B] py-4">
+                  Memuat daftar koleksi butik...
+                </p>
+              );
+            }
+
+            if (filteredPreview.length === 0) return null;
+
+            return (
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
+                {filteredPreview.map((k) => {
+                  const photoSrc = photoUrlOf(k.photoUrl);
+                  return (
+                    <div
+                      key={k.id}
+                      className="bg-white rounded-[16px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col shadow-[0_10px_24px_rgba(102,77,51,0.06)]"
+                    >
+                      <div className="h-32 sm:h-52 bg-[#F5ECE1] overflow-hidden relative">
+                        {photoSrc ? (
+                          <img
+                            src={photoSrc}
+                            alt={k.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[11px] sm:text-xs text-[#77716B] px-2 text-center">
+                            Foto {k.name}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="p-2.5 sm:p-5 flex flex-col flex-1 gap-2 sm:gap-3">
+                        <div>
+                          <h3 className="font-serif font-bold text-sm sm:text-xl text-[#24221F] leading-snug line-clamp-2">
+                            {k.name}
+                          </h3>
+                          <p className="text-[11px] sm:text-sm text-[#77716B] mt-0.5 truncate">
+                            {k.code} · {k.size}
+                            {k.category ? ` · ${categoryLabel(k.category)}` : ''}
+                          </p>
+                        </div>
+
+                        <div className="pt-1 mt-auto">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                              document.getElementById('useDate')?.focus();
+                            }}
+                            className="w-full py-2 sm:py-2.5 px-2 rounded-[10px] sm:rounded-[14px] border border-[#E8CDB5] hover:border-[#8A7252] bg-[#FAF7F2] hover:bg-[#F5ECE1] text-[#605C58] text-[11px] sm:text-xs font-bold flex items-center justify-center text-center transition"
+                          >
+                            Cek tanggal &amp; ukuran
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
       ) : kebayaList.length === 0 ? (
         <div className="bg-[#FBEFEC] border border-[#EFD5BF] rounded-[24px] p-5 sm:p-6 space-y-2.5">
@@ -917,15 +1012,15 @@ export default function CatalogPage() {
           </div>
 
           {/* Grid Koleksi Tersedia dari Database */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
             {kebayaList.map((k) => {
               const photoSrc = photoUrlOf(k.photoUrl);
               return (
                 <div
                   key={k.id}
-                  className="bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col shadow-[0_10px_24px_rgba(102,77,51,0.06)]"
+                  className="bg-white rounded-[16px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden flex flex-col shadow-[0_10px_24px_rgba(102,77,51,0.06)]"
                 >
-                  <div className="h-44 sm:h-52 bg-[#F5ECE1] overflow-hidden relative">
+                  <div className="h-32 sm:h-52 bg-[#F5ECE1] overflow-hidden relative">
                     {photoSrc ? (
                       <img
                         src={photoSrc}
@@ -933,24 +1028,24 @@ export default function CatalogPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs text-[#77716B]">
+                      <div className="w-full h-full flex items-center justify-center text-[11px] sm:text-xs text-[#77716B] px-2 text-center">
                         Foto {k.name}
                       </div>
                     )}
                   </div>
 
-                  <div className="p-4 sm:p-5 flex flex-col flex-1 gap-2.5 sm:gap-3">
+                  <div className="p-2.5 sm:p-5 flex flex-col flex-1 gap-2 sm:gap-3">
                     <div>
-                      <h2 className="font-serif font-bold text-xl text-[#24221F] leading-snug">
+                      <h2 className="font-serif font-bold text-sm sm:text-xl text-[#24221F] leading-snug line-clamp-2">
                         {k.name}
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#77716B] mt-0.5">
-                        {k.code} · Ukuran {k.size}
+                      <p className="text-[11px] sm:text-sm text-[#77716B] mt-0.5 truncate">
+                        {k.code} · {k.size}
                         {k.category ? ` · ${categoryLabel(k.category)}` : ''}
                       </p>
                     </div>
 
-                    <div className="bg-[#F3F7EF] rounded-[14px] px-4 py-2.5 text-xs sm:text-sm text-[#2F6B3A]">
+                    <div className="bg-[#F3F7EF] rounded-[10px] sm:rounded-[14px] px-2.5 sm:px-4 py-1.5 sm:py-2.5 text-[10px] sm:text-sm text-[#2F6B3A] leading-snug">
                       TERSEDIA · {formattedUseDate}
                       {k.sizeMatch !== null && k.sizeMatch !== undefined
                         ? ` · ${sizeMatchLabel(k.sizeMatch)}`
@@ -961,7 +1056,7 @@ export default function CatalogPage() {
                       <button
                         type="button"
                         onClick={() => openDetail(k)}
-                        className="w-full py-3 rounded-[14px] border border-[#E8CDB5] hover:border-[#8A7252] bg-white hover:bg-[#FAF7F2] text-[#111111] text-xs sm:text-sm font-bold flex items-center justify-center transition"
+                        className="w-full py-2 sm:py-3 rounded-[10px] sm:rounded-[14px] border border-[#E8CDB5] hover:border-[#8A7252] bg-white hover:bg-[#FAF7F2] text-[#111111] text-[11px] sm:text-sm font-bold flex items-center justify-center transition"
                       >
                         Lihat detail
                       </button>
