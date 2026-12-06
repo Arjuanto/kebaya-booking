@@ -153,7 +153,7 @@ const TextField = ({ id, label, hint, error, ...input }) => (
     <input
       id={id}
       {...input}
-      className="w-full min-w-0 text-sm sm:text-base px-3 sm:px-4 py-2.5 sm:py-3 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] placeholder:text-[#77716B] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition"
+      className="w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] placeholder:text-[#77716B] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition"
     />
     {hint && !error ? <p className="text-xs text-[#77716B] mt-1.5">{hint}</p> : null}
     <FieldError message={error} />
@@ -809,7 +809,7 @@ export default function CatalogPage() {
                 id="category"
                 value={criteria.category}
                 onChange={updateCriteria('category')}
-                className="w-full min-w-0 text-sm sm:text-base px-3 sm:px-4 py-2.5 sm:py-3 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+                className="w-full min-w-0 max-w-full h-[44px] sm:h-[48px] text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
               >
                 {CATEGORY_OPTIONS.map((option) => (
                   <option key={option.value || 'all'} value={option.value}>
