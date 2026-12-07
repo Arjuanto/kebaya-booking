@@ -513,13 +513,13 @@ export default function CatalogPage() {
               </p>
             </section>
 
-            {/* Box 3: Pemakaian */}
+            {/* Box 3: Penyewaan */}
             <section className="bg-white p-6 sm:p-7 rounded-[24px] border border-[#E8CDB5] space-y-5">
-              <h2 className="font-serif text-xl font-bold text-[#24221F]">Pemakaian</h2>
+              <h2 className="font-serif text-xl font-bold text-[#24221F]">Penyewaan</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
-                    Tanggal pemakaian
+                    Tanggal penyewaan
                   </span>
                   <div className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2] text-[#111111] font-medium">
                     {formattedUseDate || '—'}
@@ -529,19 +529,22 @@ export default function CatalogPage() {
                   <label htmlFor="eventPurpose" className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
                     Keperluan *
                   </label>
-                  <select
-                    id="eventPurpose"
-                    required
-                    value={booking.eventPurpose}
-                    onChange={updateBooking('eventPurpose')}
-                    className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
-                  >
-                    {EVENT_PURPOSES.map((purpose) => (
-                      <option key={purpose.value} value={purpose.value}>
-                        {purpose.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="eventPurpose"
+                      required
+                      value={booking.eventPurpose}
+                      onChange={updateBooking('eventPurpose')}
+                      className="w-full appearance-none text-sm sm:text-base pl-4 pr-10 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+                    >
+                      {EVENT_PURPOSES.map((purpose) => (
+                        <option key={purpose.value} value={purpose.value}>
+                          {purpose.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  </div>
                   <FieldError message={bookingErrors.eventPurpose} />
                 </div>
               </div>
@@ -604,7 +607,7 @@ export default function CatalogPage() {
               </div>
 
               <p className="text-xs text-[#77716B] leading-relaxed">
-                Tersedia saat ini, belum terkunci sampai DP tercatat. Ketersediaan dicek ulang saat kirim. Jangan membayar sebelum diminta admin.
+                Tersedia saat ini, jadwal belum terkunci sampai DP dibayarkan. Ketersediaan dicek ulang saat pengajuan dikirim. Jangan membayar sebelum dikonfirmasi admin.
               </p>
 
               <Alert message={submitError} />
@@ -630,7 +633,8 @@ export default function CatalogPage() {
     const bookingNumber = confirmation.id ? String(confirmation.id) : '—';
     const kebayaName = confirmation.kebaya?.name || selectedKebaya?.name;
     const kebayaCode = confirmation.kebaya?.code || selectedKebaya?.code;
-    const estimatedSize = confirmation.estimatedSize || 'Belum tersedia';
+    const fallbackSize = confirmation.kebaya?.size || selectedKebaya?.size;
+    const estimatedSize = confirmation.estimatedSize || (fallbackSize ? sizeLabel(fallbackSize) : 'Dikonfirmasi admin');
 
     return (
       <div className="py-4 sm:py-8">
@@ -643,7 +647,7 @@ export default function CatalogPage() {
               Pengajuan berhasil dikirim
             </h1>
             <p className="text-sm text-[#605C58] leading-relaxed">
-              Simpan nomor pengajuan Anda. Admin akan menghubungi melalui nomor WhatsApp yang diisi untuk konfirmasi ketersediaan, ukuran, biaya, dan jadwal.
+              Simpan nomor pengajuan ini. Admin akan menghubungi melalui nomor WhatsApp yang diisi untuk konfirmasi ketersediaan, ukuran, biaya, dan jadwal.
             </p>
           </div>
 
@@ -671,7 +675,7 @@ export default function CatalogPage() {
           </div>
 
           <p className="text-xs sm:text-sm text-[#77716B]">
-            Belum ada pembayaran. Jadwal baru dikunci setelah DP tercatat oleh admin.
+            Belum ada pembayaran saat ini. Jadwal baru dikunci setelah DP dibayarkan dan dikonfirmasi admin.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
