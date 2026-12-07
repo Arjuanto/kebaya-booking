@@ -229,7 +229,10 @@ export default function CatalogPage() {
   };
 
   const updateBooking = (key) => (event) => {
-    const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    let value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    if (key === 'customerContact') {
+      value = value.replace(/\D/g, '');
+    }
     if (key === 'agreeTerms' && value) setTermsError('');
     setBooking((current) => ({ ...current, [key]: value }));
   };
@@ -282,6 +285,10 @@ export default function CatalogPage() {
   const handleSubmitBooking = async (event) => {
     event.preventDefault();
     if (!selectedKebaya || !availability) return;
+    if (!/^\d{9,15}$/.test(booking.customerContact.trim())) {
+      setBookingErrors({ customerContact: 'Nomor WhatsApp harus berupa 9–15 digit angka.' });
+      return;
+    }
     if (!booking.agreeTerms) {
       setTermsError('Setujui penggunaan data sebelum mengirim pengajuan.');
       return;
@@ -468,10 +475,11 @@ export default function CatalogPage() {
                 <TextField
                   id="customerContact"
                   label="Nomor WhatsApp aktif *"
-                  type="text"
+                  type="tel"
+                  inputMode="numeric"
                   required
-                  maxLength={50}
-                  placeholder="0812 0000 0000"
+                  maxLength={15}
+                  placeholder="081200000000"
                   hint="Admin menghubungi kamu lewat nomor ini."
                   value={booking.customerContact}
                   onChange={updateBooking('customerContact')}
