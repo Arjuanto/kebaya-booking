@@ -133,6 +133,14 @@ const categoryLabel = (category) => {
   return category || '';
 };
 
+const sizeLabel = (size) => (size === 'ALL_SIZE' ? 'All Size' : size);
+
+// Nama kebaya boleh sama dengan kodenya; di kartu kode tidak perlu ditulis dua kali.
+const cardMeta = (k) =>
+  [k.name === k.code ? null : k.code, `Ukuran ${sizeLabel(k.size)}`, categoryLabel(k.category)]
+    .filter(Boolean)
+    .join(' · ');
+
 const statusLabel = (status) => {
   if (!status || status === 'pending') return 'Menunggu';
   return status;
@@ -372,7 +380,7 @@ export default function CatalogPage() {
             <div className="bg-white rounded-2xl border border-[#E8CDB5] px-5 py-2 divide-y divide-[#F0E1D2] text-sm">
               <div className="flex justify-between items-center py-3">
                 <span className="text-[#77716B]">Ukuran</span>
-                <span className="font-bold text-[#111111]">{k.size}</span>
+                <span className="font-bold text-[#111111]">{sizeLabel(k.size)}</span>
               </div>
               <div className="flex justify-between items-center py-3">
                 <span className="text-[#77716B]">Kesesuaian ukuran</span>
@@ -582,7 +590,7 @@ export default function CatalogPage() {
                 </div>
                 <div className="flex justify-between gap-3">
                   <span>Ukuran kebaya</span>
-                  <strong className="text-[#111111] text-right">{k.size}</strong>
+                  <strong className="text-[#111111] text-right">{sizeLabel(k.size)}</strong>
                 </div>
               </div>
 
@@ -743,7 +751,7 @@ export default function CatalogPage() {
               <div className="flex justify-between gap-4">
                 <span className="text-[#605C58]">Kode</span>
                 <strong className="text-[#24221F] text-right">
-                  {k.code} · Ukuran {k.size}
+                  {k.code} · Ukuran {sizeLabel(k.size)}
                 </strong>
               </div>
               <div className="flex justify-between gap-4">
@@ -944,9 +952,8 @@ export default function CatalogPage() {
                           <h3 className="font-serif font-bold text-sm sm:text-xl text-[#24221F] leading-snug line-clamp-2">
                             {k.name}
                           </h3>
-                          <p className="text-[11px] sm:text-sm text-[#77716B] mt-0.5 truncate">
-                            {k.code} · {k.size}
-                            {k.category ? ` · ${categoryLabel(k.category)}` : ''}
+                          <p className="text-[11px] sm:text-sm text-[#77716B] mt-0.5 leading-snug">
+                            {cardMeta(k)}
                           </p>
                         </div>
 
@@ -1039,9 +1046,8 @@ export default function CatalogPage() {
                       <h2 className="font-serif font-bold text-sm sm:text-xl text-[#24221F] leading-snug line-clamp-2">
                         {k.name}
                       </h2>
-                      <p className="text-[11px] sm:text-sm text-[#77716B] mt-0.5 truncate">
-                        {k.code} · {k.size}
-                        {k.category ? ` · ${categoryLabel(k.category)}` : ''}
+                      <p className="text-[11px] sm:text-sm text-[#77716B] mt-0.5 leading-snug">
+                        {cardMeta(k)}
                       </p>
                     </div>
 
