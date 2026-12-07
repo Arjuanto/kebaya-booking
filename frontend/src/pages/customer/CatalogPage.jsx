@@ -356,12 +356,12 @@ export default function CatalogPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
           {/* Foto Kebaya */}
-          <div className="md:col-span-5 bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden h-56 sm:h-72 md:h-80 shadow-sm">
+          <div className="md:col-span-5 bg-[#FAF6F0] rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden aspect-[3/4] max-h-[520px] w-full shadow-sm">
             {photoSrc ? (
               <img
                 src={photoSrc}
                 alt={k.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-xs sm:text-sm text-[#77716B] bg-[#F5ECE1]">
@@ -395,7 +395,7 @@ export default function CatalogPage() {
                 <span className="font-bold text-[#111111]">{sizeMatchLabel(k.sizeMatch)}</span>
               </div>
               <div className="flex justify-between items-center py-3">
-                <span className="text-[#77716B]">Tanggal pemakaian</span>
+                <span className="text-[#77716B]">Tanggal penyewaan</span>
                 <span className="font-bold text-[#111111]">{formattedUseDate}</span>
               </div>
               <div className="flex justify-between items-center py-3">
@@ -409,7 +409,7 @@ export default function CatalogPage() {
             </p>
 
             <div className="bg-[#F3F7EF] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#2F6B3A] leading-relaxed">
-              Tersedia saat ini, belum terkunci sampai DP tercatat. Periode dicek: {rentalPeriod} (ambil sampai kembali + jeda laundry).
+              Tersedia saat ini, jadwal belum terkunci sampai DP dibayarkan. Periode dicek: {rentalPeriod} (termasuk hari ambil, pengembalian, dan proses cuci).
             </div>
 
             <button
