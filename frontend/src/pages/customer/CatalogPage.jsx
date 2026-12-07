@@ -6,6 +6,7 @@ import {
   ChevronDown,
   AlertCircle,
   Info,
+  Calendar,
 } from 'lucide-react';
 import { apiClient, API_BASE_URL } from '../../services/api';
 
@@ -807,16 +808,32 @@ export default function CatalogPage() {
         <fieldset disabled={checking} className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 min-w-0">
           <div className="grid grid-cols-12 gap-2 sm:gap-4 lg:contents min-w-0">
             <div className="col-span-7 lg:col-span-3 lg:order-1 min-w-0">
-              <TextField
-                id="useDate"
-                label="Tanggal pemakaian *"
-                type="date"
-                required
-                min={minUseDate}
-                value={criteria.useDate}
-                onChange={updateCriteria('useDate')}
-                error={fieldErrors.useDate}
-              />
+              <label
+                htmlFor="useDate"
+                className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate"
+              >
+                Tanggal pemakaian *
+              </label>
+              <div className="relative">
+                <input
+                  id="useDate"
+                  type="date"
+                  required
+                  min={minUseDate}
+                  value={criteria.useDate}
+                  onChange={updateCriteria('useDate')}
+                  className={`w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
+                    criteria.useDate ? 'text-[#111111]' : 'text-transparent'
+                  }`}
+                />
+                {!criteria.useDate && (
+                  <span className="pointer-events-none absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-sm sm:text-base text-[#77716B] truncate right-9">
+                    Pilih tanggal
+                  </span>
+                )}
+                <Calendar className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3 sm:right-3.5 top-1/2 -translate-y-1/2" />
+              </div>
+              <FieldError message={fieldErrors.useDate} />
             </div>
             <div className="col-span-5 lg:col-span-3 lg:order-5 min-w-0">
               <label
