@@ -994,13 +994,13 @@ export default function CatalogPage() {
             TIDAK TERSEDIA
           </span>
           <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
-            Belum ada kebaya tersedia di tanggal ini
+            Belum ada koleksi tersedia di tanggal ini
           </h2>
           <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
-            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}), belum ada kebaya yang tersedia di database butik. Silakan coba tanggal lain.
+            Untuk penyewaan {formattedUseDate} (rentang dicek: {rentalPeriod}), semua koleksi sedang tidak tersedia. Silakan coba tanggal atau kategori lain.
           </p>
           <p className="text-xs text-[#605C58]">
-            Pengecekan memakai seluruh periode ambil sampai kembali + jeda laundry, bukan hanya tanggal pemakaian.
+            Pengecekan memakai seluruh periode ambil sampai kembali + jeda laundry, bukan hanya tanggal penyewaan.
           </p>
         </div>
       ) : (
