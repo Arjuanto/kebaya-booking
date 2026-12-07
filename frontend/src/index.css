@@ -18,3 +18,9 @@ h1, h2, h3, .font-serif {
   background-color: #78634F;
   transform: translateY(-1px);
 }
+
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+}
