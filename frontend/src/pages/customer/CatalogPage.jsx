@@ -1000,7 +1000,7 @@ export default function CatalogPage() {
             Untuk penyewaan {formattedUseDate} (rentang dicek: {rentalPeriod}), semua koleksi sedang tidak tersedia. Silakan coba tanggal atau kategori lain.
           </p>
           <p className="text-xs text-[#605C58]">
-            Pengecekan memakai seluruh periode ambil sampai kembali + jeda laundry, bukan hanya tanggal penyewaan.
+            Rentang tanggal tersebut sudah termasuk hari ambil, pengembalian, dan proses cuci agar koleksi siap dipakai.
           </p>
         </div>
       ) : (
