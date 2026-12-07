@@ -92,6 +92,16 @@ def test_size_nilai_batas(client, ld, ukuran):
     assert r.json()["size"] == ukuran
 
 
+def test_size_pesan_rekomendasi_awal(client):
+    """Pesan menyebut hasil tabel sebagai rekomendasi awal dan arahkan ke admin (saran advisor)."""
+    body = client.post("/v1/size-estimate", json={"ld": 95, "tb": 158, "bb": 55}).json()
+    assert body["size"] == "M"
+    pesan = body["message"].lower()
+    assert "rekomendasi awal" in pesan
+    assert "admin" in pesan and "fitting" in pesan
+    assert not body["message"].endswith(".")  # website menambahkan titik sendiri
+
+
 @pytest.mark.parametrize("ld", [60, 78, 81.4])
 def test_size_di_luar_tabel_tetap_200(client, ld):
     """Di luar tabel bukan error: layanan menjawab 200 dengan inRange false."""
