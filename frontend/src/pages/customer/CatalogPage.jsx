@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Search,
   ChevronLeft,
+  ChevronDown,
   AlertCircle,
   Info,
 } from 'lucide-react';
@@ -772,7 +773,6 @@ export default function CatalogPage() {
   // =========================================================================
   // 5. TAMPILAN: KATALOG & HASIL CEK KETERSEDIAAN
   // =========================================================================
-  const availableNames = kebayaList.map((item) => item.name).join(', ');
 
   return (
     <div className="space-y-6 sm:space-y-8 py-2 sm:py-4">
@@ -813,18 +813,21 @@ export default function CatalogPage() {
               >
                 Kategori
               </label>
-              <select
-                id="category"
-                value={criteria.category}
-                onChange={updateCriteria('category')}
-                className="w-full min-w-0 max-w-full h-[44px] sm:h-[48px] text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
-              >
-                {CATEGORY_OPTIONS.map((option) => (
-                  <option key={option.value || 'all'} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="category"
+                  value={criteria.category}
+                  onChange={updateCriteria('category')}
+                  className="w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+                >
+                  {CATEGORY_OPTIONS.map((option) => (
+                    <option key={option.value || 'all'} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3 sm:right-3.5 top-1/2 -translate-y-1/2" />
+              </div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:contents min-w-0">
@@ -1001,7 +1004,7 @@ export default function CatalogPage() {
                 TERSEDIA
               </span>
               <h2 className="font-serif text-lg sm:text-xl font-bold text-[#24221F]">
-                {availableNames} tersedia untuk {formattedUseDate}
+                {kebayaList.length} koleksi tersedia untuk {formattedUseDate}
               </h2>
             </div>
 
