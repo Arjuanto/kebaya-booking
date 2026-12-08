@@ -1,5 +1,6 @@
 const express = require('express');
 const Joi = require('joi');
+const { rateLimit } = require('express-rate-limit');
 const db = require('../db');
 const { AppError, checkId, isDate, validate } = require('../errors');
 const { estimateSize, mlHealthy } = require('../ml');
@@ -90,6 +91,21 @@ function publicRoutes() {
 
   router.param('id', checkId(notFound));
 
+  // Semua percobaan dihitung (termasuk yang berhasil): yang dicegah adalah banjir pengajuan palsu. Per router,
+  // sama seperti login, supaya hitungan tidak terbawa antar instance di test.
+  const bookingLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (req, res) =>
+      res.status(429).json({
+        status: 'fail',
+        code: 'TOO_MANY_ATTEMPTS',
+        message: 'Terlalu banyak pengajuan dari perangkat ini. Coba lagi dalam 1 jam.',
+      }),
+  });
+
   router.get('/health', async (req, res) => {
     const [dbUp, mlUp] = await Promise.all([
       db.query('SELECT 1').then(
@@ -142,7 +158,7 @@ function publicRoutes() {
     res.json({ status: 'success', data: toKebaya(rows[0]) });
   });
 
-  router.post('/bookings', async (req, res) => {
+  router.post('/bookings', bookingLimiter, async (req, res) => {
     const b = validate(bookingSchema, req.body ?? {});
     const period = rentalPeriod(b.useDate);
     // Dicek ulang di sini karena pengajuan bisa dikirim langsung lewat API, tanpa daftar ketersediaan.
