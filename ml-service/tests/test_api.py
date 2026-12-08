@@ -98,7 +98,9 @@ def test_size_pesan_rekomendasi_awal(client):
     assert body["size"] == "M"
     pesan = body["message"].lower()
     assert "rekomendasi awal" in pesan
-    assert "admin" in pesan and "fitting" in pesan
+    assert "dikonfirmasi admin" in pesan
+    assert "owner" not in pesan  # pesan tampil ke pelanggan
+    assert "saat fitting" not in pesan  # fitting opsional, tidak boleh terbaca wajib
     assert not body["message"].endswith(".")  # website menambahkan titik sendiri
 
 

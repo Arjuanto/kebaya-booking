@@ -49,13 +49,14 @@ class SizeTable:
             if row["ld_min"] <= ld_bulat <= row["ld_max"]:
                 ukuran = row["size"]
                 # Saran advisor (mentoring 4 Des): hasil tabel hanya rekomendasi awal, karena
-                # potongan kebaya dan proporsi tubuh ikut menentukan. Kepastian tetap dari admin.
+                # potongan kebaya dan proporsi tubuh ikut menentukan. Kepastian tetap dari admin; fitting
+                # bersifat opsional, jadi pesannya tidak menyiratkan fitting wajib.
                 # Tanpa titik di akhir: website menambahkan titik sendiri.
                 return SizeEstimate(
                     ukuran,
                     True,
-                    f"Rekomendasi awal ukuran {ukuran} berdasarkan tabel ukuran owner. "
-                    "Ukuran pasti dikonfirmasi admin saat fitting",
+                    f"Rekomendasi awal ukuran {ukuran} berdasarkan tabel ukuran butik. "
+                    "Ukuran pasti dikonfirmasi admin, bisa lewat fitting",
                     self.version,
                 )
 
