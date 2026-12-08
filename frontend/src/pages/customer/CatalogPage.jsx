@@ -908,8 +908,11 @@ export default function CatalogPage() {
         <Alert message={requestError} />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#F0E1D2]">
-          <p className="text-xs sm:text-sm text-[#77716B]">
-            {hasChecked
+          <p className="text-xs sm:text-sm text-[#77716B]" aria-live="polite">
+            {/* Server gratis Render tidur saat sepi; permintaan pertama bisa sampai ~30 detik. */}
+            {checking
+              ? 'Sedang memeriksa. Pengecekan pertama bisa butuh hingga 30 detik.'
+              : hasChecked
               ? `${kebayaList.length} koleksi tersedia. Biaya dan ketersediaan final dikonfirmasi admin.`
               : 'Isi tanggal dan ukuran tubuh untuk cek ketersediaan dari butik.'}
           </p>
