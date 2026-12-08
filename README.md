@@ -6,7 +6,7 @@ Website pemesanan dan pengecekan ketersediaan kebaya untuk UMKM **Sewa Kebaya By
 
 Selama ini pemesanan dicatat manual di spreadsheet dan lewat chat WhatsApp. Owner harus memeriksa sendiri apakah sebuah kebaya masih kosong pada tanggal yang diminta, termasuk hari ambil, pengembalian, dan laundry. Menjelang wisuda, satu kebaya mudah dipesan dua orang untuk tanggal yang bertabrakan.
 
-- **Pelanggan:** melihat katalog, mengecek kebaya yang tersedia untuk tanggal pemakaian, mendapat perkiraan ukuran dari lingkar dada, tinggi, dan berat badan, lalu mengirim pengajuan sewa.
+- **Pelanggan:** melihat katalog, mengecek kebaya yang tersedia untuk tanggal pemakaian, mendapat perkiraan ukuran dari lingkar dada, lalu mengirim pengajuan sewa.
 - **Admin/owner:** mengelola katalog, mencatat status pengajuan (DP, lunas, diserahkan, dikembalikan), melihat tanda pengajuan ganda, serta membaca analisis riwayat pemesanan, prediksi jumlah pemesanan, dan ringkasan AI.
 
 Di luar cakupan: pembayaran online, chatbot WhatsApp, dan data pribadi pelanggan sungguhan.
