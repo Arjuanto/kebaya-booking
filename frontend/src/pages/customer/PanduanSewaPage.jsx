@@ -9,7 +9,9 @@ import {
   Ban,
   PackageCheck,
   CheckCircle2,
+  MessageCircle,
 } from 'lucide-react';
+import { ADMIN_WHATSAPP_DISPLAY, ADMIN_WHATSAPP_URL } from '../../constants/contact';
 
 export default function PanduanSewaPage() {
   const steps = [
@@ -188,14 +190,23 @@ export default function PanduanSewaPage() {
         </div>
       </section>
 
-      {/* Tombol Jelajahi Katalog */}
-      <div className="pt-1">
+      {/* Tombol Jelajahi Katalog & Kontak Admin */}
+      <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <Link
           to="/katalog"
           className="btn-ag-primary w-full sm:w-auto px-7 py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase inline-flex items-center justify-center"
         >
           JELAJAHI KATALOG
         </Link>
+        <a
+          href={ADMIN_WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full sm:w-auto px-6 py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase border border-[#E8CDB5] text-[#24221F] hover:bg-[#FAF7F2] transition inline-flex items-center justify-center gap-2 bg-white"
+        >
+          <MessageCircle className="w-4 h-4 text-[#7A6549]" />
+          <span>CHAT ADMIN ({ADMIN_WHATSAPP_DISPLAY})</span>
+        </a>
       </div>
     </div>
   );
