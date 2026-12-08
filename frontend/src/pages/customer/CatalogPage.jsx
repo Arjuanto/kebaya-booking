@@ -396,7 +396,7 @@ export default function CatalogPage() {
                 <span className="font-bold text-[#111111]">{sizeMatchLabel(k.sizeMatch)}</span>
               </div>
               <div className="flex justify-between items-center py-3">
-                <span className="text-[#77716B]">Tanggal penyewaan</span>
+                <span className="text-[#77716B]">Tanggal pemakaian</span>
                 <span className="font-bold text-[#111111]">{formattedUseDate}</span>
               </div>
               <div className="flex justify-between items-center py-3">
@@ -410,7 +410,7 @@ export default function CatalogPage() {
             </p>
 
             <div className="bg-[#F3F7EF] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#2F6B3A] leading-relaxed">
-              Tersedia saat ini, jadwal belum terkunci sampai DP dibayarkan. Periode dicek: {rentalPeriod} (termasuk hari ambil, pengembalian, dan proses cuci).
+              Tersedia saat ini, jadwal belum terkunci sampai DP dikonfirmasi admin. Periode dicek: {rentalPeriod} (termasuk hari ambil, pengembalian, dan proses cuci).
             </div>
 
             <button
@@ -514,13 +514,13 @@ export default function CatalogPage() {
               </p>
             </section>
 
-            {/* Box 3: Penyewaan */}
+            {/* Box 3: Pemakaian */}
             <section className="bg-white p-6 sm:p-7 rounded-[24px] border border-[#E8CDB5] space-y-5">
-              <h2 className="font-serif text-xl font-bold text-[#24221F]">Penyewaan</h2>
+              <h2 className="font-serif text-xl font-bold text-[#24221F]">Pemakaian</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
-                    Tanggal penyewaan
+                    Tanggal pemakaian
                   </span>
                   <div className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FAF7F2] text-[#111111] font-medium">
                     {formattedUseDate || '—'}
@@ -608,7 +608,7 @@ export default function CatalogPage() {
               </div>
 
               <p className="text-xs text-[#77716B] leading-relaxed">
-                Tersedia saat ini, jadwal belum terkunci sampai DP dibayarkan. Ketersediaan dicek ulang saat pengajuan dikirim. Jangan membayar sebelum dikonfirmasi admin.
+                Tersedia saat ini, jadwal belum terkunci sampai DP dikonfirmasi admin. Ketersediaan dicek ulang saat pengajuan dikirim. Jangan membayar sebelum dikonfirmasi admin.
               </p>
 
               <Alert message={submitError} />
@@ -634,8 +634,8 @@ export default function CatalogPage() {
     const bookingNumber = confirmation.id ? String(confirmation.id) : '—';
     const kebayaName = confirmation.kebaya?.name || selectedKebaya?.name;
     const kebayaCode = confirmation.kebaya?.code || selectedKebaya?.code;
-    const fallbackSize = confirmation.kebaya?.size || selectedKebaya?.size;
-    const estimatedSize = confirmation.estimatedSize || (fallbackSize ? sizeLabel(fallbackSize) : 'Dikonfirmasi admin');
+    // Perkiraan ukuran tubuh pelanggan dari layanan model, bukan ukuran kebaya; kosong bila model tidak tersedia.
+    const estimatedSize = confirmation.estimatedSize || 'Dikonfirmasi admin';
 
     return (
       <div className="py-4 sm:py-8">
@@ -822,12 +822,13 @@ export default function CatalogPage() {
                   min={minUseDate}
                   value={criteria.useDate}
                   onChange={updateCriteria('useDate')}
-                  className={`w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
-                    criteria.useDate ? 'text-[#111111]' : 'text-transparent'
+                  className={`peer w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
+                    // Saat fokus tanggal tetap terlihat: value masih kosong selama tanggal diketik belum lengkap.
+                    criteria.useDate ? 'text-[#111111]' : 'text-transparent focus:text-[#111111]'
                   }`}
                 />
                 {!criteria.useDate && (
-                  <span className="pointer-events-none absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-sm sm:text-base text-[#77716B] truncate right-9">
+                  <span className="pointer-events-none absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-sm sm:text-base text-[#77716B] truncate right-9 peer-focus:hidden">
                     Pilih tanggal
                   </span>
                 )}
@@ -1018,7 +1019,7 @@ export default function CatalogPage() {
             Belum ada koleksi tersedia di tanggal ini
           </h2>
           <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
-            Untuk penyewaan {formattedUseDate} (rentang dicek: {rentalPeriod}), semua koleksi sedang tidak tersedia. Silakan coba tanggal atau kategori lain.
+            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}), semua koleksi sedang tidak tersedia. Silakan coba tanggal atau kategori lain.
           </p>
           <p className="text-xs text-[#605C58]">
             Rentang tanggal tersebut sudah termasuk hari ambil, pengembalian, dan proses cuci agar koleksi siap dipakai.

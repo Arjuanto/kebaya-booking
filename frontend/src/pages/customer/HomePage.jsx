@@ -7,7 +7,7 @@ export default function HomePage() {
     {
       num: '1',
       title: 'Cek & pilih koleksi',
-      desc: 'Masukkan tanggal penyewaan dan ukuran tubuh, lalu pilih kebaya yang tersedia.',
+      desc: 'Masukkan tanggal pemakaian dan ukuran tubuh, lalu pilih kebaya yang tersedia.',
     },
     {
       num: '2',
@@ -17,7 +17,7 @@ export default function HomePage() {
     {
       num: '3',
       title: 'Konfirmasi dengan admin',
-      desc: 'Sepakati rincian biaya dan jadwal via WhatsApp. Jadwal dikunci setelah DP dibayarkan.',
+      desc: 'Sepakati rincian biaya dan jadwal via WhatsApp. Jadwal dikunci setelah DP dikonfirmasi admin.',
     },
   ];
 
