@@ -6,18 +6,18 @@ export default function HomePage() {
   const steps = [
     {
       num: '1',
-      title: 'Pilih kebaya',
-      desc: 'Lihat koleksi dan tentukan tanggal pemakaian yang Anda inginkan.',
+      title: 'Cek & pilih koleksi',
+      desc: 'Masukkan tanggal pemakaian dan ukuran tubuh, lalu pilih kebaya yang tersedia.',
     },
     {
       num: '2',
       title: 'Ajukan sewa',
-      desc: 'Isi data diri, WhatsApp aktif, dan ukuran tubuh untuk ditinjau admin.',
+      desc: 'Lengkapi nama dan nomor WhatsApp aktif untuk mengirim pengajuan sewa.',
     },
     {
       num: '3',
       title: 'Konfirmasi dengan admin',
-      desc: 'Sepakati biaya dan jadwal. Jadwal dikunci setelah DP tercatat.',
+      desc: 'Sepakati rincian biaya dan jadwal via WhatsApp. Jadwal dikunci setelah DP dikonfirmasi admin.',
     },
   ];
 

@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   Search,
   ChevronLeft,
+  ChevronDown,
   AlertCircle,
   Info,
+  Calendar,
 } from 'lucide-react';
 import { apiClient, API_BASE_URL } from '../../services/api';
 
@@ -228,7 +230,10 @@ export default function CatalogPage() {
   };
 
   const updateBooking = (key) => (event) => {
-    const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    let value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
+    if (key === 'customerContact') {
+      value = value.replace(/\D/g, '');
+    }
     if (key === 'agreeTerms' && value) setTermsError('');
     setBooking((current) => ({ ...current, [key]: value }));
   };
@@ -281,12 +286,13 @@ export default function CatalogPage() {
   const handleSubmitBooking = async (event) => {
     event.preventDefault();
     if (!selectedKebaya || !availability) return;
-    if (!booking.agreeTerms) {
-      setTermsError('Setujui penggunaan data sebelum mengirim pengajuan.');
-      return;
-    }
-    setBookingErrors({});
-    setTermsError('');
+    // Dua isian dicek bersama: pesan lama hilang dan pesan persetujuan tidak tertutup pesan nomor.
+    const contactValid = /^\d{9,15}$/.test(booking.customerContact.trim());
+    setBookingErrors(contactValid ? {} : { customerContact: 'Nomor WhatsApp harus berupa 9–15 digit angka.' });
+    setTermsError(booking.agreeTerms ? '' : 'Setujui penggunaan data sebelum mengirim pengajuan.');
+    // Kolom nomor ada di atas form; di HP pesannya baru terlihat setelah kolom difokuskan.
+    if (!contactValid) document.getElementById('customerContact')?.focus();
+    if (!contactValid || !booking.agreeTerms) return;
     setSubmitError('');
     setSaving(true);
     try {
@@ -348,12 +354,12 @@ export default function CatalogPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
           {/* Foto Kebaya */}
-          <div className="md:col-span-5 bg-white rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden h-56 sm:h-72 md:h-80 shadow-sm">
+          <div className="md:col-span-5 bg-[#FAF6F0] rounded-[20px] sm:rounded-[24px] border border-[#E8CDB5] overflow-hidden aspect-[3/4] max-h-[520px] w-full shadow-sm">
             {photoSrc ? (
               <img
                 src={photoSrc}
                 alt={k.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-xs sm:text-sm text-[#77716B] bg-[#F5ECE1]">
@@ -401,7 +407,7 @@ export default function CatalogPage() {
             </p>
 
             <div className="bg-[#F3F7EF] rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-[#2F6B3A] leading-relaxed">
-              Tersedia saat ini, belum terkunci sampai DP tercatat. Periode dicek: {rentalPeriod} (ambil sampai kembali + jeda laundry).
+              Tersedia saat ini, jadwal belum terkunci sampai DP dikonfirmasi admin. Periode dicek: {rentalPeriod} (termasuk hari ambil, pengembalian, dan proses cuci).
             </div>
 
             <button
@@ -467,10 +473,10 @@ export default function CatalogPage() {
                 <TextField
                   id="customerContact"
                   label="Nomor WhatsApp aktif *"
-                  type="text"
+                  type="tel"
+                  inputMode="numeric"
                   required
-                  maxLength={50}
-                  placeholder="0812 0000 0000"
+                  placeholder="081200000000"
                   hint="Admin menghubungi kamu lewat nomor ini."
                   value={booking.customerContact}
                   onChange={updateBooking('customerContact')}
@@ -520,19 +526,22 @@ export default function CatalogPage() {
                   <label htmlFor="eventPurpose" className="block text-xs sm:text-sm font-bold text-[#111111] mb-2">
                     Keperluan *
                   </label>
-                  <select
-                    id="eventPurpose"
-                    required
-                    value={booking.eventPurpose}
-                    onChange={updateBooking('eventPurpose')}
-                    className="w-full text-sm sm:text-base px-4 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
-                  >
-                    {EVENT_PURPOSES.map((purpose) => (
-                      <option key={purpose.value} value={purpose.value}>
-                        {purpose.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="eventPurpose"
+                      required
+                      value={booking.eventPurpose}
+                      onChange={updateBooking('eventPurpose')}
+                      className="w-full appearance-none text-sm sm:text-base pl-4 pr-10 py-3 rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+                    >
+                      {EVENT_PURPOSES.map((purpose) => (
+                        <option key={purpose.value} value={purpose.value}>
+                          {purpose.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  </div>
                   <FieldError message={bookingErrors.eventPurpose} />
                 </div>
               </div>
@@ -595,7 +604,7 @@ export default function CatalogPage() {
               </div>
 
               <p className="text-xs text-[#77716B] leading-relaxed">
-                Tersedia saat ini, belum terkunci sampai DP tercatat. Ketersediaan dicek ulang saat kirim. Jangan membayar sebelum diminta admin.
+                Tersedia saat ini, jadwal belum terkunci sampai DP dikonfirmasi admin. Ketersediaan dicek ulang saat pengajuan dikirim. Jangan membayar sebelum dikonfirmasi admin.
               </p>
 
               <Alert message={submitError} />
@@ -621,7 +630,8 @@ export default function CatalogPage() {
     const bookingNumber = confirmation.id ? String(confirmation.id) : '—';
     const kebayaName = confirmation.kebaya?.name || selectedKebaya?.name;
     const kebayaCode = confirmation.kebaya?.code || selectedKebaya?.code;
-    const estimatedSize = confirmation.estimatedSize || 'Belum tersedia';
+    // Perkiraan ukuran tubuh pelanggan dari layanan model, bukan ukuran kebaya; kosong bila model tidak tersedia.
+    const estimatedSize = confirmation.estimatedSize || 'Dikonfirmasi admin';
 
     return (
       <div className="py-4 sm:py-8">
@@ -634,7 +644,7 @@ export default function CatalogPage() {
               Pengajuan berhasil dikirim
             </h1>
             <p className="text-sm text-[#605C58] leading-relaxed">
-              Simpan nomor pengajuan Anda. Admin akan menghubungi melalui nomor WhatsApp yang diisi untuk konfirmasi ketersediaan, ukuran, biaya, dan jadwal.
+              Simpan nomor pengajuan ini. Admin akan menghubungi melalui nomor WhatsApp yang diisi untuk konfirmasi ketersediaan, ukuran, biaya, dan jadwal.
             </p>
           </div>
 
@@ -662,7 +672,7 @@ export default function CatalogPage() {
           </div>
 
           <p className="text-xs sm:text-sm text-[#77716B]">
-            Belum ada pembayaran. Jadwal baru dikunci setelah DP tercatat oleh admin.
+            Belum ada pembayaran saat ini. Jadwal baru dikunci setelah DP dibayarkan dan dikonfirmasi admin.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
@@ -772,7 +782,6 @@ export default function CatalogPage() {
   // =========================================================================
   // 5. TAMPILAN: KATALOG & HASIL CEK KETERSEDIAAN
   // =========================================================================
-  const availableNames = kebayaList.map((item) => item.name).join(', ');
 
   return (
     <div className="space-y-6 sm:space-y-8 py-2 sm:py-4">
@@ -795,16 +804,33 @@ export default function CatalogPage() {
         <fieldset disabled={checking} className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 min-w-0">
           <div className="grid grid-cols-12 gap-2 sm:gap-4 lg:contents min-w-0">
             <div className="col-span-7 lg:col-span-3 lg:order-1 min-w-0">
-              <TextField
-                id="useDate"
-                label="Tanggal pemakaian *"
-                type="date"
-                required
-                min={minUseDate}
-                value={criteria.useDate}
-                onChange={updateCriteria('useDate')}
-                error={fieldErrors.useDate}
-              />
+              <label
+                htmlFor="useDate"
+                className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate"
+              >
+                Tanggal pemakaian *
+              </label>
+              <div className="relative">
+                <input
+                  id="useDate"
+                  type="date"
+                  required
+                  min={minUseDate}
+                  value={criteria.useDate}
+                  onChange={updateCriteria('useDate')}
+                  className={`peer w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
+                    // Saat fokus tanggal tetap terlihat: value masih kosong selama tanggal diketik belum lengkap.
+                    criteria.useDate ? 'text-[#111111]' : 'text-transparent focus:text-[#111111]'
+                  }`}
+                />
+                {!criteria.useDate && (
+                  <span className="pointer-events-none absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-sm sm:text-base text-[#77716B] truncate right-9 peer-focus:hidden">
+                    Pilih tanggal
+                  </span>
+                )}
+                <Calendar className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3 sm:right-3.5 top-1/2 -translate-y-1/2" />
+              </div>
+              <FieldError message={fieldErrors.useDate} />
             </div>
             <div className="col-span-5 lg:col-span-3 lg:order-5 min-w-0">
               <label
@@ -813,18 +839,21 @@ export default function CatalogPage() {
               >
                 Kategori
               </label>
-              <select
-                id="category"
-                value={criteria.category}
-                onChange={updateCriteria('category')}
-                className="w-full min-w-0 max-w-full h-[44px] sm:h-[48px] text-sm sm:text-base px-3 sm:px-4 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
-              >
-                {CATEGORY_OPTIONS.map((option) => (
-                  <option key={option.value || 'all'} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  id="category"
+                  value={criteria.category}
+                  onChange={updateCriteria('category')}
+                  className="w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+                >
+                  {CATEGORY_OPTIONS.map((option) => (
+                    <option key={option.value || 'all'} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3 sm:right-3.5 top-1/2 -translate-y-1/2" />
+              </div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:contents min-w-0">
@@ -983,13 +1012,16 @@ export default function CatalogPage() {
             TIDAK TERSEDIA
           </span>
           <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
-            Belum ada kebaya tersedia di tanggal ini
+            Belum ada koleksi tersedia di tanggal ini
           </h2>
           <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
-            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}), belum ada kebaya yang tersedia di database butik. Silakan coba tanggal lain.
+            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}),{' '}
+            {criteria.category
+              ? `koleksi ${categoryLabel(criteria.category)} sedang tidak tersedia. Silakan coba tanggal lain atau pilih kategori Semua.`
+              : 'semua koleksi sedang tidak tersedia. Silakan coba tanggal lain.'}
           </p>
           <p className="text-xs text-[#605C58]">
-            Pengecekan memakai seluruh periode ambil sampai kembali + jeda laundry, bukan hanya tanggal pemakaian.
+            Rentang tanggal tersebut sudah termasuk hari ambil, pengembalian, dan proses cuci agar koleksi siap dipakai.
           </p>
         </div>
       ) : (
@@ -1001,7 +1033,7 @@ export default function CatalogPage() {
                 TERSEDIA
               </span>
               <h2 className="font-serif text-lg sm:text-xl font-bold text-[#24221F]">
-                {availableNames} tersedia untuk {formattedUseDate}
+                {kebayaList.length} koleksi tersedia untuk {formattedUseDate}
               </h2>
             </div>
 
