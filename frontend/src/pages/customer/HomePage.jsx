@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Sparkles, Scissors } from 'lucide-react';
+import { MapPin, Sparkles, Scissors, MessageCircle } from 'lucide-react';
+import { ADMIN_WHATSAPP_DISPLAY, ADMIN_WHATSAPP_URL } from '../../constants/contact';
 
 export default function HomePage() {
   const steps = [
@@ -89,6 +90,20 @@ export default function HomePage() {
               <li className="flex items-start gap-2.5">
                 <Scissors className="w-4 h-4 text-[#7A6549] shrink-0 mt-0.5" />
                 <span>Free resize &amp; fitting dengan janji temu via WhatsApp</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MessageCircle className="w-4 h-4 text-[#7A6549] shrink-0 mt-0.5" />
+                <span>
+                  WhatsApp Admin:{' '}
+                  <a
+                    href={ADMIN_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#7A6549] underline underline-offset-2 hover:text-[#24221F] transition"
+                  >
+                    {ADMIN_WHATSAPP_DISPLAY}
+                  </a>
+                </span>
               </li>
             </ul>
 
