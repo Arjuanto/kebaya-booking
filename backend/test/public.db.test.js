@@ -170,7 +170,7 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
         data: {
           useDate: U,
           rentalPeriod: { start: at(-1), end: at(3) },
-          sizeEstimate: { available: true, size: 'L', inRange: true, message: 'Perkiraan ukuran L berdasarkan tabel ukuran' },
+          sizeEstimate: { available: true, size: 'L', inRange: true, message: 'Rekomendasi awal ukuran L berdasarkan tabel ukuran butik. Ukuran pasti dikonfirmasi admin, bisa lewat fitting' },
           kebaya: [
             item(kb.L, 'KB-003', 'Kebaya Brokat Merah', 'kebaya', 'L', true),
             item(kb.ALL, 'KB-004', 'Kemeja Couple Batik', 'kemeja_couple', 'ALL_SIZE', true),

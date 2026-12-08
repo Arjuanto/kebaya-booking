@@ -85,7 +85,7 @@ owner adalah bahwa pemesanan paling ramai saat wisuda dan acara besar.
 | Komponen | Membantu apa | Bukan untuk apa |
 |---|---|---|
 | Prediksi permintaan (`/v1/predict/demand`) | Memperkirakan jumlah pemesanan pada bulan yang diminta (jumlah dari prediksi mingguan, termasuk lonjakan wisuda yang jadwalnya sudah diketahui), agar admin dapat menyiapkan diri sebelum musim ramai | Tidak menentukan kebaya mana yang tersedia |
-| Perkiraan ukuran (`/v1/size-estimate`) | Memberi petunjuk ukuran awal kepada customer dari lingkar dada | Tidak menggantikan fitting. Ini aturan tabel, bukan model |
+| Perkiraan ukuran (`/v1/size-estimate`) | Memberi petunjuk ukuran awal kepada customer dari lingkar dada. Pesannya menyebut hasil sebagai rekomendasi awal yang dikonfirmasi admin, bisa lewat fitting | Tidak menggantikan fitting. Ini aturan tabel, bukan model |
 | Ringkasan temuan (fitur generatif) | Menjelaskan hasil analisis dan angka prediksi dalam 4 sampai 6 kalimat sederhana untuk admin | Tidak menyimpulkan hal di luar angka yang diberikan |
 
 **Pencegahan double booking tidak bergantung pada model.** Aturannya dijalankan oleh
@@ -281,7 +281,7 @@ Contoh:
 curl -X POST http://127.0.0.1:8000/v1/size-estimate \
   -H "Content-Type: application/json" -H "X-API-Key: <API_KEY>" \
   -d '{"ld": 88, "tb": 158, "bb": 52}'
-# {"size":"S","inRange":true,"message":"Perkiraan ukuran S berdasarkan tabel ukuran","tableVersion":"owner-1"}
+# {"size":"S","inRange":true,"message":"Rekomendasi awal ukuran S berdasarkan tabel ukuran butik. Ukuran pasti dikonfirmasi admin, bisa lewat fitting","tableVersion":"owner-1"}
 
 curl -X POST http://127.0.0.1:8000/v1/predict/demand \
   -H "Content-Type: application/json" -H "X-API-Key: <API_KEY>" \

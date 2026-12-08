@@ -223,7 +223,7 @@ Daftar kebaya tersedia pada tanggal pemakaian + perkiraan ukuran.
       "available": true,
       "size": "M",
       "inRange": true,
-      "message": "Perkiraan ukuran M berdasarkan tabel ukuran"
+      "message": "Rekomendasi awal ukuran M berdasarkan tabel ukuran butik. Ukuran pasti dikonfirmasi admin, bisa lewat fitting"
     },
     "kebaya": [
       {
@@ -598,7 +598,7 @@ LD dibulatkan setengah ke atas ke cm bulat sebelum dicocokkan (mis. 90,5 jadi 91
 
 **200**
 ```json
-{ "size": "M", "inRange": true, "message": "Perkiraan ukuran M berdasarkan tabel ukuran", "tableVersion": "owner-1" }
+{ "size": "M", "inRange": true, "message": "Rekomendasi awal ukuran M berdasarkan tabel ukuran butik. Ukuran pasti dikonfirmasi admin, bisa lewat fitting", "tableVersion": "owner-1" }
 ```
 Di luar tabel:
 ```json

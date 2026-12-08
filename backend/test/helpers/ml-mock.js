@@ -14,7 +14,7 @@ const { once } = require('node:events');
 const estimate = (size = 'M') => ({
   size,
   inRange: true,
-  message: `Perkiraan ukuran ${size} berdasarkan tabel ukuran`,
+  message: `Rekomendasi awal ukuran ${size} berdasarkan tabel ukuran butik. Ukuran pasti dikonfirmasi admin, bisa lewat fitting`,
   tableVersion: 'sementara-1',
 });
 
