@@ -286,16 +286,13 @@ export default function CatalogPage() {
   const handleSubmitBooking = async (event) => {
     event.preventDefault();
     if (!selectedKebaya || !availability) return;
-    if (!/^\d{9,15}$/.test(booking.customerContact.trim())) {
-      setBookingErrors({ customerContact: 'Nomor WhatsApp harus berupa 9–15 digit angka.' });
-      return;
-    }
-    if (!booking.agreeTerms) {
-      setTermsError('Setujui penggunaan data sebelum mengirim pengajuan.');
-      return;
-    }
-    setBookingErrors({});
-    setTermsError('');
+    // Dua isian dicek bersama: pesan lama hilang dan pesan persetujuan tidak tertutup pesan nomor.
+    const contactValid = /^\d{9,15}$/.test(booking.customerContact.trim());
+    setBookingErrors(contactValid ? {} : { customerContact: 'Nomor WhatsApp harus berupa 9–15 digit angka.' });
+    setTermsError(booking.agreeTerms ? '' : 'Setujui penggunaan data sebelum mengirim pengajuan.');
+    // Kolom nomor ada di atas form; di HP pesannya baru terlihat setelah kolom difokuskan.
+    if (!contactValid) document.getElementById('customerContact')?.focus();
+    if (!contactValid || !booking.agreeTerms) return;
     setSubmitError('');
     setSaving(true);
     try {
@@ -479,7 +476,6 @@ export default function CatalogPage() {
                   type="tel"
                   inputMode="numeric"
                   required
-                  maxLength={15}
                   placeholder="081200000000"
                   hint="Admin menghubungi kamu lewat nomor ini."
                   value={booking.customerContact}
@@ -1019,7 +1015,10 @@ export default function CatalogPage() {
             Belum ada koleksi tersedia di tanggal ini
           </h2>
           <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
-            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}), semua koleksi sedang tidak tersedia. Silakan coba tanggal atau kategori lain.
+            Untuk pemakaian {formattedUseDate} (rentang dicek: {rentalPeriod}),{' '}
+            {criteria.category
+              ? `koleksi ${categoryLabel(criteria.category)} sedang tidak tersedia. Silakan coba tanggal lain atau pilih kategori Semua.`
+              : 'semua koleksi sedang tidak tersedia. Silakan coba tanggal lain.'}
           </p>
           <p className="text-xs text-[#605C58]">
             Rentang tanggal tersebut sudah termasuk hari ambil, pengembalian, dan proses cuci agar koleksi siap dipakai.
