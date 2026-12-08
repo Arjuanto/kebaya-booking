@@ -528,6 +528,12 @@ export default function AnalisisAdminPage() {
                     ? ` · Target ${formatMonthLong(latestSummary.input.targetMonth)}`
                     : ''}
                 </p>
+                {latestSummary.input?.targetMonth && latestSummary.input.targetMonth !== targetMonth && (
+                  <p className="text-[11px] text-amber-800">
+                    Ringkasan ini untuk {formatMonthLong(latestSummary.input.targetMonth)}. Buat ulang untuk{' '}
+                    {formatMonthLong(targetMonth)}.
+                  </p>
+                )}
               </div>
             )}
 
