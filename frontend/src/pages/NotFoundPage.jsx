@@ -13,7 +13,7 @@ export default function NotFoundPage() {
       <div className="pt-2">
         <Link
           to="/"
-          className="btn-ag-primary px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase inline-flex items-center gap-2"
+          className="btn-ag-primary px-5 py-2.5 rounded-xl text-sm font-bold inline-flex items-center gap-2"
         >
           <Home className="w-3.5 h-3.5" />
           <span>Kembali ke Beranda</span>

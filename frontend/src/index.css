@@ -15,8 +15,27 @@ h1, h2, h3, .font-serif {
 }
 
 .btn-ag-primary:hover {
-  background-color: #78634F;
+  background-color: #6E5946;
   transform: translateY(-1px);
+}
+
+/* Hormati pengaturan "kurangi gerak": hentikan animasi, transisi, dan gulir halus */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn-ag-primary:hover {
+    transform: none;
+  }
 }
 
 input[type="date"] {

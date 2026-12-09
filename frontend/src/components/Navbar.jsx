@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, Home, Grid, BookOpen, ChevronRight } from 'lucide-react';
 
@@ -14,6 +14,9 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/';
   const isAdminPath = normalizedPath.startsWith('/admin');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
   // Otomatis tutup drawer saat rute berpindah
   useEffect(() => {
@@ -32,11 +35,27 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
     };
   }, [mobileMenuOpen]);
 
+  // Fokus masuk ke drawer saat dibuka, Escape menutup, fokus kembali ke tombol menu saat ditutup
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      if (wasOpenRef.current) menuButtonRef.current?.focus();
+      wasOpenRef.current = false;
+      return undefined;
+    }
+    wasOpenRef.current = true;
+    closeButtonRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   const customerLinkClass = ({ isActive }) =>
-    `px-4 py-2 rounded-[14px] text-xs sm:text-[13px] font-bold transition-all duration-200 flex items-center ${
+    `px-4 py-2 rounded-xl text-xs sm:text-[13px] font-bold transition-all duration-200 flex items-center ${
       isActive
         ? 'bg-[#8A7252] text-white shadow-[0_6px_18px_rgba(89,64,38,0.15)]'
-        : 'text-[#605C58] hover:text-[#24221F] hover:bg-[#FAF7F2]'
+        : 'text-[#605C58] hover:text-[#23201D] hover:bg-[#FAF7F2]'
     }`;
 
   if (isAdminPath) {
@@ -64,6 +83,8 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
 
           <img
             src="/assets/logo-ag-transparent.png"
+            width={867}
+            height={680}
             alt="AG By Arie Gunarti"
             className="w-11 sm:w-12 h-auto object-contain select-none [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.18))]"
           />
@@ -100,23 +121,27 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
           <div className="flex items-center gap-3">
             {/* Tombol Hamburger di Kiri untuk Layar HP (Sesuai Figcraft Header HP) */}
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="sm:hidden w-10 h-10 rounded-xl hover:bg-[#FAF7F2] active:scale-95 transition-all flex items-center justify-center focus:outline-none shrink-0"
+              aria-expanded={mobileMenuOpen}
+              className="sm:hidden w-11 h-11 rounded-xl hover:bg-[#FAF7F2] active:scale-95 transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8A7252] shrink-0"
               aria-label="Buka menu navigasi"
             >
-              <Menu className="w-5 h-5 text-[#78634F]" />
+              <Menu className="w-5 h-5 text-[#6E5946]" />
             </button>
 
             {/* Brand / Logo Asli Resmi UMKM */}
             <Link to="/" className="flex items-center gap-3 group">
               <img
                 src="/assets/logo-ag-transparent.png"
+            width={867}
+            height={680}
                 alt="Logo Sewa Kebaya by Ariegunarti"
                 className="w-11 sm:w-12 h-auto object-contain select-none [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.18))] shrink-0 transition-transform group-hover:scale-105"
               />
               <div className="leading-tight">
-                <span className="font-serif font-bold text-[#24221F] text-[19px] sm:text-xl leading-tight block">
+                <span className="font-serif font-bold text-[#23201D] text-[19px] sm:text-xl leading-tight block">
                   By Ariegunarti
                 </span>
               </div>
@@ -159,20 +184,23 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
                 <div className="flex items-center gap-3">
                   <img
                     src="/assets/logo-ag-transparent.png"
+            width={867}
+            height={680}
                     alt="Logo Sewa Kebaya by Ariegunarti"
                     className="w-12 h-auto object-contain select-none [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.18))] shrink-0"
                   />
                   <div>
-                    <span className="font-serif font-bold text-lg text-[#24221F] block leading-tight">
+                    <span className="font-serif font-bold text-lg text-[#23201D] block leading-tight">
                       By Ariegunarti
                     </span>
                   </div>
                 </div>
 
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-8 h-8 rounded-[10px] border border-[#EADFD2] bg-white text-[#78634F] hover:bg-[#FAF7F2] flex items-center justify-center transition active:scale-95 shrink-0"
+                  className="w-8 h-8 rounded-xl border border-[#EADFD2] bg-white text-[#6E5946] hover:bg-[#FAF7F2] flex items-center justify-center transition active:scale-95 shrink-0"
                   aria-label="Tutup menu"
                 >
                   <X className="w-4 h-4" />
@@ -181,8 +209,8 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
 
               {/* Menu Navigasi */}
               <div className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#605C58]">
-                  NAVIGASI
+                <p className="text-xs font-bold text-[#605C58]">
+                  Navigasi
                 </p>
 
                 <nav className="space-y-3">
@@ -194,10 +222,10 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
                         to={item.to}
                         end={item.to === '/'}
                         className={({ isActive }) =>
-                          `group flex items-center justify-between p-3.5 rounded-[18px] transition-all duration-200 ${
+                          `group flex items-center justify-between p-3.5 rounded-2xl transition-all duration-200 ${
                             isActive
-                              ? 'bg-[#78634F] text-white shadow-sm'
-                              : 'bg-white hover:bg-[#FAF7F2] text-[#24221F] border border-[#EADFD2]'
+                              ? 'bg-[#6E5946] text-white shadow-sm'
+                              : 'bg-white hover:bg-[#FAF7F2] text-[#23201D] border border-[#EADFD2]'
                           }`
                         }
                       >
@@ -208,7 +236,7 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
                                 className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                                   isActive
                                     ? 'bg-[#927D69] text-white'
-                                    : 'bg-[#F5EDE3] text-[#78634F]'
+                                    : 'bg-[#F5EDE3] text-[#6E5946]'
                                 }`}
                               >
                                 <Icon className="w-5 h-5" />
@@ -216,7 +244,7 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
                               <div className="text-left">
                                 <span
                                   className={`text-sm font-bold block leading-snug ${
-                                    isActive ? 'text-white' : 'text-[#24221F]'
+                                    isActive ? 'text-white' : 'text-[#23201D]'
                                   }`}
                                 >
                                   {item.label}
@@ -233,7 +261,7 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
 
                             <ChevronRight
                               className={`w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                                isActive ? 'text-white' : 'text-[#92755B]'
+                                isActive ? 'text-white' : 'text-[#7A6549]'
                               }`}
                             />
                           </>
@@ -245,8 +273,8 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
               </div>
 
               {/* Box Info Sewa Tanpa Repot */}
-              <div className="p-5 rounded-[18px] bg-white border border-[#EADFD2] space-y-2">
-                <h3 className="font-sans text-sm font-bold text-[#78634F]">
+              <div className="p-5 rounded-2xl bg-white border border-[#EADFD2] space-y-2">
+                <h3 className="font-sans text-sm font-bold text-[#6E5946]">
                   Sewa Tanpa Repot
                 </h3>
                 <p className="text-xs text-[#605C58] leading-relaxed">
