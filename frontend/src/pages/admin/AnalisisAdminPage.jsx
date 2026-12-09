@@ -200,11 +200,6 @@ export default function AnalisisAdminPage() {
     loadPrediction(targetMonth);
   }, [targetMonth, loadPrediction]);
 
-  const handleRefreshAll = () => {
-    loadAnalyticsAndSummary();
-    loadPrediction(targetMonth);
-  };
-
   const handleGenerateSummary = async () => {
     if (generatingSummary) return;
     setGeneratingSummary(true);
@@ -432,7 +427,7 @@ export default function AnalisisAdminPage() {
                       Perkiraan awal: data masih terbatas
                     </span>
                     <p className="font-serif text-[28px] sm:text-[32px] font-normal text-[#23201D] leading-tight mt-2">
-                      Sekitar {predictedCount} pengajuan
+                      Sekitar {predictedCount} pemesanan
                     </p>
                     {maeValue !== null && (
                       <p className="text-[12.5px] text-[#5C5349] mt-1.5">
@@ -610,12 +605,9 @@ export default function AnalisisAdminPage() {
             ) : latestSummary?.summary ? (
               <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.05)] p-4 sm:p-5">
                 {isFallbackSummary && (
-                  <div className="mb-3 pb-2.5 border-b border-[#EFE8DD] flex flex-wrap items-center gap-2">
+                  <div className="mb-3 pb-2.5 border-b border-[#EFE8DD] flex items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
                       Ringkasan sebelumnya
-                    </span>
-                    <span className="text-[11.5px] text-[#7A7065]">
-                      Pembuatan ringkasan baru gagal, menampilkan ringkasan terakhir yang tersimpan.
                     </span>
                   </div>
                 )}
