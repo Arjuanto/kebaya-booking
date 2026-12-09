@@ -93,9 +93,12 @@ function publicRoutes() {
 
   // Semua percobaan dihitung (termasuk yang berhasil): yang dicegah adalah banjir pengajuan palsu. Per router,
   // sama seperti login, supaya hitungan tidak terbawa antar instance di test.
+  // Batas bisa dinaikkan sementara lewat env saat uji bersama dari satu Wi-Fi; nilai salah gagal saat start.
+  const bookingLimit = Number(process.env.BOOKING_RATE_LIMIT || 10);
+  if (!Number.isInteger(bookingLimit) || bookingLimit < 1) throw new Error('BOOKING_RATE_LIMIT harus bilangan bulat >= 1');
   const bookingLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
-    limit: 10,
+    limit: bookingLimit,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     handler: (req, res) =>

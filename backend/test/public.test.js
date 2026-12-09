@@ -211,3 +211,26 @@ test('POST /bookings -> 429 TOO_MANY_ATTEMPTS setelah 10 pengajuan dari IP yang 
     own.close();
   }
 });
+
+test('BOOKING_RATE_LIMIT mengganti batas pengajuan per IP, nilai salah gagal saat start', async (t) => {
+  t.after(() => delete process.env.BOOKING_RATE_LIMIT);
+  process.env.BOOKING_RATE_LIMIT = '2';
+  const own = createApp().listen(0);
+  await new Promise((r) => own.once('listening', r));
+  const post = () =>
+    fetch(`http://localhost:${own.address().port}/api/v1/bookings`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    });
+  try {
+    for (let i = 0; i < 2; i++) assert.equal((await post()).status, 400);
+    assert.equal((await post()).status, 429);
+  } finally {
+    own.close();
+  }
+  for (const bad of ['0', '-1', '2.5', 'abc']) {
+    process.env.BOOKING_RATE_LIMIT = bad;
+    assert.throws(() => createApp(), /BOOKING_RATE_LIMIT/);
+  }
+});

@@ -303,7 +303,7 @@ Kirim pengajuan pemesanan.
 - `400 VALIDATION_ERROR` — data kosong/tidak masuk akal (lihat 2.2)
 - `404 NOT_FOUND` — `kebayaId` tidak ada
 - `409 KEBAYA_NOT_AVAILABLE` — kebaya sudah DP pada periode tumpang tindih atau nonaktif (mencegah kirim langsung lewat API)
-- `429 TOO_MANY_ATTEMPTS` — lebih dari 10 pengajuan dari IP yang sama dalam 1 jam. Semua percobaan dihitung, termasuk yang berhasil dan yang ditolak validasi, karena yang dicegah adalah banjir pengajuan palsu. Pesan: "Terlalu banyak pengajuan dari perangkat ini. Coba lagi dalam 1 jam."
+- `429 TOO_MANY_ATTEMPTS` — lebih dari 10 pengajuan dari IP yang sama dalam 1 jam (batasnya dari `BOOKING_RATE_LIMIT`, §7). Semua percobaan dihitung, termasuk yang berhasil dan yang ditolak validasi, karena yang dicegah adalah banjir pengajuan palsu. Pesan: "Terlalu banyak pengajuan dari perangkat ini. Coba lagi dalam 1 jam."
 
 `estimatedSize` diisi backend dari layanan model, dan `tableVersion` dari respons yang sama disimpan sebagai `sizeTableVersion`. Keduanya `null` jika model gagal (pengajuan tetap tersimpan).
 
@@ -679,6 +679,7 @@ Tipe kolom: `use_date`, `rental_start`, dan `rental_end` bertipe `date` (tanpa j
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` (dipakai backend jika kosong) |
 | `RENTAL_DAYS_BEFORE` / `RENTAL_DAYS_AFTER` / `LAUNDRY_DAYS` | `1` / `1` / `2` |
 | `ML_TIMEOUT_MS` / `AI_TIMEOUT_MS` | `10000` / `20000` |
+| `BOOKING_RATE_LIMIT` | `10` (batas `POST /bookings` per IP per jam; bawaan 10 jika kosong) |
 
 Tidak ada API key di kode atau repositori.
 
@@ -709,4 +710,4 @@ Status per v0.6.
 | 0.5 | 2026-11-26 | Foto kebaya diunggah admin sebagai data URL base64 (field `photo`, JPEG/PNG/WebP, maks 2 MB) dan disimpan di database (`kebaya.photo` dan `kebaya.photo_type`, menggantikan `photo_url`); `photoUrl` kini dibuat backend dan menunjuk ke endpoint baru `GET /kebaya/:id/foto`. Layanan model, dari review PR #20: `sizeBreakdown` `tidak_tersedia` dengan baris `TOTAL`, dan `503 MODEL_UNAVAILABLE`. Review AE (Ilham) di PR #37: contoh `/v1/health` disesuaikan dengan kode, tabel ukuran adalah asumsi tim, masa sewa `1 / 1 / 2` dikonfirmasi owner, dan dua pertanyaan terbuka baru yang langsung diputuskan: satu kode kebaya untuk satu potong fisik, serta ukuran XS dan XXXL tanpa ukuran rentang |
 | 0.6 | 2026-11-28 | Jawaban owner: tabel ukuran berbasis lingkar dada (S 82–90, M 91–98, L 99–105, XL di atas 105) menggantikan tabel asumsi tim, dengan `tableVersion` `owner-1`; masa sewa diambil H-1 dan dikembalikan H+1, laundry 2–3 hari, `LAUNDRY_DAYS` tetap 2; satu kode = satu potong, dan 49 baris tumpang tindih di data asli adalah salah catat. Review AE (Ilham) di PR #40: bulan prediksi dihitung dari hari Kamis; fitur jumlah hari wisuda per minggu dari kalender owner (`event_days.json`); contoh respons dari model final (`random_forest`, MAE 7,2, data asli); arti `note` diperjelas; prediksi hanya total (`tidak_tersedia`) karena lingkar dada di dataset dibuat tim DS, sehingga contoh `recommendations` juga tidak lagi memakai ukuran |
 | 0.7 | 2026-11-30 | Ringkasan AI (#33): variabel `GEMINI_MODEL` (§7, bawaan `gemini-3.5-flash-lite`); bentuk respons `GET /admin/ai-summaries` (`summaries` dengan `status` dan `errorCode` per item, ditambah `pagination`) dan `GET /admin/ai-summaries/latest`; `lastSummary` bernilai `null` jika belum ada ringkasan berhasil |
-| 0.8 | 2026-12-08 | Batas pengajuan: `POST /bookings` maksimal 10 per IP per jam (`429 TOO_MANY_ATTEMPTS`) |
+| 0.8 | 2026-12-08 | Batas pengajuan: `POST /bookings` maksimal 10 per IP per jam (`429 TOO_MANY_ATTEMPTS`), bisa diubah lewat `BOOKING_RATE_LIMIT` (§7, saran AE di PR #79) |
