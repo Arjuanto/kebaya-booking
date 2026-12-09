@@ -187,6 +187,8 @@ export default function CatalogPage() {
   // flow steps: 'catalog' | 'detail' | 'form' | 'confirmation' | 'locked'
   const [step, setStep] = useState('catalog');
   const [criteria, setCriteria] = useState({ ...EMPTY_CRITERIA });
+  const [useDateBadInput, setUseDateBadInput] = useState(false);
+  const isFirefox = typeof navigator !== 'undefined' && /Firefox/i.test(navigator.userAgent);
   const [availability, setAvailability] = useState(null);
   const [checking, setChecking] = useState(false);
   const [requestError, setRequestError] = useState('');
@@ -803,7 +805,7 @@ export default function CatalogPage() {
       >
         <fieldset disabled={checking} className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 min-w-0">
           <div className="grid grid-cols-12 gap-2 sm:gap-4 lg:contents min-w-0">
-            <div className="col-span-7 lg:col-span-3 lg:order-1 min-w-0">
+            <div className="col-span-6 lg:col-span-3 lg:order-1 min-w-0">
               <label
                 htmlFor="useDate"
                 className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate"
@@ -817,22 +819,42 @@ export default function CatalogPage() {
                   required
                   min={minUseDate}
                   value={criteria.useDate}
-                  onChange={updateCriteria('useDate')}
-                  className={`peer w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
-                    // Saat fokus tanggal tetap terlihat: value masih kosong selama tanggal diketik belum lengkap.
-                    criteria.useDate ? 'text-[#111111]' : 'text-transparent focus:text-[#111111]'
+                  onChange={(e) => {
+                    setUseDateBadInput(Boolean(e.target.validity?.badInput));
+                    updateCriteria('useDate')(e);
+                  }}
+                  // Chrome tidak mengirim input/change selama tanggal belum lengkap, jadi dicek saat kolom ditinggalkan.
+                  onBlur={(e) => setUseDateBadInput(Boolean(e.currentTarget.validity?.badInput))}
+                  onClick={(e) => {
+                    if (isFirefox) {
+                      try {
+                        e.currentTarget.showPicker?.();
+                      } catch {
+                        // Abaikan jika browser membatasi showPicker
+                      }
+                    }
+                  }}
+                  className={`peer w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 ${
+                    isFirefox ? 'pr-3 sm:pr-4' : 'pr-9 sm:pr-10'
+                  } py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] font-sans transition [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:cursor-pointer ${
+                    // Saat fokus atau badInput aktif, tanggal yang diketik sebagian tetap terlihat.
+                    criteria.useDate || useDateBadInput
+                      ? 'text-[#111111]'
+                      : 'text-transparent focus:text-[#111111]'
                   }`}
                 />
-                {!criteria.useDate && (
+                {!criteria.useDate && !useDateBadInput && (
                   <span className="pointer-events-none absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-sm sm:text-base text-[#77716B] truncate right-9 peer-focus:hidden">
                     Pilih tanggal
                   </span>
                 )}
-                <Calendar className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3 sm:right-3.5 top-1/2 -translate-y-1/2" />
+                {!isFirefox && (
+                  <Calendar className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3 sm:right-3.5 top-1/2 -translate-y-1/2" />
+                )}
               </div>
               <FieldError message={fieldErrors.useDate} />
             </div>
-            <div className="col-span-5 lg:col-span-3 lg:order-5 min-w-0">
+            <div className="col-span-6 lg:col-span-3 lg:order-5 min-w-0">
               <label
                 htmlFor="category"
                 className="block text-[11px] sm:text-sm font-bold text-[#111111] mb-1.5 sm:mb-2 truncate"
@@ -844,7 +866,7 @@ export default function CatalogPage() {
                   id="category"
                   value={criteria.category}
                   onChange={updateCriteria('category')}
-                  className="w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-3 sm:pl-4 pr-9 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
+                  className="w-full min-w-0 max-w-full appearance-none h-[44px] sm:h-[48px] text-sm sm:text-base pl-2.5 sm:pl-4 pr-7 sm:pr-10 py-2 sm:py-2.5 rounded-[12px] sm:rounded-[14px] border border-[#E8CDB5] bg-[#FCFAF7] text-[#111111] outline-none focus:bg-white focus:border-[#8A7252] focus:ring-1 focus:ring-[#8A7252] cursor-pointer font-sans transition"
                 >
                   {CATEGORY_OPTIONS.map((option) => (
                     <option key={option.value || 'all'} value={option.value}>
@@ -852,7 +874,7 @@ export default function CatalogPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-3 sm:right-3.5 top-1/2 -translate-y-1/2" />
+                <ChevronDown className="w-4 h-4 text-[#7A6549] pointer-events-none absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2" />
               </div>
             </div>
           </div>
