@@ -823,7 +823,8 @@ export default function CatalogPage() {
                     setUseDateBadInput(Boolean(e.target.validity?.badInput));
                     updateCriteria('useDate')(e);
                   }}
-                  onInput={(e) => setUseDateBadInput(Boolean(e.currentTarget.validity?.badInput))}
+                  // Chrome tidak mengirim input/change selama tanggal belum lengkap, jadi dicek saat kolom ditinggalkan.
+                  onBlur={(e) => setUseDateBadInput(Boolean(e.currentTarget.validity?.badInput))}
                   onClick={(e) => {
                     if (isFirefox) {
                       try {
