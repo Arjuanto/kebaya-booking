@@ -96,10 +96,15 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     kb = Object.fromEntries(['S', 'M', 'L', 'ALL', 'OFF'].map((k, i) => [k, rows[i].id]));
   });
 
+  // Tiap request memakai IP palsu sendiri (trust proxy 1) supaya batas 10 pengajuan per IP tidak ikut teruji di sini.
+  let ip = 0;
   const api = async (method, path, body) => {
     const res = await fetch(base + path, {
       method,
-      headers: body === undefined ? {} : { 'content-type': 'application/json' },
+      headers: {
+        'x-forwarded-for': `10.0.0.${++ip % 250}`,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     return { status: res.status, body: await res.json() };
