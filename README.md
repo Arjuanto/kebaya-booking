@@ -113,7 +113,7 @@ Model memprediksi jumlah pemesanan per minggu dari jumlah hari wisuda di minggu 
 | Ridge | 7,48 | 14,85 | 1,85 | 26,21 |
 | **Random Forest (dipakai)** | **7,23** | 15,86 | 1,90 | 25,00 |
 
-Random Forest dipilih karena MAE-nya paling kecil; aturan "pilih MAE terkecil" ditetapkan sebelum evaluasi. Selisihnya dengan Ridge kecil, dan keduanya memangkas MAE sekitar 40% dibanding pembanding terbaik. Setelah dipilih, model dilatih ulang pada semua 23 minggu data asli. Analisis kesalahan dan cara menjalankan ulang ada di [ml-service/README.md](ml-service/README.md) bagian 4.
+Random Forest dipilih karena MAE-nya paling kecil; aturan "pilih MAE terkecil" ditetapkan sebelum evaluasi. Selisihnya dengan Ridge kecil, dan keduanya memangkas MAE sekitar 40% dibanding pembanding terbaik. RMSE Ridge sedikit lebih kecil karena Random Forest meleset lebih jauh pada minggu 2 November yang memuat 4 wisuda sekaligus; RMSE menghukum meleset besar lebih berat, sedangkan pemilihan memakai MAE. Setelah dipilih, model dilatih ulang pada semua 23 minggu data asli. Analisis kesalahan dan cara menjalankan ulang ada di [ml-service/README.md](ml-service/README.md) bagian 4.
 
 ## Batasan
 
