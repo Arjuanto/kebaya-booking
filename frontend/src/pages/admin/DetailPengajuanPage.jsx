@@ -5,14 +5,13 @@ import {
   ArrowRight,
   Check,
   ClipboardList,
-  Sparkles,
   User,
 } from 'lucide-react';
 import Footer from '../../components/Footer';
 import apiClient from '../../services/api';
 
 const STATUS_BADGE = {
-  pending: { label: 'Menunggu', className: 'bg-[#EEE7DC] text-[#7A5E3B]' },
+  pending: { label: 'Menunggu', className: 'bg-[#EEE7DC] text-[#6E5946]' },
   dp_paid: { label: 'DP tercatat', className: 'bg-[#DCEAE2] text-[#2F684E]' },
   paid_off: { label: 'Lunas', className: 'bg-emerald-100 text-emerald-800' },
   handed_over: { label: 'Diserahkan', className: 'bg-sky-100 text-sky-800' },
@@ -60,13 +59,13 @@ function parseDateValue(value) {
 }
 
 function formatDisplayDate(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   const dateObj = parseDateValue(value);
   return dateObj ? shortDateFormatter.format(dateObj) : String(value);
 }
 
 function formatPeriodRange(rentalPeriod) {
-  if (!rentalPeriod?.start || !rentalPeriod?.end) return '—';
+  if (!rentalPeriod?.start || !rentalPeriod?.end) return '-';
   const startDate = parseDateValue(rentalPeriod.start);
   const endDate = parseDateValue(rentalPeriod.end);
   if (!startDate || !endDate) {
@@ -85,7 +84,7 @@ function formatPeriodRange(rentalPeriod) {
 }
 
 function formatEventLabel(purpose) {
-  if (!purpose) return '—';
+  if (!purpose) return '-';
   return EVENT_LABELS[purpose] || purpose.charAt(0).toUpperCase() + purpose.slice(1);
 }
 
@@ -174,12 +173,12 @@ function BookingSummaryCard({ booking, canEditFitting = false, onEditFitting }) 
       : '-';
 
   return (
-    <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+    <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
           Ringkasan Pengajuan
         </h3>
-        <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+        <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#6E5946] flex items-center justify-center shrink-0">
           <ClipboardList className="w-4 h-4" strokeWidth={1.8} />
         </span>
       </div>
@@ -426,13 +425,13 @@ export default function DetailPengajuanPage() {
       <div className="min-h-screen flex flex-col bg-[#F7F3ED] text-[#23201D]">
         <DetailHeader onBack={() => navigate('/admin/bookings')} />
         <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12 space-y-5 animate-pulse">
-          <div className="h-28 rounded-[18px] bg-[#FFFEFC] border border-[#E6DFD3]" />
+          <div className="h-28 rounded-2xl bg-[#FFFEFC] border border-[#E6DFD3]" />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="space-y-4">
-              <div className="h-44 rounded-[16px] bg-[#FFFEFC] border border-[#E6DFD3]" />
-              <div className="h-44 rounded-[16px] bg-[#FFFEFC] border border-[#E6DFD3]" />
+              <div className="h-44 rounded-2xl bg-[#FFFEFC] border border-[#E6DFD3]" />
+              <div className="h-44 rounded-2xl bg-[#FFFEFC] border border-[#E6DFD3]" />
             </div>
-            <div className="h-64 rounded-[16px] bg-[#FFFEFC] border border-[#E6DFD3]" />
+            <div className="h-64 rounded-2xl bg-[#FFFEFC] border border-[#E6DFD3]" />
           </div>
         </main>
         <div className="fixed bottom-0 inset-x-0 z-30 bg-[#F7F3ED] md:static md:bg-transparent mt-auto">
@@ -447,7 +446,7 @@ export default function DetailPengajuanPage() {
       <div className="min-h-screen flex flex-col bg-[#F7F3ED] text-[#23201D]">
         <DetailHeader onBack={() => navigate('/admin/bookings')} />
         <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
-          <div className="bg-[#FFFEFC] rounded-[16px] border border-rose-200 p-8 text-center space-y-3">
+          <div className="bg-[#FFFEFC] rounded-2xl border border-rose-200 p-8 text-center space-y-3">
             <p className="text-xs text-rose-700">
               {loadError || 'Pengajuan tidak ditemukan.'}
             </p>
@@ -455,7 +454,7 @@ export default function DetailPengajuanPage() {
               <button
                 type="button"
                 onClick={loadBooking}
-                className="px-4 py-2 rounded-xl bg-[#8A7252] text-white text-xs font-semibold hover:bg-[#776145] transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#8A7252] text-white text-xs font-semibold hover:bg-[#6E5946] transition cursor-pointer"
               >
                 Coba lagi
               </button>
@@ -478,7 +477,7 @@ export default function DetailPengajuanPage() {
 
   const badge = STATUS_BADGE[booking.status] ?? {
     label: booking.status,
-    className: 'bg-[#EEE7DC] text-[#7A5E3B]',
+    className: 'bg-[#EEE7DC] text-[#6E5946]',
   };
   const isTerminalRejectedOrCancelled =
     booking.status === 'rejected' || booking.status === 'cancelled';
@@ -504,7 +503,7 @@ export default function DetailPengajuanPage() {
 
       <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
         {/* Ringkasan Atas: ID, Status, Subjudul & Stepper */}
-        <section className="rounded-[20px] bg-gradient-to-br from-[#FFFEFC] via-[#FFFAF4] to-[#F2E9DC] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-6">
+        <section className="rounded-3xl bg-[#FFFAF4] border border-[#E6DFD3] p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <p className="text-[12px] font-medium text-[#7A7065]">
               #{booking.id} · Diajukan {formatDisplayDate(booking.createdAt)}
@@ -574,12 +573,12 @@ export default function DetailPengajuanPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start mt-6">
           <div className="space-y-4">
             {/* Kartu Data Pelanggan */}
-            <section className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+            <section className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                   Data Pelanggan
                 </h3>
-                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#6E5946] flex items-center justify-center shrink-0">
                   <User className="w-4 h-4" strokeWidth={1.8} />
                 </span>
               </div>
@@ -628,7 +627,7 @@ export default function DetailPengajuanPage() {
             </section>
 
             {/* Kartu Info Busana & Jadwal */}
-            <section className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+            <section className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
@@ -638,9 +637,6 @@ export default function DetailPengajuanPage() {
                     {booking.kebaya?.code} · {formatEventLabel(booking.eventPurpose)}
                   </p>
                 </div>
-                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4" strokeWidth={1.8} />
-                </span>
               </div>
 
               <div className="my-3.5 border-t border-[#EAE3D7]" />
@@ -680,7 +676,7 @@ export default function DetailPengajuanPage() {
               !showFittingForm &&
               !dpConflict &&
               duplicateIdsText && (
-                <div className="rounded-[14px] bg-[#EFE6D8] border border-[#E0D2BE] px-5 py-4">
+                <div className="rounded-xl bg-[#EFE6D8] border border-[#E0D2BE] px-5 py-4">
                   <p className="text-[13.5px] font-semibold text-[#7A5633]">
                     ! Pengajuan ganda dengan {duplicateIdsText}
                   </p>
@@ -691,7 +687,7 @@ export default function DetailPengajuanPage() {
               )}
 
             {booking.status === 'dp_paid' && (
-              <div className="rounded-[14px] bg-[#E4EFE9] border border-[#CBE0D5] px-5 py-4">
+              <div className="rounded-xl bg-[#E4EFE9] border border-[#CBE0D5] px-5 py-4">
                 <p className="text-[13.5px] font-semibold text-[#2F684E]">
                   ✓ DP tersimpan · periode dikunci
                 </p>
@@ -702,7 +698,7 @@ export default function DetailPengajuanPage() {
             )}
 
             {booking.status === 'paid_off' && (
-              <div className="rounded-[14px] bg-[#E4EFE9] border border-[#CBE0D5] px-5 py-4">
+              <div className="rounded-xl bg-[#E4EFE9] border border-[#CBE0D5] px-5 py-4">
                 <p className="text-[13.5px] font-semibold text-[#2F684E]">
                   ✓ Pembayaran lunas · siap diserahkan
                 </p>
@@ -713,7 +709,7 @@ export default function DetailPengajuanPage() {
             )}
 
             {booking.status === 'handed_over' && (
-              <div className="rounded-[14px] bg-[#E4EFE9] border border-[#CBE0D5] px-5 py-4">
+              <div className="rounded-xl bg-[#E4EFE9] border border-[#CBE0D5] px-5 py-4">
                 <p className="text-[13.5px] font-semibold text-[#2F684E]">
                   ✓ Diserahkan pada {formatDisplayDate(booking.handedOverAt)}
                 </p>
@@ -730,7 +726,7 @@ export default function DetailPengajuanPage() {
             {showFittingForm && (
               <>
                 {booking.status === 'pending' && duplicateIdsText && (
-                  <div className="rounded-[14px] bg-[#EFE6D8] border border-[#E0D2BE] px-5 py-4">
+                  <div className="rounded-xl bg-[#EFE6D8] border border-[#E0D2BE] px-5 py-4">
                     <p className="text-[13.5px] font-semibold text-[#7A5633]">
                       ! Pengajuan ganda dengan {duplicateIdsText}
                     </p>
@@ -741,7 +737,7 @@ export default function DetailPengajuanPage() {
                 )}
 
                 <form onSubmit={handleSaveFitting} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Keputusan Fitting
                     </h3>
@@ -820,7 +816,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Simpan'}
                   </button>
@@ -841,7 +837,7 @@ export default function DetailPengajuanPage() {
                         setActionError('');
                       }}
                       disabled={submitting}
-                      className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#7A5E3B] text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+                      className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
                     >
                       Batal
                     </button>
@@ -850,7 +846,7 @@ export default function DetailPengajuanPage() {
                       type="button"
                       onClick={() => setSkipFittingStep(true)}
                       disabled={submitting}
-                      className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#7A5E3B] text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+                      className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
                     >
                       Lewati
                     </button>
@@ -862,7 +858,7 @@ export default function DetailPengajuanPage() {
             {/* 2. Pending -> Bentrok saat Catat DP */}
             {booking.status === 'pending' && dpConflict && (
               <>
-                <div className="rounded-[14px] bg-[#EFE6D8] border border-[#E0D2BE] p-5 space-y-2.5">
+                <div className="rounded-xl bg-[#EFE6D8] border border-[#E0D2BE] p-5 space-y-2.5">
                   <p className="text-[14px] font-semibold text-[#7A5633]">
                     Bentrok · Kebaya Tidak Tersedia
                   </p>
@@ -887,7 +883,7 @@ export default function DetailPengajuanPage() {
                   )}
                 </div>
 
-                <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5">
+                <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5">
                   <label
                     htmlFor="conflict-reject-note"
                     className="block text-[11.5px] font-medium text-[#6E5946] mb-1.5"
@@ -915,7 +911,7 @@ export default function DetailPengajuanPage() {
                   type="button"
                   onClick={handleReject}
                   disabled={submitting}
-                  className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                  className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                 >
                   {submitting ? 'Memproses...' : 'Tolak pengajuan'}
                 </button>
@@ -932,7 +928,7 @@ export default function DetailPengajuanPage() {
                 />
 
                 <form onSubmit={handleRecordDp} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Catat DP
                     </h3>
@@ -1005,7 +1001,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Catat DP & kunci periode'}
                   </button>
@@ -1014,7 +1010,7 @@ export default function DetailPengajuanPage() {
                     type="button"
                     onClick={handleReject}
                     disabled={submitting}
-                    className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#7A5E3B] text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+                    className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
                   >
                     Tolak Pengajuan
                   </button>
@@ -1032,7 +1028,7 @@ export default function DetailPengajuanPage() {
                 />
 
                 <form onSubmit={handlePaidOff} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Catat Pelunasan
                     </h3>
@@ -1081,7 +1077,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Tandai lunas'}
                   </button>
@@ -1090,7 +1086,7 @@ export default function DetailPengajuanPage() {
                     type="button"
                     onClick={handleCancel}
                     disabled={submitting}
-                    className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#7A5E3B] text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+                    className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
                   >
                     Batalkan pengajuan
                   </button>
@@ -1104,7 +1100,7 @@ export default function DetailPengajuanPage() {
                 <BookingSummaryCard booking={booking} />
 
                 <form onSubmit={handleHandover} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
+                  <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Penyerahan Kebaya
                     </h3>
@@ -1135,7 +1131,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Catat penyerahan'}
                   </button>
@@ -1149,7 +1145,7 @@ export default function DetailPengajuanPage() {
                 <BookingSummaryCard booking={booking} />
 
                 <form onSubmit={handleReturn} className="space-y-3">
-                  <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-3">
+                  <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-3">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
                       Pengembalian Kebaya
                     </h3>
@@ -1184,7 +1180,7 @@ export default function DetailPengajuanPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                    className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Catat pengembalian'}
                   </button>
@@ -1197,7 +1193,7 @@ export default function DetailPengajuanPage() {
               <>
                 <BookingSummaryCard booking={booking} />
 
-                <div className="rounded-[14px] bg-[#EFE6D8] border border-[#E0D2BE] p-5">
+                <div className="rounded-xl bg-[#EFE6D8] border border-[#E0D2BE] p-5">
                   <p className="text-[14px] font-semibold text-[#7A5633]">
                     Pengembalian Tercatat
                   </p>
@@ -1210,7 +1206,7 @@ export default function DetailPengajuanPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/bookings')}
-                  className="w-full bg-[#8A7252] hover:bg-[#776145] text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                  className="w-full bg-[#8A7252] hover:bg-[#6E5946] text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                 >
                   Kembali ke daftar pengajuan
                 </button>
@@ -1220,7 +1216,7 @@ export default function DetailPengajuanPage() {
             {/* 8. Ditolak / Dibatalkan */}
             {isTerminalRejectedOrCancelled && (
               <>
-                <div className="rounded-[14px] bg-[#EFE6D8] border border-[#E0D2BE] p-5 space-y-1.5">
+                <div className="rounded-xl bg-[#EFE6D8] border border-[#E0D2BE] p-5 space-y-1.5">
                   <p className="text-[14px] font-semibold text-[#7A5633]">
                     {booking.status === 'rejected'
                       ? 'Pengajuan ditolak'
@@ -1233,7 +1229,7 @@ export default function DetailPengajuanPage() {
                   </p>
                 </div>
 
-                <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5">
+                <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5">
                   <p className="text-[11px] text-[#7A7065]">Catatan admin</p>
                   <p className="text-[13.5px] font-medium text-[#23201D] mt-1">
                     {booking.adminNote || 'Tidak ada catatan admin.'}
@@ -1243,7 +1239,7 @@ export default function DetailPengajuanPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/bookings')}
-                  className="w-full bg-[#8A7252] hover:bg-[#776145] text-white text-[13.5px] font-semibold py-3.5 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                  className="w-full bg-[#8A7252] hover:bg-[#6E5946] text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                 >
                   Kembali ke daftar pengajuan
                 </button>

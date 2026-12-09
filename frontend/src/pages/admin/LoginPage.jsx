@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, Lock, Sparkles } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Lock } from 'lucide-react';
 import apiClient from '../../services/api';
 
 export default function LoginPage() {
@@ -32,11 +32,13 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full grid grid-cols-1 md:grid-cols-12 bg-[#F7F3ED] text-[#23201D]">
-      {/* Panel Kiri */}
+      {/* Panel Kiri: satu-satunya gradasi di admin, panel merek seperti kain sutra di sebelah form */}
       <aside className="hidden md:flex md:col-span-5 flex-col items-center justify-center bg-gradient-to-br from-[#EFE6D8] via-[#E6DCCC] to-[#DDD0BC] border-r border-[#DED3C1] px-10 py-12 text-center">
 
         <img
           src="/assets/logo-ag-transparent.png"
+            width={867}
+            height={680}
           alt="AG By Arie Gunarti"
           className="w-[155px] lg:w-[175px] h-auto object-contain select-none [filter:drop-shadow(0_3px_5px_rgba(0,0,0,0.22))]"
         />
@@ -55,20 +57,18 @@ export default function LoginPage() {
         <div className="flex flex-col items-center text-center pt-2">
           <img
             src="/assets/logo-ag-transparent.png"
+            width={867}
+            height={680}
             alt="AG By Arie Gunarti"
             className="md:hidden w-[135px] h-auto object-contain select-none [filter:drop-shadow(0_3px_4px_rgba(0,0,0,0.22))]"
           />
-          <span className="md:hidden mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10px] font-semibold tracking-[0.1em] uppercase">
-            <Sparkles className="w-3 h-3" strokeWidth={2} />
-            <span>Portal Admin</span>
-          </span>
         </div>
 
         {/* Kartu Form Login */}
         <div className="w-full flex justify-center py-6">
-          <div className="w-full max-w-[370px] bg-gradient-to-b from-[#FFFEFC] to-[#FFFAF4] rounded-[20px] border border-[#E6DFD3] shadow-[0_12px_32px_rgba(102,77,51,0.10)] px-6 py-7 sm:px-7 sm:py-8">
+          <div className="w-full max-w-[370px] bg-[#FFFEFC] rounded-3xl border border-[#E6DFD3] shadow-[0_12px_32px_rgba(102,77,51,0.10)] px-6 py-7 sm:px-7 sm:py-8">
             <div className="flex flex-col items-center text-center mb-6">
-              <span className="w-10 h-10 rounded-2xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center mb-3">
+              <span className="w-10 h-10 rounded-2xl bg-[#EEE7DC] text-[#6E5946] flex items-center justify-center mb-3">
                 <Lock className="w-4 h-4" strokeWidth={1.8} />
               </span>
               <h1 className="font-serif text-[25px] font-normal text-[#23201D] tracking-[-0.01em]">
@@ -146,7 +146,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-10 rounded-xl bg-[#8A7252] hover:bg-[#776145] active:bg-[#6E593E] disabled:opacity-70 text-white text-[13px] font-semibold shadow-[0_3px_10px_rgba(138,114,82,0.28)] transition cursor-pointer"
+                  className="w-full h-10 rounded-xl bg-[#8A7252] hover:bg-[#6E5946] active:bg-[#6E593E] disabled:opacity-70 text-white text-[13px] font-semibold shadow-[0_3px_10px_rgba(138,114,82,0.28)] transition cursor-pointer"
                 >
                   {loading ? 'Memverifikasi...' : 'Masuk'}
                 </button>
@@ -157,8 +157,8 @@ export default function LoginPage() {
 
         {/* Footer Bawah */}
         <footer className="pb-2 text-center">
-          <p className="text-[10px] tracking-[0.22em] uppercase text-[#73695F] font-medium">
-            BY_ARIEGUNARTI
+          <p className="text-xs text-[#73695F] font-medium">
+            By Ariegunarti
           </p>
         </footer>
       </section>

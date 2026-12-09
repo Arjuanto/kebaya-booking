@@ -44,6 +44,18 @@ export default function Sidebar({ open = false, onClose }) {
     if (onClose) onClose();
   };
 
+  // Escape menutup drawer di HP; di desktop sidebar adalah panel tetap, jadi dibiarkan
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && window.matchMedia('(max-width: 767px)').matches) {
+        onClose?.();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   const handleLogout = () => {
     localStorage.removeItem('admin_token');
     navigate('/admin/login');
@@ -63,6 +75,8 @@ export default function Sidebar({ open = false, onClose }) {
         <div className="px-5 pt-5 pb-6 flex items-start justify-between">
           <img
             src="/assets/logo-ag-transparent.png"
+            width={867}
+            height={680}
             alt="AG By Arie Gunarti"
             className="w-[74px] h-auto object-contain select-none [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.2))]"
           />
@@ -77,8 +91,8 @@ export default function Sidebar({ open = false, onClose }) {
         </div>
 
         {/* Label Menu */}
-        <p className="px-5 mb-2.5 text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#7A7065]">
-          MENU UTAMA
+        <p className="px-5 mb-2.5 text-xs font-semibold text-[#7A7065]">
+          Menu utama
         </p>
 
         {/* Daftar Menu */}
@@ -121,8 +135,8 @@ export default function Sidebar({ open = false, onClose }) {
       {/* Info Admin Bawah Sidebar */}
       <div className="shrink-0 px-5 py-5 border-t border-[#EAE3D7] bg-[#FFFEFC]">
         <p className="text-[13px] font-semibold text-[#23201D]">{adminUsername}</p>
-        <p className="text-[10px] tracking-[0.16em] uppercase text-[#7A7065] mt-0.5">
-          BY_ARIEGUNARTI
+        <p className="text-xs text-[#7A7065] mt-0.5">
+          By Ariegunarti
         </p>
       </div>
     </div>
@@ -141,8 +155,8 @@ export default function Sidebar({ open = false, onClose }) {
 
       {/* Sidebar Mobile (Drawer) */}
       <aside
-        className={`fixed top-0 left-0 z-50 h-dvh w-[250px] border-r border-[#EAE3D7] shadow-[4px_0_16px_rgba(35,32,29,0.12)] transform transition-transform duration-200 md:hidden ${
-          open ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed top-0 left-0 z-50 h-dvh w-[250px] border-r border-[#EAE3D7] shadow-[4px_0_16px_rgba(35,32,29,0.12)] transform transition-[transform,visibility] duration-200 md:hidden ${
+          open ? 'translate-x-0 visible' : '-translate-x-full invisible'
         }`}
       >
         {sidebarContent}

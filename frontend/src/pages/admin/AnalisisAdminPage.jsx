@@ -64,7 +64,7 @@ function getMonthOptions(baseMonth) {
 }
 
 function formatMonthLong(yyyyMm) {
-  if (!yyyyMm) return '—';
+  if (!yyyyMm) return '-';
   const [year, month] = String(yyyyMm).split('-').map(Number);
   if (!BULAN_ID[month - 1]) return String(yyyyMm);
   return `${BULAN_ID[month - 1]} ${year}`;
@@ -98,7 +98,7 @@ function formatDataSourceFooter(dataSource) {
 }
 
 function formatTimestamp(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
   return new Intl.DateTimeFormat('id-ID', {
@@ -294,11 +294,11 @@ export default function AnalisisAdminPage() {
 
         <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-10">
           {/* Header Banner Analisis */}
-          <section className="rounded-[20px] bg-gradient-to-br from-[#FFFEFC] via-[#FFFAF4] to-[#F2E9DC] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-6">
+          <section className="rounded-3xl bg-[#FFFAF4] border border-[#E6DFD3] p-5 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#6E5946] text-xs font-semibold">
                     <BarChart2 className="w-3 h-3" strokeWidth={2} />
                     <span>Analisis &amp; Prediksi</span>
                   </span>
@@ -328,13 +328,13 @@ export default function AnalisisAdminPage() {
           {/* Baris 1: Riwayat Pengajuan + Perkiraan Bulan Berikutnya */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-stretch">
             {/* Kartu Riwayat Pengajuan */}
-            <div className="lg:col-span-5 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
                     Riwayat pengajuan
                   </h3>
-                  <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#6E5946] flex items-center justify-center shrink-0">
                     <Calendar className="w-4 h-4" strokeWidth={1.8} />
                   </span>
                 </div>
@@ -376,7 +376,7 @@ export default function AnalisisAdminPage() {
             </div>
 
             {/* Kartu Perkiraan Bulan Berikutnya */}
-            <div className="lg:col-span-7 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 flex flex-col justify-between">
+            <div className="lg:col-span-7 bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
@@ -397,7 +397,7 @@ export default function AnalisisAdminPage() {
                       id="target-month-select"
                       value={targetMonth}
                       onChange={(e) => setTargetMonth(e.target.value)}
-                      className="w-full appearance-none rounded-[12px] bg-[#8A7252] hover:bg-[#776145] text-white text-center text-[13px] font-semibold py-2.5 px-10 shadow-[0_3px_10px_rgba(138,114,82,0.22)] outline-none transition cursor-pointer"
+                      className="w-full appearance-none rounded-xl bg-[#8A7252] hover:bg-[#6E5946] text-white text-center text-[13px] font-semibold py-2.5 px-10 shadow-[0_3px_10px_rgba(138,114,82,0.22)] outline-none transition cursor-pointer"
                     >
                       {monthOptions.map((opt) => (
                         <option
@@ -468,7 +468,7 @@ export default function AnalisisAdminPage() {
                 ) : (
                   <div
                     role="alert"
-                    className="mt-4 rounded-[12px] bg-amber-50 border border-amber-200 px-4 py-3 text-[12.5px] text-amber-800"
+                    className="mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-[12.5px] text-amber-800"
                   >
                     {predictionError || 'Prediksi sedang tidak tersedia.'}
                   </div>
@@ -476,7 +476,7 @@ export default function AnalisisAdminPage() {
               </div>
 
               {/* Catatan Model */}
-              <div className="mt-4 rounded-[12px] bg-[#F5EFE6] border border-[#E5DDD0] px-4 py-3 text-[11.5px] leading-relaxed">
+              <div className="mt-4 rounded-xl bg-[#F5EFE6] border border-[#E5DDD0] px-4 py-3 text-[11.5px] leading-relaxed">
                 <p className="font-semibold text-[#5C4934]">Catatan model</p>
                 <p className="text-[#7A7065] mt-1">
                   Perkiraan, bukan jaminan.
@@ -498,12 +498,12 @@ export default function AnalisisAdminPage() {
           {/* Baris 2: Kebaya Terlaris + Rekomendasi Persiapan Stok */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5">
             {/* Busana / Kebaya Terlaris */}
-            <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+            <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
                   Kebaya terlaris
                 </h3>
-                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#6E5946] flex items-center justify-center shrink-0">
                   <Award className="w-4 h-4" strokeWidth={1.8} />
                 </span>
               </div>
@@ -541,7 +541,7 @@ export default function AnalisisAdminPage() {
             </div>
 
             {/* Rekomendasi Persiapan Stok */}
-            <div className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
+            <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D]">
                   Rekomendasi persiapan stok
@@ -557,7 +557,7 @@ export default function AnalisisAdminPage() {
                   <div className="h-4 bg-[#EFE8DD] rounded w-3/4" />
                 </div>
               ) : recommendations.length === 0 ? (
-                <div className="mt-4 rounded-[12px] bg-[#F7F3ED] border border-[#EAE3D7] px-4 py-3 text-[12.5px] text-[#7A7065]">
+                <div className="mt-4 rounded-xl bg-[#F7F3ED] border border-[#EAE3D7] px-4 py-3 text-[12.5px] text-[#7A7065]">
                   {analytics?.dataSource && analytics.dataSource !== 'asli'
                     ? 'Data contoh tidak menghasilkan rekomendasi stok.'
                     : 'Rekomendasi hanya tersedia dari data asli.'}
@@ -572,10 +572,10 @@ export default function AnalisisAdminPage() {
             </div>
           </section>
 
-          {/* Baris 3: Ringkasan AI */}
-          <section className="mt-5 rounded-[18px] bg-gradient-to-br from-[#FFFEFC] to-[#FAF5EC] border border-[#E6DFD3] shadow-[0_6px_18px_rgba(102,77,51,0.07)] p-5 sm:p-6">
+          {/* Baris 3: Ringkasan AI (ikon Sparkles dipakai di sini saja, penanda umum teks buatan AI) */}
+          <section className="mt-5 rounded-2xl bg-[#FFFEFC] border border-[#E6DFD3] p-5 sm:p-6">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#7A5E3B] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-[#EEE7DC] text-[#6E5946] flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" strokeWidth={1.8} />
               </span>
               <h3 className="font-serif text-[20px] sm:text-[22px] font-normal text-[#23201D]">
@@ -597,13 +597,13 @@ export default function AnalisisAdminPage() {
             )}
 
             {summaryLoading ? (
-              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-[#E6DFD3] p-4 sm:p-5 space-y-2.5 animate-pulse">
+              <div className="mt-4 rounded-xl bg-[#FFFEFC] border border-[#E6DFD3] p-4 sm:p-5 space-y-2.5 animate-pulse">
                 <div className="h-4 bg-[#EFE8DD] rounded w-3/4" />
                 <div className="h-4 bg-[#EFE8DD] rounded w-5/6" />
                 <div className="h-4 bg-[#EFE8DD] rounded w-1/2" />
               </div>
             ) : latestSummary?.summary ? (
-              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.05)] p-4 sm:p-5">
+              <div className="mt-4 rounded-xl bg-[#FFFEFC] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.05)] p-4 sm:p-5">
                 {isFallbackSummary && (
                   <div className="mb-3 pb-2.5 border-b border-[#EFE8DD] flex items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
@@ -627,7 +627,7 @@ export default function AnalisisAdminPage() {
                       )}
                   </div>
 
-                  <aside className="md:col-span-4 rounded-[12px] bg-[#F7F3ED] border border-[#EAE3D7] p-3.5 space-y-2 text-[11.5px]">
+                  <aside className="md:col-span-4 rounded-xl bg-[#F7F3ED] border border-[#EAE3D7] p-3.5 space-y-2 text-[11.5px]">
                     <div>
                       <p className="text-[#7A7065]">Tanggal dibuat</p>
                       <p className="font-semibold text-[#23201D] mt-0.5">
@@ -646,7 +646,7 @@ export default function AnalisisAdminPage() {
                 </div>
               </div>
             ) : !summaryError ? (
-              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-dashed border-[#D9CEBC] p-4 sm:p-5 text-[12.5px] text-[#605C58]">
+              <div className="mt-4 rounded-xl bg-[#FFFEFC] border border-dashed border-[#D9CEBC] p-4 sm:p-5 text-[12.5px] text-[#605C58]">
                 Belum ada ringkasan AI yang dibuat. Pilih bulan perkiraan di
                 bagian atas, lalu klik tombol{' '}
                 <span className="font-semibold text-[#5C4934]">
@@ -661,7 +661,7 @@ export default function AnalisisAdminPage() {
                 type="button"
                 onClick={handleGenerateSummary}
                 disabled={generatingSummary}
-                className="w-full sm:w-auto sm:min-w-[220px] inline-flex items-center justify-center gap-2 bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 disabled:cursor-not-allowed text-white text-[13px] font-semibold px-6 py-3 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                className="w-full sm:w-auto sm:min-w-[220px] inline-flex items-center justify-center gap-2 bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 disabled:cursor-not-allowed text-white text-[13px] font-semibold px-6 py-3 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
               >
                 {generatingSummary && (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -707,7 +707,7 @@ export default function AnalisisAdminPage() {
           onClick={() => setHistoryOpen(false)}
         >
           <div
-            className="w-full max-w-xl max-h-[85vh] flex flex-col bg-[#FFFEFC] rounded-[18px] border border-[#E6DFD3] shadow-[0_12px_32px_rgba(35,32,29,0.2)] p-5 sm:p-6"
+            className="w-full max-w-xl max-h-[85vh] flex flex-col bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_12px_32px_rgba(35,32,29,0.2)] p-5 sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#EAE3D7]">
@@ -739,7 +739,7 @@ export default function AnalisisAdminPage() {
                 historyList.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-[12px] bg-[#F7F3ED] border border-[#E6DFD3] p-3.5 space-y-1.5"
+                    className="rounded-xl bg-[#F7F3ED] border border-[#E6DFD3] p-3.5 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px] text-[#7A7065]">
                       <span>

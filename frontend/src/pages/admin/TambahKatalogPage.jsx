@@ -211,7 +211,7 @@ export default function TambahKatalogPage() {
       <main className="flex-1 w-full max-w-[1060px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-12">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10.5px] font-semibold tracking-[0.08em] uppercase mb-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#6E5946] text-xs font-semibold mb-2">
               <Plus className="w-3 h-3" strokeWidth={2} />
               <span>Koleksi Baru</span>
             </span>
@@ -225,13 +225,13 @@ export default function TambahKatalogPage() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="bg-[#FFFEFC] rounded-[20px] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-8">
+          <div className="bg-[#FFFEFC] rounded-3xl border border-[#E6DFD3] p-5 sm:p-8">
             <div className="md:grid md:grid-cols-[210px_1fr] lg:grid-cols-[230px_1fr] md:gap-8 lg:gap-10">
               {/* Bagian Foto */}
               <div className="flex gap-4 md:block items-start">
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className={`w-[108px] h-[142px] md:w-full md:h-auto md:aspect-[3/4] rounded-[14px] overflow-hidden bg-[#F7F3ED] shrink-0 flex items-center justify-center cursor-pointer transition ${
+                  className={`w-[108px] h-[142px] md:w-full md:h-auto md:aspect-[3/4] rounded-xl overflow-hidden bg-[#F7F3ED] shrink-0 flex items-center justify-center cursor-pointer transition ${
                     photoPreview
                       ? 'border border-[#E6DFD3] shadow-sm'
                       : 'border border-dashed border-[#CDBFA9] hover:border-[#8A7252]'
@@ -461,7 +461,7 @@ export default function TambahKatalogPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto sm:min-w-[210px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+              className="w-full sm:w-auto sm:min-w-[210px] bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold px-6 py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
             >
               {submitting ? 'Menyimpan...' : 'Simpan busana baru'}
             </button>
@@ -470,7 +470,7 @@ export default function TambahKatalogPage() {
               type="button"
               onClick={() => navigate('/admin/katalog')}
               disabled={submitting}
-              className="w-full sm:w-auto sm:min-w-[140px] bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#DED4C5] text-[#5C4934] text-[13.5px] font-semibold px-6 py-3.5 rounded-[14px] shadow-[0_2px_6px_rgba(35,32,29,0.05)] transition cursor-pointer"
+              className="w-full sm:w-auto sm:min-w-[140px] bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#DED4C5] text-[#5C4934] text-[13.5px] font-semibold px-6 py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.05)] transition cursor-pointer"
             >
               Batal
             </button>

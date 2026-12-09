@@ -165,7 +165,7 @@ export default function KatalogAdminPage() {
 
         <main className="flex-1 w-full max-w-[1220px] mx-auto px-5 sm:px-8 pt-6 pb-28 md:pb-10">
           {feedbackMessage && (
-            <div className="mb-4 rounded-[14px] bg-[#DCEAE2] border border-[#C3DBCD] px-4 py-3 text-xs font-medium text-[#2F684E] flex items-center justify-between gap-3 shadow-[0_2px_8px_rgba(47,104,78,0.08)]">
+            <div className="mb-4 rounded-xl bg-[#DCEAE2] border border-[#C3DBCD] px-4 py-3 text-xs font-medium text-[#2F684E] flex items-center justify-between gap-3 shadow-[0_2px_8px_rgba(47,104,78,0.08)]">
               <span>{feedbackMessage}</span>
               <button
                 type="button"
@@ -178,10 +178,10 @@ export default function KatalogAdminPage() {
           )}
 
           {/* Header Ringkas Katalog */}
-          <section className="rounded-[20px] bg-gradient-to-br from-[#FFFEFC] via-[#FFFAF4] to-[#F2E9DC] border border-[#E6DFD3] shadow-[0_8px_24px_rgba(102,77,51,0.08)] p-5 sm:p-6">
+          <section className="rounded-3xl bg-[#FFFAF4] border border-[#E6DFD3] p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#7A5E3B] text-[10.5px] font-semibold tracking-[0.08em] uppercase">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DC] text-[#6E5946] text-xs font-semibold">
                   <LayoutGrid className="w-3 h-3" strokeWidth={2} />
                   <span>Katalog Busana</span>
                 </span>
@@ -197,7 +197,7 @@ export default function KatalogAdminPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/katalog/tambah')}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-[#8A7252] hover:bg-[#776145] text-white text-[13px] font-semibold px-5 py-3 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-[#8A7252] hover:bg-[#6E5946] text-white text-[13px] font-semibold px-5 py-3 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2} />
                   <span>Tambah Busana</span>
@@ -221,7 +221,7 @@ export default function KatalogAdminPage() {
                   }}
                   placeholder="Cari kode / nama busana"
                   aria-label="Cari kode atau nama busana"
-                  className="w-full bg-[#FFFEFC] border border-[#E6DFD3] rounded-[12px] shadow-[0_2px_6px_rgba(35,32,29,0.04)] pl-11 pr-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#8E8479] outline-none focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
+                  className="w-full bg-[#FFFEFC] border border-[#E6DFD3] rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.04)] pl-11 pr-4 py-2.5 text-[13.5px] text-[#23201D] placeholder:text-[#8E8479] outline-none focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition"
                 />
               </div>
 
@@ -280,9 +280,9 @@ export default function KatalogAdminPage() {
               {[1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
-                  className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] p-4 flex gap-4 animate-pulse"
+                  className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] p-4 flex gap-4 animate-pulse"
                 >
-                  <div className="w-[104px] sm:w-[116px] h-[136px] sm:h-[144px] rounded-[12px] bg-[#EFE8DD] shrink-0" />
+                  <div className="w-[104px] sm:w-[116px] h-[136px] sm:h-[144px] rounded-xl bg-[#EFE8DD] shrink-0" />
                   <div className="flex-1 space-y-2.5 py-1">
                     <div className="h-3 w-20 bg-[#EFE8DD] rounded" />
                     <div className="h-5 w-3/4 bg-[#EFE8DD] rounded" />
@@ -293,18 +293,18 @@ export default function KatalogAdminPage() {
               ))}
             </div>
           ) : listError ? (
-            <div className="mt-6 bg-[#FFFEFC] rounded-[16px] border border-rose-200 p-6 text-center space-y-3 shadow-[0_4px_14px_rgba(35,32,29,0.06)]">
+            <div className="mt-6 bg-[#FFFEFC] rounded-2xl border border-rose-200 p-6 text-center space-y-3 shadow-[0_4px_14px_rgba(35,32,29,0.06)]">
               <p className="text-xs text-rose-700">{listError}</p>
               <button
                 type="button"
                 onClick={loadKebayaList}
-                className="px-4 py-2 rounded-xl bg-[#8A7252] text-white text-xs font-semibold hover:bg-[#776145] transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#8A7252] text-white text-xs font-semibold hover:bg-[#6E5946] transition cursor-pointer"
               >
                 Coba lagi
               </button>
             </div>
           ) : paginatedKebaya.length === 0 ? (
-            <div className="mt-6 bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] p-10 text-center space-y-2 shadow-[0_4px_14px_rgba(35,32,29,0.06)]">
+            <div className="mt-6 bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] p-10 text-center space-y-2 shadow-[0_4px_14px_rgba(35,32,29,0.06)]">
               <p className="font-serif text-lg text-[#23201D]">
                 {kebayaList.length === 0
                   ? 'Belum ada busana di katalog.'
@@ -322,9 +322,9 @@ export default function KatalogAdminPage() {
                 {paginatedKebaya.map((item) => (
                   <article
                     key={item.id}
-                    className="bg-[#FFFEFC] rounded-[16px] border border-[#E6DFD3] hover:border-[#CBBBA3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] hover:shadow-[0_8px_20px_rgba(102,77,51,0.10)] p-3.5 sm:p-4 flex gap-4 items-stretch transition-all duration-200 hover:-translate-y-0.5 group"
+                    className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] hover:border-[#CBBBA3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] hover:shadow-[0_8px_20px_rgba(102,77,51,0.10)] p-3.5 sm:p-4 flex gap-4 items-stretch transition-all duration-200 hover:-translate-y-0.5 group"
                   >
-                    <div className="w-[104px] sm:w-[116px] h-[136px] sm:h-[144px] rounded-[12px] overflow-hidden bg-[#F3EFE8] border border-[#EAE3D7] shrink-0">
+                    <div className="w-[104px] sm:w-[116px] h-[136px] sm:h-[144px] rounded-xl overflow-hidden bg-[#F3EFE8] border border-[#EAE3D7] shrink-0">
                       <KoleksiThumbnail
                         src={photoUrlOf(item.photoUrl)}
                         alt={item.name}

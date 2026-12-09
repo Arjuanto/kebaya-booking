@@ -4,7 +4,7 @@ import {
   Wallet,
   IdCard,
   CalendarClock,
-  Sparkles,
+  Shirt,
   ShieldAlert,
   Ban,
   PackageCheck,
@@ -68,7 +68,7 @@ export default function PanduanSewaPage() {
     {
       num: '04',
       title: 'Kelengkapan & Sudah Termasuk Laundry',
-      icon: Sparkles,
+      icon: Shirt,
       points: [
         'Harga sewa sudah termasuk jilbab, rok, kamisol (serta selendang jika ada).',
         'Harga sewa sudah termasuk biaya laundry, sehingga kebaya tidak perlu dicuci customer.',
@@ -115,10 +115,10 @@ export default function PanduanSewaPage() {
   return (
     <div className="space-y-8 py-3 sm:py-6">
       <div className="space-y-1.5">
-        <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#7A6549] block">
-          INFORMASI PENYEWAAN · BY ARIEGUNARTI
+        <span className="text-xs sm:text-sm font-bold text-[#7A6549] block">
+          Informasi penyewaan · By Ariegunarti
         </span>
-        <h1 className="font-serif text-2xl sm:text-4xl font-bold text-[#24221F]">
+        <h1 className="font-serif text-2xl sm:text-4xl font-bold text-[#23201D]">
           Panduan &amp; Syarat Sewa
         </h1>
         <p className="text-xs sm:text-sm text-[#605C58] max-w-2xl">
@@ -128,7 +128,7 @@ export default function PanduanSewaPage() {
 
       {/* 4 Langkah Alur Sewa */}
       <section className="space-y-3 sm:space-y-4">
-        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
+        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#23201D]">
           Alur penyewaan
         </h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -140,7 +140,7 @@ export default function PanduanSewaPage() {
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#8A7252] text-white text-xs font-bold">
                 {step.num}
               </span>
-              <h3 className="font-serif text-sm sm:text-lg font-bold text-[#24221F] leading-snug">
+              <h3 className="font-serif text-sm sm:text-lg font-bold text-[#23201D] leading-snug">
                 {step.title}
               </h3>
               <p className="text-[11px] sm:text-sm text-[#605C58] leading-relaxed">
@@ -153,7 +153,7 @@ export default function PanduanSewaPage() {
 
       {/* 8 Poin Syarat dan Ketentuan Resmi Owner */}
       <section className="space-y-3 sm:space-y-4">
-        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#24221F]">
+        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#23201D]">
           Syarat &amp; Ketentuan Sewa
         </h2>
 
@@ -163,7 +163,7 @@ export default function PanduanSewaPage() {
             return (
               <div
                 key={rule.num}
-                className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E8CDB5] shadow-[0_8px_22px_rgba(102,77,51,0.06)] flex gap-3.5 sm:gap-4 items-start"
+                className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E8CDB5] flex gap-3.5 sm:gap-4 items-start"
               >
                 <div className="shrink-0 flex flex-col items-center gap-1">
                   <div className="w-10 h-10 rounded-xl bg-[#F5ECE1] text-[#7A6549] flex items-center justify-center">
@@ -175,7 +175,7 @@ export default function PanduanSewaPage() {
                 </div>
 
                 <div className="space-y-1.5 min-w-0">
-                  <h3 className="font-serif text-base sm:text-lg font-bold text-[#24221F] leading-snug">
+                  <h3 className="font-serif text-base sm:text-lg font-bold text-[#23201D] leading-snug">
                     {rule.title}
                   </h3>
                   <ul className="space-y-1 text-xs sm:text-sm text-[#605C58] leading-relaxed list-disc pl-4">
@@ -194,18 +194,18 @@ export default function PanduanSewaPage() {
       <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <Link
           to="/katalog"
-          className="btn-ag-primary w-full sm:w-auto px-7 py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase inline-flex items-center justify-center"
+          className="btn-ag-primary w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-bold inline-flex items-center justify-center"
         >
-          JELAJAHI KATALOG
+          Cek tanggal &amp; ukuran
         </Link>
         <a
           href={ADMIN_WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full sm:w-auto px-6 py-3.5 rounded-[14px] text-xs sm:text-sm font-bold tracking-wide uppercase border border-[#E8CDB5] text-[#24221F] hover:bg-[#FAF7F2] transition inline-flex items-center justify-center gap-2 bg-white"
+          className="w-full sm:w-auto px-6 py-3.5 rounded-xl text-sm font-bold border border-[#E8CDB5] text-[#23201D] hover:bg-[#FAF7F2] transition inline-flex items-center justify-center gap-2 bg-white"
         >
-          <MessageCircle className="w-4 h-4 text-[#7A6549]" />
-          <span>CHAT ADMIN ({ADMIN_WHATSAPP_DISPLAY})</span>
+          <MessageCircle className="w-4 h-4 text-[#7A6549]" aria-hidden="true" />
+          <span>Chat admin ({ADMIN_WHATSAPP_DISPLAY})</span>
         </a>
       </div>
     </div>

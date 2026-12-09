@@ -12,7 +12,7 @@ export default function Footer() {
           href={ADMIN_WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-semibold text-[#7A6549] hover:text-[#24221F] transition"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#7A6549] hover:text-[#23201D] transition"
         >
           <MessageCircle className="w-3.5 h-3.5" />
           <span>WhatsApp Admin: {ADMIN_WHATSAPP_DISPLAY}</span>
