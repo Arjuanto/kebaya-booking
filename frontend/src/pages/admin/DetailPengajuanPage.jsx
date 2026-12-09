@@ -521,8 +521,8 @@ export default function DetailPengajuanPage() {
           </h2>
 
           {!isTerminalRejectedOrCancelled && (
-            <div className="mt-5 pt-4 border-t border-[#E6DFD3] px-0 sm:px-4">
-              <div className="flex items-start justify-between">
+            <div className="mt-5 pt-4 border-t border-[#E6DFD3] px-0 sm:px-4 overflow-x-auto">
+              <div className="flex items-start justify-between min-w-[336px] sm:min-w-0">
                 {STEPPER_STAGES.map((stage, idx) => {
                   const isCompleted = idx < activeStepIndex;
                   const isCurrent = idx === activeStepIndex;
@@ -530,7 +530,7 @@ export default function DetailPengajuanPage() {
 
                   return (
                     <React.Fragment key={stage.key}>
-                      <div className="flex flex-col items-center text-center shrink-0 w-[62px] sm:w-20">
+                      <div className="flex flex-col items-center text-center shrink-0 w-[68px] sm:w-20">
                         <div
                           className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[11px] sm:text-xs font-medium transition ${
                             isCompleted || isCurrent
@@ -545,7 +545,7 @@ export default function DetailPengajuanPage() {
                           )}
                         </div>
                         <span
-                          className={`text-[9.5px] sm:text-[11px] mt-1.5 sm:mt-2 leading-tight whitespace-nowrap ${
+                          className={`text-[10.5px] sm:text-[11px] mt-1.5 sm:mt-2 leading-tight whitespace-nowrap ${
                             isCompleted || isCurrent
                               ? 'font-semibold text-[#23201D]'
                               : 'text-[#6E5946]'
@@ -557,7 +557,7 @@ export default function DetailPengajuanPage() {
 
                       {!isLast && (
                         <div
-                          className={`flex-1 h-[1.5px] mt-3.5 sm:mt-4 -mx-2 sm:mx-1 ${
+                          className={`flex-1 h-[1.5px] mt-3.5 sm:mt-4 -mx-1 sm:mx-1 ${
                             idx < activeStepIndex ? 'bg-[#8A7252]' : 'bg-[#DFD4C5]'
                           }`}
                         />
@@ -937,7 +937,7 @@ export default function DetailPengajuanPage() {
                       Catat DP
                     </h3>
 
-                    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                       <div>
                         <label
                           htmlFor="dp-amount"

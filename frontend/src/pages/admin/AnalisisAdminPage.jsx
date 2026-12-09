@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Award, BarChart2, Calendar, ChevronDown, Package, RefreshCw, Sparkles, TrendingUp, X } from 'lucide-react';
+import { Award, BarChart2, Calendar, ChevronDown, Loader2, Package, Sparkles, TrendingUp, X } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import Sidebar from '../../components/Sidebar';
 import Footer from '../../components/Footer';
@@ -83,6 +83,13 @@ function formatPeriodRange(period) {
   return `${fromLabel} ${fromYear}–${toLabel} ${toYear}`;
 }
 
+function formatDataSourceLabel(dataSource) {
+  if (dataSource === 'asli') return 'Data asli';
+  if (dataSource === 'contoh') return 'Data contoh';
+  if (dataSource === 'campuran') return 'Data campuran';
+  return null;
+}
+
 function formatDataSourceFooter(dataSource) {
   if (dataSource === 'asli') return 'Data asli pemesanan UMKM';
   if (dataSource === 'campuran') return 'Data campuran · sebagian data contoh';
@@ -122,6 +129,8 @@ export default function AnalisisAdminPage() {
   const [predictionError, setPredictionError] = useState('');
 
   const [latestSummary, setLatestSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [isFallbackSummary, setIsFallbackSummary] = useState(false);
   const [generatingSummary, setGeneratingSummary] = useState(false);
   const [summaryError, setSummaryError] = useState('');
 
@@ -134,6 +143,9 @@ export default function AnalisisAdminPage() {
   const loadAnalyticsAndSummary = useCallback(async () => {
     setAnalyticsLoading(true);
     setAnalyticsError('');
+    setSummaryLoading(true);
+    setSummaryError('');
+    setIsFallbackSummary(false);
 
     const [analyticsRes, summaryRes] = await Promise.allSettled([
       apiClient.get('/admin/analytics'),
@@ -152,7 +164,16 @@ export default function AnalisisAdminPage() {
 
     if (summaryRes.status === 'fulfilled') {
       setLatestSummary(summaryRes.value?.data ?? null);
+    } else if (summaryRes.reason?.code === 'NOT_FOUND') {
+      // 404 pada /latest adalah keadaan normal saat belum ada ringkasan berhasil
+      setLatestSummary(null);
+    } else {
+      setLatestSummary(null);
+      if (summaryRes.reason?.message) {
+        setSummaryError(summaryRes.reason.message);
+      }
     }
+    setSummaryLoading(false);
   }, []);
 
   const loadPrediction = useCallback(async (month) => {
@@ -179,23 +200,31 @@ export default function AnalisisAdminPage() {
     loadPrediction(targetMonth);
   }, [targetMonth, loadPrediction]);
 
-  const handleRefreshAll = () => {
-    loadAnalyticsAndSummary();
-    loadPrediction(targetMonth);
-  };
-
   const handleGenerateSummary = async () => {
+    if (generatingSummary) return;
     setGeneratingSummary(true);
     setSummaryError('');
+    setIsFallbackSummary(false);
     try {
       const res = await apiClient.post('/admin/ai-summaries', { targetMonth });
       if (res?.data) {
         setLatestSummary(res.data);
+        setIsFallbackSummary(false);
       }
     } catch (err) {
       setSummaryError(err?.message || 'Gagal membuat ringkasan AI.');
-      if (err?.data?.lastSummary) {
-        setLatestSummary(err.data.lastSummary);
+      const fallback = err?.data?.lastSummary ?? null;
+      if (fallback) {
+        setLatestSummary((prev) => ({
+          ...fallback,
+          input:
+            fallback.input ??
+            (prev?.id && prev.id === fallback.id ? prev.input : undefined),
+        }));
+        setIsFallbackSummary(true);
+      } else {
+        setLatestSummary(null);
+        setIsFallbackSummary(false);
       }
     } finally {
       setGeneratingSummary(false);
@@ -219,27 +248,39 @@ export default function AnalisisAdminPage() {
   };
 
   const periodText = formatPeriodRange(analytics?.period);
-  const dataSourceBadge = analytics?.dataSource
-    ? `DATA ${String(analytics.dataSource).toUpperCase()}`
-    : null;
+  const analyticsSourceLabel = formatDataSourceLabel(analytics?.dataSource);
+  const analyticsSourceBadgeClass =
+    analytics?.dataSource === 'asli'
+      ? 'bg-[#DCEAE2] border-[#BBD6C7] text-[#2F684E]'
+      : 'bg-[#FFFEFC] border-[#E6DFD3] text-[#6E5946]';
 
   const busyPeriods = analytics?.busyPeriods ?? [];
   const topKebaya = analytics?.topKebaya ?? [];
   const recommendations =
     analytics?.dataSource === 'asli' ? analytics?.recommendations ?? [] : [];
 
-  const validPrediction = prediction && prediction.sizeBreakdown !== 'tiruan';
+  const validPrediction =
+    Boolean(prediction) &&
+    prediction.sizeBreakdown !== 'tiruan' &&
+    prediction.totalPredicted !== null &&
+    prediction.totalPredicted !== undefined;
   const predictedCount = validPrediction
-    ? Math.round(Number(prediction.totalPredicted ?? 0))
+    ? Math.round(Number(prediction.totalPredicted))
     : null;
+  const maeRaw = prediction?.model?.maeValidasi;
   const maeValue =
     validPrediction &&
-    prediction.model?.maeValidasi !== null &&
-    prediction.model?.maeValidasi !== undefined
-      ? Math.round(Number(prediction.model.maeValidasi))
+    maeRaw !== null &&
+    maeRaw !== undefined &&
+    Number.isFinite(Number(maeRaw))
+      ? Math.round(Number(maeRaw))
       : null;
-
-  const isRefreshing = analyticsLoading || predictionLoading;
+  const predictionSourceLabel = formatDataSourceLabel(prediction?.dataSource);
+  const sizePredictions = Array.isArray(prediction?.predictions)
+    ? prediction.predictions.filter(
+        (item) => String(item?.size || '').trim().toUpperCase() !== 'TOTAL'
+      )
+    : [];
 
   return (
     <div className="min-h-screen flex bg-[#F7F3ED] text-[#23201D]">
@@ -261,9 +302,11 @@ export default function AnalisisAdminPage() {
                     <BarChart2 className="w-3 h-3" strokeWidth={2} />
                     <span>Analisis &amp; Prediksi</span>
                   </span>
-                  {dataSourceBadge && (
-                    <span className="px-2.5 py-1 rounded-full bg-[#FFFEFC] border border-[#E6DFD3] text-[10.5px] font-semibold tracking-[0.04em] text-[#6E5946]">
-                      {dataSourceBadge}
+                  {analyticsSourceLabel && (
+                    <span
+                      className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold tracking-[0.02em] ${analyticsSourceBadgeClass}`}
+                    >
+                      {analyticsSourceLabel}
                     </span>
                   )}
                 </div>
@@ -380,25 +423,55 @@ export default function AnalisisAdminPage() {
                   </div>
                 ) : validPrediction ? (
                   <div className="mt-4">
-                    <p className="font-serif text-[28px] sm:text-[32px] font-normal text-[#23201D] leading-tight">
-                      Sekitar {predictedCount} pengajuan
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-800">
+                      Perkiraan awal: data masih terbatas
+                    </span>
+                    <p className="font-serif text-[28px] sm:text-[32px] font-normal text-[#23201D] leading-tight mt-2">
+                      Sekitar {predictedCount} pemesanan
                     </p>
                     {maeValue !== null && (
                       <p className="text-[12.5px] text-[#5C5349] mt-1.5">
-                        Rata-rata meleset ±{maeValue} pengajuan per minggu
+                        Rata-rata meleset sekitar {maeValue} pemesanan per minggu
                       </p>
                     )}
-                    <p className="text-[11.5px] text-[#7A7065] mt-2.5">
-                      Sumber data:{' '}
-                      <span className="font-semibold text-[#5C4934]">
-                        {String(prediction.dataSource).toUpperCase()}
-                      </span>
-                    </p>
+                    {prediction.sizeBreakdown !== 'tidak_tersedia' &&
+                      sizePredictions.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {sizePredictions.map((item) => (
+                            <span
+                              key={item.size}
+                              className="px-2.5 py-1 rounded-lg bg-[#F7F3ED] border border-[#E6DFD3] text-[11.5px] text-[#5C4934]"
+                            >
+                              Ukuran {item.size}:{' '}
+                              <span className="font-semibold text-[#23201D]">
+                                {Math.round(Number(item.predictedCount ?? 0))}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    {predictionSourceLabel && (
+                      <p className="text-[11.5px] text-[#7A7065] mt-3">
+                        Sumber data:{' '}
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full font-semibold ${
+                            prediction.dataSource === 'asli'
+                              ? 'bg-[#DCEAE2] text-[#2F684E]'
+                              : 'bg-[#EEE7DC] text-[#5C4934]'
+                          }`}
+                        >
+                          {predictionSourceLabel}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 ) : (
-                  <p className="text-xs text-[#7A7065] mt-4">
+                  <div
+                    role="alert"
+                    className="mt-4 rounded-[12px] bg-amber-50 border border-amber-200 px-4 py-3 text-[12.5px] text-amber-800"
+                  >
                     {predictionError || 'Prediksi sedang tidak tersedia.'}
-                  </p>
+                  </div>
                 )}
               </div>
 
@@ -407,10 +480,14 @@ export default function AnalisisAdminPage() {
                 <p className="font-semibold text-[#5C4934]">Catatan model</p>
                 <p className="text-[#7A7065] mt-1">
                   Perkiraan, bukan jaminan.
-                  {validPrediction && prediction.note ? ` ${prediction.note}` : ''}
                 </p>
-                {(!validPrediction || prediction.dataSource !== 'asli') && (
-                  <p className="text-[#7A7065]">
+                {prediction?.note && (
+                  <p className="text-[#5C4934] mt-1.5 font-medium">
+                    {prediction.note}
+                  </p>
+                )}
+                {validPrediction && prediction.dataSource !== 'asli' && (
+                  <p className="text-[#7A7065] mt-1">
                     Data contoh tidak menghasilkan rekomendasi.
                   </p>
                 )}
@@ -481,7 +558,9 @@ export default function AnalisisAdminPage() {
                 </div>
               ) : recommendations.length === 0 ? (
                 <div className="mt-4 rounded-[12px] bg-[#F7F3ED] border border-[#EAE3D7] px-4 py-3 text-[12.5px] text-[#7A7065]">
-                  Rekomendasi hanya dari data asli.
+                  {analytics?.dataSource && analytics.dataSource !== 'asli'
+                    ? 'Data contoh tidak menghasilkan rekomendasi stok.'
+                    : 'Rekomendasi hanya tersedia dari data asli.'}
                 </div>
               ) : (
                 <ul className="mt-4 space-y-2 text-[13px] text-[#5C5349] list-disc pl-4">
@@ -517,34 +596,81 @@ export default function AnalisisAdminPage() {
               </div>
             )}
 
-            {latestSummary?.summary && (
-              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.05)] p-4 sm:p-5 space-y-2">
-                <p className="text-[13px] text-[#23201D] leading-relaxed">
-                  {latestSummary.summary}
-                </p>
-                <p className="text-[11px] text-[#7A7065]">
-                  Dibuat {formatTimestamp(latestSummary.createdAt)}
-                  {latestSummary.input?.targetMonth
-                    ? ` · Target ${formatMonthLong(latestSummary.input.targetMonth)}`
-                    : ''}
-                </p>
-                {latestSummary.input?.targetMonth && latestSummary.input.targetMonth !== targetMonth && (
-                  <p className="text-[11px] text-amber-800">
-                    Ringkasan ini untuk {formatMonthLong(latestSummary.input.targetMonth)}. Buat ulang untuk{' '}
-                    {formatMonthLong(targetMonth)}.
-                  </p>
-                )}
+            {summaryLoading ? (
+              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-[#E6DFD3] p-4 sm:p-5 space-y-2.5 animate-pulse">
+                <div className="h-4 bg-[#EFE8DD] rounded w-3/4" />
+                <div className="h-4 bg-[#EFE8DD] rounded w-5/6" />
+                <div className="h-4 bg-[#EFE8DD] rounded w-1/2" />
               </div>
-            )}
+            ) : latestSummary?.summary ? (
+              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-[#E6DFD3] shadow-[0_2px_8px_rgba(35,32,29,0.05)] p-4 sm:p-5">
+                {isFallbackSummary && (
+                  <div className="mb-3 pb-2.5 border-b border-[#EFE8DD] flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
+                      Ringkasan sebelumnya
+                    </span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                  <div className="md:col-span-8 space-y-2">
+                    <p className="text-[13px] text-[#23201D] leading-relaxed whitespace-pre-line">
+                      {latestSummary.summary}
+                    </p>
+                    {latestSummary.input?.targetMonth &&
+                      latestSummary.input.targetMonth !== targetMonth && (
+                        <p className="text-[11px] text-amber-800">
+                          Ringkasan ini dibuat untuk{' '}
+                          {formatMonthLong(latestSummary.input.targetMonth)}. Buat
+                          ulang untuk {formatMonthLong(targetMonth)}.
+                        </p>
+                      )}
+                  </div>
+
+                  <aside className="md:col-span-4 rounded-[12px] bg-[#F7F3ED] border border-[#EAE3D7] p-3.5 space-y-2 text-[11.5px]">
+                    <div>
+                      <p className="text-[#7A7065]">Tanggal dibuat</p>
+                      <p className="font-semibold text-[#23201D] mt-0.5">
+                        {formatTimestamp(latestSummary.createdAt)}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-[#E6DFD3]">
+                      <p className="text-[#7A7065]">Bulan target</p>
+                      <p className="font-semibold text-[#23201D] mt-0.5">
+                        {latestSummary.input?.targetMonth
+                          ? formatMonthLong(latestSummary.input.targetMonth)
+                          : 'Tidak tercantum'}
+                      </p>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            ) : !summaryError ? (
+              <div className="mt-4 rounded-[14px] bg-[#FFFEFC] border border-dashed border-[#D9CEBC] p-4 sm:p-5 text-[12.5px] text-[#605C58]">
+                Belum ada ringkasan AI yang dibuat. Pilih bulan perkiraan di
+                bagian atas, lalu klik tombol{' '}
+                <span className="font-semibold text-[#5C4934]">
+                  &ldquo;Buat ringkasan&rdquo;
+                </span>{' '}
+                untuk membuat ringkasan pertama.
+              </div>
+            ) : null}
 
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={handleGenerateSummary}
                 disabled={generatingSummary}
-                className="w-full sm:w-auto sm:min-w-[220px] bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 text-white text-[13px] font-semibold px-6 py-3 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                className="w-full sm:w-auto sm:min-w-[220px] inline-flex items-center justify-center gap-2 bg-[#8A7252] hover:bg-[#776145] disabled:opacity-60 disabled:cursor-not-allowed text-white text-[13px] font-semibold px-6 py-3 rounded-[12px] shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
               >
-                {generatingSummary ? 'Membuat ringkasan...' : 'Buat ringkasan'}
+                {generatingSummary && (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                )}
+                <span>
+                  {generatingSummary
+                    ? 'Membuat ringkasan...'
+                    : 'Buat ringkasan'}
+                </span>
               </button>
 
               <button
@@ -555,6 +681,17 @@ export default function AnalisisAdminPage() {
                 Lihat riwayat ringkasan
               </button>
             </div>
+
+            {generatingSummary && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="mt-2.5 text-[11.5px] text-[#6E5946]"
+              >
+                Sedang memproses ringkasan AI. Mohon tunggu hingga proses
+                selesai sebelum menekan tombol lagi.
+              </p>
+            )}
           </section>
         </main>
 
