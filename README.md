@@ -34,6 +34,17 @@ Browser ──▶ frontend/ (React + Vite + Tailwind, Netlify)
 
 Kontrak API ada di [docs/api-contract.md](docs/api-contract.md). Rincian ringkasan AI ada di [docs/ai-summary.md](docs/ai-summary.md).
 
+## Library
+
+| Bagian | Library utama |
+| --- | --- |
+| Frontend | React 18, React Router 6, Axios, lucide-react (ikon); Vite 6 dan Tailwind CSS 3 untuk build dan styling |
+| Backend | Express 5, Joi (validasi), pg (PostgreSQL), jsonwebtoken dan bcryptjs (login admin), express-rate-limit, cors |
+| Layanan model | FastAPI, uvicorn, pydantic, pandas, numpy, scikit-learn, joblib, python-dotenv |
+| Notebook dan tes model | Jupyter Notebook, matplotlib, openpyxl, pytest, httpx |
+
+Versi persis ada di `frontend/package.json`, `backend/package.json`, dan `ml-service/requirements*.txt` (versi Python dikunci, lihat [ml-service/README.md](ml-service/README.md) bagian 2). Backend memanggil Gemini dan layanan model dengan `fetch` bawaan Node.js, tanpa SDK tambahan.
+
 ## Struktur folder
 
 | Folder | Isi | Penjelasan lebih lanjut |
@@ -90,6 +101,19 @@ Untuk ringkasan AI, isi `GEMINI_API_KEY` di `backend/.env`. Kunci ini hanya disi
 - Repositori, notebook, dan materi demo tidak memuat nama, nomor telepon, atau data pribadi pelanggan. Pengajuan uji memakai nama dan nomor buatan.
 
 Rincian sumber, kolom, dan aturan pembuatan data contoh ada di [data/clean/README_data.md](data/clean/README_data.md).
+
+## Perbandingan model prediksi
+
+Model memprediksi jumlah pemesanan per minggu dari jumlah hari wisuda di minggu itu (`n_acara`). Evaluasinya bergulir: untuk setiap minggu uji, model dilatih memakai semua minggu sebelumnya lalu memprediksi minggu itu. Ada 13 minggu uji mulai 10 Agustus 2026, semuanya dari data asli.
+
+| Model | MAE | RMSE | MAE minggu biasa | MAE minggu wisuda |
+| --- | --- | --- | --- | --- |
+| Pembanding: rata-rata minggu sebelumnya | 13,52 | 26,52 | 3,37 | 47,36 |
+| Pembanding: sama dengan minggu lalu | 11,92 | 20,44 | 3,90 | 38,67 |
+| Ridge | 7,48 | 14,85 | 1,85 | 26,21 |
+| **Random Forest (dipakai)** | **7,23** | 15,86 | 1,90 | 25,00 |
+
+Random Forest dipilih karena MAE-nya paling kecil; aturan "pilih MAE terkecil" ditetapkan sebelum evaluasi. Selisihnya dengan Ridge kecil, dan keduanya memangkas MAE sekitar 40% dibanding pembanding terbaik. Setelah dipilih, model dilatih ulang pada semua 23 minggu data asli. Analisis kesalahan dan cara menjalankan ulang ada di [ml-service/README.md](ml-service/README.md) bagian 4.
 
 ## Batasan
 
