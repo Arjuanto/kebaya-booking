@@ -308,7 +308,7 @@ export default function CatalogPage() {
     } else if (!booking.agreeTerms) {
       const agreeEl = document.getElementById('agreeTerms');
       agreeEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      agreeEl?.focus();
+      agreeEl?.focus({ preventScroll: true });
     }
     if (!contactValid || !booking.agreeTerms) return;
     setSubmitError('');
@@ -626,8 +626,6 @@ export default function CatalogPage() {
               <p className="text-xs text-[#77716B] leading-relaxed">
                 Tersedia saat ini, jadwal belum terkunci sampai DP dikonfirmasi admin. Ketersediaan dicek ulang saat pengajuan dikirim. Jangan membayar sebelum dikonfirmasi admin.
               </p>
-
-              <FieldError message={termsError} />
 
               <button
                 type="submit"
