@@ -102,10 +102,21 @@ function toJakartaIso(dateInput) {
   return `${dateInput}T12:00:00+07:00`;
 }
 
-function getStageSubtitle(booking, dpConflict, showFittingForm) {
+function isOverlappingPeriod(a, b) {
+  if (!a?.start || !a?.end || !b?.start || !b?.end) return false;
+  return a.start <= b.end && b.start <= a.end;
+}
+
+function getStageSubtitle(
+  booking,
+  dpConflict,
+  showFittingForm,
+  hasPreflightConflict = false
+) {
   if (!booking) return '';
   if (booking.status === 'pending') {
     if (dpConflict) return 'Menunggu · Catat DP gagal';
+    if (hasPreflightConflict) return 'Menunggu · Sudah terkonfirmasi DP lain';
     return showFittingForm
       ? 'Menunggu · Fitting opsional'
       : 'Menunggu · Catat uang muka';
@@ -121,10 +132,15 @@ function getStageSubtitle(booking, dpConflict, showFittingForm) {
   return '';
 }
 
-function getStepperIndex(booking, dpConflict, showFittingForm) {
+function getStepperIndex(
+  booking,
+  dpConflict,
+  showFittingForm,
+  hasPreflightConflict = false
+) {
   if (!booking) return 0;
   if (booking.status === 'pending') {
-    if (dpConflict || showFittingForm) return 0;
+    if (dpConflict || showFittingForm || hasPreflightConflict) return 0;
     return 1;
   }
   if (booking.status === 'dp_paid') return 2;
@@ -259,6 +275,7 @@ export default function DetailPengajuanPage() {
 
   const [actionError, setActionError] = useState('');
   const [dpConflict, setDpConflict] = useState(null);
+  const [preflightConflicts, setPreflightConflicts] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [editingFitting, setEditingFitting] = useState(false);
   const [skipFittingStep, setSkipFittingStep] = useState(false);
@@ -283,15 +300,44 @@ export default function DetailPengajuanPage() {
     setDpConflict(null);
     setEditingFitting(false);
     setSkipFittingStep(false);
+    if (data?.status !== 'pending') {
+      setPreflightConflicts([]);
+    }
   }, []);
 
   const loadBooking = useCallback(async () => {
     setLoading(true);
     setLoadError('');
+    setPreflightConflicts([]);
     try {
       const res = await apiClient.get(`/admin/bookings/${id}`);
       const data = res?.data ?? null;
+      let conflicts = [];
+      if (
+        data?.status === 'pending' &&
+        data?.kebaya?.id &&
+        data?.rentalPeriod?.start &&
+        data?.rentalPeriod?.end
+      ) {
+        try {
+          const blockingRes = await apiClient.get('/admin/bookings', {
+            params: {
+              kebayaId: data.kebaya.id,
+              status: 'dp_paid,paid_off,handed_over,returned',
+              limit: 100,
+            },
+          });
+          conflicts = (blockingRes?.data?.bookings ?? []).filter(
+            (other) =>
+              other.id !== data.id &&
+              isOverlappingPeriod(other.rentalPeriod, data.rentalPeriod)
+          );
+        } catch {
+          conflicts = [];
+        }
+      }
       setBooking(data);
+      setPreflightConflicts(conflicts);
       if (data) syncFormDefaults(data);
     } catch (err) {
       setLoadError(err?.message || 'Gagal memuat detail pengajuan.');
@@ -304,7 +350,6 @@ export default function DetailPengajuanPage() {
     loadBooking();
   }, [loadBooking]);
 
-  // Pesan salah dari satu form tidak terbawa ke form lain saat form fitting dibuka, ditutup, atau dilewati.
   useEffect(() => {
     setActionError('');
   }, [editingFitting, skipFittingStep]);
@@ -483,14 +528,22 @@ export default function DetailPengajuanPage() {
     booking.status === 'rejected' || booking.status === 'cancelled';
   const canEditFitting =
     booking.status === 'pending' || booking.status === 'dp_paid';
+  const hasPreflightConflict =
+    booking.status === 'pending' && preflightConflicts.length > 0;
   const showFittingForm =
     canEditFitting &&
     !dpConflict &&
     (editingFitting ||
       (booking.status === 'pending' &&
         booking.needsFitting === null &&
-        !skipFittingStep));
-  const activeStepIndex = getStepperIndex(booking, dpConflict, showFittingForm);
+        !skipFittingStep &&
+        !hasPreflightConflict));
+  const activeStepIndex = getStepperIndex(
+    booking,
+    dpConflict,
+    showFittingForm,
+    hasPreflightConflict
+  );
   const periodRangeText = formatPeriodRange(booking.rentalPeriod);
   const duplicateIdsText =
     booking.hasDuplicate && booking.duplicateWith?.length
@@ -516,7 +569,12 @@ export default function DetailPengajuanPage() {
           </div>
 
           <h2 className="font-serif text-[21px] sm:text-[24px] font-normal text-[#23201D] mt-2">
-            {getStageSubtitle(booking, dpConflict, showFittingForm)}
+            {getStageSubtitle(
+              booking,
+              dpConflict,
+              showFittingForm,
+              hasPreflightConflict
+            )}
           </h2>
 
           {!isTerminalRejectedOrCancelled && (
@@ -671,7 +729,7 @@ export default function DetailPengajuanPage() {
               </p>
             </section>
 
-            {/* Callout Kiri: Pengajuan Ganda (saat Catat DP) atau Periode Terkunci */}
+            {/* Pengajuan Ganda (saat Catat DP) atau Periode Terkunci */}
             {booking.status === 'pending' &&
               !showFittingForm &&
               !dpConflict &&
@@ -921,6 +979,41 @@ export default function DetailPengajuanPage() {
             {/* 3. Pending -> Catat DP manual */}
             {booking.status === 'pending' && !showFittingForm && !dpConflict && (
               <>
+                {hasPreflightConflict && (
+                  <div
+                    role="alert"
+                    className="rounded-xl bg-[#EFE6D8] border border-[#E0D2BE] p-5 space-y-2.5"
+                  >
+                    <p className="text-[14px] font-semibold text-[#7A5633]">
+                      Kebaya Sudah Terkonfirmasi DP untuk Pengajuan Lain
+                    </p>
+                    <p className="text-[13px] text-[#8B6443] leading-relaxed">
+                      {booking.kebaya?.code || 'Kebaya'} sudah terkonfirmasi DP untuk{' '}
+                      {preflightConflicts
+                        .map(
+                          (conflict) =>
+                            `pengajuan #${conflict.id} (${formatPeriodRange(conflict.rentalPeriod)})`
+                        )
+                        .join(', ')}
+                      . Sebaiknya tolak pengajuan ini agar tidak terjadi bentrok jadwal.
+                    </p>
+
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      {preflightConflicts.map((conflict) => (
+                        <button
+                          key={conflict.id}
+                          type="button"
+                          onClick={() => navigate(`/admin/bookings/${conflict.id}`)}
+                          className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#7A5633] hover:text-[#23201D] transition cursor-pointer"
+                        >
+                          <span>Lihat pengajuan #{conflict.id}</span>
+                          <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <BookingSummaryCard
                   booking={booking}
                   canEditFitting
@@ -930,7 +1023,7 @@ export default function DetailPengajuanPage() {
                 <form onSubmit={handleRecordDp} className="space-y-3">
                   <div className="bg-[#FFFEFC] rounded-2xl border border-[#E6DFD3] shadow-[0_4px_14px_rgba(35,32,29,0.06)] p-5 sm:p-6 space-y-4">
                     <h3 className="font-serif text-[20px] font-normal text-[#23201D]">
-                      Catat DP
+                      {hasPreflightConflict ? 'Tindak Lanjut Pengajuan' : 'Catat DP'}
                     </h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
@@ -986,7 +1079,11 @@ export default function DetailPengajuanPage() {
                         maxLength={500}
                         value={rejectNote}
                         onChange={(e) => setRejectNote(e.target.value)}
-                        placeholder="Tulis alasan jika menolak pengajuan."
+                        placeholder={
+                          hasPreflightConflict
+                            ? 'Konfirmasi ulang jadwal dengan pelanggan.'
+                            : 'Tulis alasan jika menolak pengajuan.'
+                        }
                         className="w-full rounded-xl bg-[#EAE3D7]/70 border border-[#E2D9CB] px-4 py-2.5 text-[13px] text-[#23201D] placeholder:text-[#8E8479] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
                       />
                     </div>
@@ -998,22 +1095,36 @@ export default function DetailPengajuanPage() {
                     )}
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                  <div
+                    className={`flex gap-3 ${
+                      hasPreflightConflict ? 'flex-col-reverse' : 'flex-col'
+                    }`}
                   >
-                    {submitting ? 'Menyimpan...' : 'Catat DP & kunci periode'}
-                  </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className={
+                        hasPreflightConflict
+                          ? 'w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] disabled:opacity-60 border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer'
+                          : 'w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer'
+                      }
+                    >
+                      {submitting ? 'Menyimpan...' : 'Catat DP & kunci periode'}
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={handleReject}
-                    disabled={submitting}
-                    className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
-                  >
-                    Tolak Pengajuan
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleReject}
+                      disabled={submitting}
+                      className={
+                        hasPreflightConflict
+                          ? 'w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer'
+                          : 'w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] disabled:opacity-60 border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer'
+                      }
+                    >
+                      {submitting ? 'Memproses...' : 'Tolak Pengajuan'}
+                    </button>
+                  </div>
                 </form>
               </>
             )}
