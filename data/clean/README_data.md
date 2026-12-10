@@ -60,8 +60,8 @@ Konsekuensi: kesimpulan tentang usaha UMKM hanya boleh memakai tanggal dan kode 
 
 Yang dapat diperiksa dari dataset:
 - LD selalu berada di dalam `ld_kebaya_spec` kebaya yang dipesan (100% baris) dan minimal 82 cm. LD contoh di bawah 82 dibuat ulang di rentang 82-90 (6 baris, seed 2026; daftar di sheet `ld_dibuat_ulang`).
-- Pada baris contoh, kebaya yang sama tidak pernah dipesan dengan jarak kurang dari 5 hari. Jarak 2-4 hari hanya ada di baris asli.
-- Volume contoh per bulan sekitar 89-189 baris. Tujuan "Hari Kartini" pada contoh terpusat di April (105 dari 131).
+- Pada baris contoh, kebaya yang sama tidak pernah dipesan dengan jarak kurang dari 5 hari (jarak aman untuk blok dengan jeda laundry 2 hari). Jarak 0-4 hari hanya ada di baris asli.
+- Volume contoh per bulan sekitar 89-178 baris. Tujuan "Hari Kartini" pada contoh terpusat di April (105 dari 125 baris contoh).
 - Proporsi tujuan acara, status pembayaran, dan status fitting pada contoh mendekati baris asli (selisih umumnya di bawah 6 poin persen; Hari Kartini berbeda jauh karena baris asli tidak mencakup April). Karena nilai-nilai ini buatan tim di baris asli juga, kemiripan itu bukan bukti kondisi usaha sebenarnya.
 
 Aturan baru pada versi ini:
@@ -70,16 +70,17 @@ Aturan baru pada versi ini:
 
 LD, TB, dan BB dibuat tim untuk seluruh 1.640 baris (termasuk baris asli) karena spreadsheet asli tidak memuatnya. Rentang LD tiap kebaya (`ld_kebaya_spec`) berasal dari owner, dan LD pelanggan diambil di dalam rentang kebaya yang dipesan serta minimal 82 cm (tabel ukuran owner). Hasil akhirnya: LD 93,9 ± 6,1 cm, TB 158,5 ± 4,3 cm, BB 58,1 ± 7,5 kg. Cara pembangkitan TB dan BB tidak didokumentasikan secara rinci; yang dapat diamati, keduanya berkorelasi positif dengan LD (r = 0,59 untuk TB dan 0,91 untuk BB). Ukuran pelanggan ditentukan dari LD saja, bukan dari TB atau BB. Data ini tidak mewakili pelanggan sebenarnya.
 
-`is_musim_ramai` = 1 untuk bulan April, Mei, Juli, Oktober, November, dan Desember. Aturan ini buatan tim dan belum dikonfirmasi owner. Keterangan owner hanya menyebut puncak pesanan pada musim wisuda dan Hari Kartini. Dasar pemilihannya: April dan Mei dari keterangan owner (musim wisuda dan Hari Kartini); Juli, Oktober, dan November karena bulan itu paling banyak baris di data asli (48, 72, 93 dibanding sekitar 21 pada bulan lain). Perlu dicatat, lonjakan itu bisa jadi karena tanggal di sumber menggumpal (lihat bagian 7), bukan karena bulan itu memang ramai; aturan ini akan ditinjau ulang setelah owner mengonfirmasi soal tanggal. Desember belum punya dasar dan sebaiknya dianggap tebakan tim.
+`is_musim_ramai` = 1 untuk bulan April, Mei, Juli, Oktober, November, dan Desember. Aturan ini buatan tim dan belum dikonfirmasi owner. Keterangan owner hanya menyebut puncak pesanan pada musim wisuda dan Hari Kartini. Dasar pemilihannya: April dan Mei dari keterangan owner (musim wisuda dan Hari Kartini); Juli, Oktober, dan November karena bulan itu paling banyak baris di data asli (48, 72, 93 dibanding sekitar 21 pada bulan lain). Owner sudah mengonfirmasi (28 Nov 2026) bahwa tanggal di spreadsheet adalah tanggal pemakaian, dan lonjakan pada ketiga bulan itu jatuh di hari wisuda (lihat bagian 7). Jadi yang ramai adalah hari wisudanya, bukan bulannya; kolom ini tidak dipakai model di `ml-service`. Desember belum punya dasar dan sebaiknya dianggap tebakan tim.
 
-Kode kebaya dan tanggal pada baris contoh dipilih acak, dengan syarat kebaya yang sama tidak dipesan lagi dalam waktu kurang dari jarak aman (H-1 sampai H+1 + jeda laundry, minimal 6 hari untuk jeda 3 hari). Yang dapat diamati: setiap kebaya muncul 4-26 kali pada baris contoh, jarak antar pemesanan kebaya yang sama minimal 5 hari, dan hari pemakaian tersebar merata.
+Kode kebaya dan tanggal pada baris contoh dipilih acak, dengan syarat kebaya yang sama tidak dipesan lagi dalam waktu kurang dari jarak aman (H-1 sampai H+1 + jeda laundry 2 hari, sehingga jarak antar tanggal pemakaian minimal 5 hari). Yang dapat diamati: setiap kebaya muncul 4-26 kali pada baris contoh, jarak antar pemesanan kebaya yang sama minimal 5 hari, dan hari pemakaian tersebar merata.
 
 ## 5. Definisi blok sewa dan bentrok
 
-- Blok = `tanggal_mulai_blok` (H-1) sampai `tanggal_selesai_blok` = `tanggal_kembali` (H+1+hari_ekstra) + jeda laundry/cek. Owner mengonfirmasi jeda 2-3 hari; tim memakai **3 hari** (lebih aman untuk mencegah double booking), sehingga blok standar menjadi 6 hari (H-1 sampai H+4). Angka 2 hari tersedia sebagai parameter `JEDA_LAUNDRY` di `clean_dataset.py` bila aplikasi butuh skenario yang lebih longgar.
+- Blok = `tanggal_mulai_blok` (H-1) sampai `tanggal_selesai_blok` = `tanggal_kembali` (H+1+hari_ekstra) + jeda laundry/cek. Owner menyebut jeda 2-3 hari; dataset memakai **2 hari**, sama dengan `LAUNDRY_DAYS = 2` di kontrak, `JEDA_LAUNDRY = 2` di notebook, dan aplikasi live. Blok standar menjadi 5 hari (H-1 sampai H+3). Angka 3 hari tersedia sebagai parameter `JEDA_LAUNDRY` di `clean_dataset.py` bila butuh skenario yang lebih ketat.
 - `indikasi_bentrok = 1` jika dua baris dengan `kode_kebaya` sama memiliki blok yang tumpang tindih (tanggal inklusif). Kedua baris ditandai.
-- `jenis_bentrok`: `tanggal_sama` (4 baris, 2 pasangan) atau `blok_tumpang_tindih` (47 baris, 25 pasangan). Seluruh 51 baris bentrok adalah baris asli.
-- Baris contoh dijaga agar tidak bentrok: 100 baris contoh yang jaraknya kurang dari jarak aman (untuk jeda 3 hari) digeser tanggalnya seminimal mungkin (90 baris hanya bergeser 1 hari, maksimal 27 hari untuk 1 baris), dan kolom turunan tanggalnya (bulan, minggu, hari, dll.) dihitung ulang. Dengan jeda 2 hari, pasangan bentrok menjadi 26 (semuanya tetap dari baris asli).
+- `jenis_bentrok`: `tanggal_sama` (4 baris, 2 pasangan) atau `blok_tumpang_tindih` (45 baris, 24 pasangan). Seluruh 49 baris bentrok (26 pasangan) adalah baris asli.
+- Baris contoh dijaga agar tidak bentrok dengan jeda 2 hari: tanggal baris contoh yang jaraknya kurang dari jarak aman digeser seminimal mungkin, dan kolom turunan tanggalnya (bulan, minggu, hari, dll.) dihitung ulang. Dengan jeda 3 hari, data asli punya 27 pasangan (51 baris), tetapi baris contoh juga ikut bentrok (199 baris), karena baris contoh hanya dijaga untuk jeda 2 hari.
+- Owner mengonfirmasi (28 Nov 2026) bahwa satu kode kebaya = satu potong, dan baris asli yang tumpang tindih adalah **salah catat karena kebaya ditukar saat pengambilan**, bukan double booking sungguhan. Jadi `indikasi_bentrok` pada data asli menunjukkan seberapa sering kode kebaya tercatat salah, bukan seberapa sering terjadi bentrok jadwal.
 
 ## 6. Perubahan dari draf
 
@@ -92,16 +93,16 @@ Kode kebaya dan tanggal pada baris contoh dipilih acak, dengan syarat kebaya yan
 | catatan dipisah; hanya status_fitting yang disimpan | semua |
 | detail_rok diganti warna_rok + ukuran_rok (tanpa motif) | semua |
 | hari_ekstra, durasi_sewa_hari, tanggal_kembali ditambahkan | semua (217 baris punya hari ekstra) |
-| indikasi_bentrok didefinisikan ulang, jeda laundry 3 hari (+ jenis_bentrok) | 51 baris (sebelumnya 4) |
-| tanggal baris contoh digeser agar tidak bentrok dengan blok 3 hari | 100 baris |
+| indikasi_bentrok didefinisikan ulang, jeda laundry 2 hari (+ jenis_bentrok) | 49 baris (sebelumnya 4) |
+| tanggal baris contoh digeser agar tidak bentrok dengan blok jeda 2 hari | baris contoh yang jaraknya kurang dari 5 hari |
 | atribut_dilengkapi, tahun, durasi_blok_hari dibuang (nilainya sama di semua baris draf: 1, 2026, 5) | semua |
 
 ## 7. Keterbatasan
 
-- **Tanggal di sumber menggumpal.** Sheet JULI berisi 48 baris untuk 48 kebaya berbeda, semuanya bertanggal 29 Jul 2026. Sheet OKTOBER punya 45 baris bertanggal 29 Okt dan 24 baris 17 Okt. Sheet NOVEMBER (93 baris) hanya memakai 4 tanggal (8, 4, 7, 5 Nov). Bila tanggal itu bukan tanggal pemakaian sebenarnya, hasil "periode ramai" dan bentrok akan bias. Perlu dikonfirmasi ke owner.
+- **Pemesanan menggumpal di hari wisuda.** Sheet JULI berisi 48 baris untuk 48 kebaya berbeda, semuanya bertanggal 29 Jul 2026. Sheet OKTOBER punya 45 baris bertanggal 29 Okt dan 24 baris 17 Okt. Sheet NOVEMBER (93 baris) hanya memakai 4 tanggal (8, 4, 7, 5 Nov). Owner sudah mengonfirmasi bahwa ini tanggal pemakaian, dan 210 dari 277 pemesanan asli (76%) jatuh tepat di hari wisuda. Akibatnya periode ramai ditentukan oleh sedikit hari wisuda, sehingga dilaporkan per wisuda, bukan per bulan.
+- **Kode kebaya pada baris salah catat tidak bisa dikoreksi.** Sekitar 18% baris asli (49 baris) saling tumpang tindih; pemesanannya nyata, tetapi kebaya yang sebenarnya diambil tidak tercatat, sehingga hitungan per kebaya bisa meleset beberapa pesanan.
 - Tiga baris terisi di sheet JULI (ROK, PEMBAYARAN, CATATAN) polanya sama dengan contoh di sheet TEMPLATE (baby pink size S, DP 200, done fitting; putih silver size M, lunas, dijadwalkan). Belum jelas apakah itu data nyata.
-- Metrik model dari baris contoh tidak mencerminkan kemampuan prediksi nyata. Usulan: evaluasi akhir hanya pada baris asli.
-- Pola musiman pada baris contoh berasal dari asumsi tim, sehingga model yang dilatih darinya mengulang asumsi itu.
+- Pola musiman pada baris contoh berasal dari asumsi tim. Karena itu model di `ml-service` dilatih dan dievaluasi dari baris asli saja; baris contoh tidak dipakai.
 - Baris asli terpusat pada Rabu, Kamis, Sabtu, dan Minggu (91%), sedangkan baris contoh tersebar merata. Perlu diperhatikan saat feature engineering.
 - Dataset memuat 93 kode kebaya, sedangkan Project Plan menyebut sekitar 83.
 - `nominal_dp` hanya terisi satu baris dan satuannya belum dikonfirmasi.
