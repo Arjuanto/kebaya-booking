@@ -390,6 +390,27 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     assert.deepEqual([res.body.data.status, res.body.data.dpPaidAt], ['dp_paid', '2026-12-02T02:00:00.000Z']);
   });
 
+  test('DP mencatat -> pengajuan pending yang bentrok ditolak otomatis dengan catatan; yang lain tetap', async () => {
+    const id = await book({ useDate: '2026-12-20' }); // 19–23 Des
+    const clash = await book({ useDate: '2026-12-22' }); // 21–25 Des
+    const noted = await book({ useDate: '2026-12-18' }); // 17–21 Des, sudah punya catatan fitting
+    await db.query("UPDATE bookings SET admin_note = 'Fitting Sabtu 10.00' WHERE id = $1", [noted]);
+    const near = await book({ useDate: '2026-12-25' }); // 24–28 Des, hanya berdekatan
+    const other = await book({ useDate: '2026-12-20', kebayaId: kb2 });
+    const res = await api('PATCH', `/${id}/status`, { status: 'dp_paid', dpAmount: 50000 });
+    assert.equal(res.status, 200);
+    const { rows } = await db.query('SELECT id, status, admin_note FROM bookings WHERE id = ANY($1) ORDER BY id', [
+      [clash, noted, near, other],
+    ]);
+    const auto = `Otomatis ditolak: kebaya sudah DP untuk pengajuan #${id}`;
+    assert.deepEqual(rows, [
+      { id: clash, status: 'rejected', admin_note: auto },
+      { id: noted, status: 'rejected', admin_note: `${auto}. Catatan sebelumnya: Fitting Sabtu 10.00` },
+      { id: near, status: 'pending', admin_note: null },
+      { id: other, status: 'pending', admin_note: null },
+    ]);
+  });
+
   test('dua pencatatan DP bersamaan untuk masa sewa yang bentrok -> hanya satu yang berhasil', async () => {
     const a = await book({ useDate: '2026-12-20' });
     const b = await book({ useDate: '2026-12-21' });
@@ -412,13 +433,17 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     assert.equal(ok.length, 1);
     assert.equal(failed.length, 1);
     const winner = ok[0].body.data.id;
-    assert.equal(failed[0].body.code, 'KEBAYA_NOT_AVAILABLE');
-    assert.deepEqual(failed[0].body.data, { conflictWith: [winner] });
-    const { rows } = await db.query("SELECT id FROM bookings WHERE status = 'dp_paid'");
-    assert.deepEqual(
-      rows.map((r) => r.id),
-      [winner],
-    );
+    // Yang kalah sudah ditolak otomatis oleh DP pemenang sebelum gilirannya diperiksa.
+    assert.deepEqual(failed[0].body, {
+      status: 'fail',
+      code: 'INVALID_STATUS_TRANSITION',
+      message: 'Pengajuan berstatus Ditolak tidak dapat diubah menjadi DP tercatat',
+    });
+    const { rows } = await db.query('SELECT id, status FROM bookings ORDER BY id');
+    assert.deepEqual(rows, [
+      { id: a, status: a === winner ? 'dp_paid' : 'rejected' },
+      { id: b, status: b === winner ? 'dp_paid' : 'rejected' },
+    ]);
   });
 
   test('pelanggaran constraint bookings_no_overlap (SQLSTATE 23P01) -> 409 KEBAYA_NOT_AVAILABLE yang sama', async () => {

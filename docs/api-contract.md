@@ -180,6 +180,7 @@ Transisi selain panah di atas → `409 INVALID_STATUS_TRANSITION`.
 - Kebaya **tidak tersedia** untuk `useDate` X jika ada pengajuan berstatus pemblokir pada kebaya yang sama yang `rentalPeriod`-nya tumpang tindih dengan `rentalPeriod` dari X (`startA <= endB AND startB <= endA`).
 - **Pengajuan ganda**: dua atau lebih pengajuan `pending` untuk kebaya yang sama dengan periode tumpang tindih → `hasDuplicate: true`, `duplicateWith` berisi ID pengajuan lainnya.
 - Saat DP dicatat, backend memeriksa ulang tumpang tindih **di dalam satu transaksi database** (dengan row lock pada kebaya), sehingga dua pencatatan DP bersamaan tidak bisa sama-sama berhasil.
+- Di transaksi yang sama, semua pengajuan `pending` lain pada kebaya yang sama dengan periode tumpang tindih diubah menjadi `rejected` dengan `adminNote` "Otomatis ditolak: kebaya sudah DP untuk pengajuan #ID"; catatan admin yang sudah ada disambung di belakangnya ("... Catatan sebelumnya: ..."), tidak ditimpa. Pengajuan di luar periode itu tidak tersentuh.
 
 ---
 
