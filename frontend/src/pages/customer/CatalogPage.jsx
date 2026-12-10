@@ -303,7 +303,13 @@ export default function CatalogPage() {
     setBookingErrors(contactValid ? {} : { customerContact: 'Nomor WhatsApp harus berupa 9–15 digit angka.' });
     setTermsError(booking.agreeTerms ? '' : 'Setujui penggunaan data sebelum mengirim pengajuan.');
     // Kolom nomor ada di atas form; di HP pesannya baru terlihat setelah kolom difokuskan.
-    if (!contactValid) document.getElementById('customerContact')?.focus();
+    if (!contactValid) {
+      document.getElementById('customerContact')?.focus();
+    } else if (!booking.agreeTerms) {
+      const agreeEl = document.getElementById('agreeTerms');
+      agreeEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      agreeEl?.focus({ preventScroll: true });
+    }
     if (!contactValid || !booking.agreeTerms) return;
     setSubmitError('');
     setSaving(true);
@@ -560,8 +566,9 @@ export default function CatalogPage() {
               </div>
 
               <div className="space-y-2 pt-1 text-xs sm:text-sm text-[#23201D]">
-                <label className="flex items-center gap-2.5 cursor-pointer">
+                <label htmlFor="agreeTerms" className="flex items-center gap-2.5 cursor-pointer">
                   <input
+                    id="agreeTerms"
                     type="checkbox"
                     checked={booking.agreeTerms}
                     onChange={updateBooking('agreeTerms')}
