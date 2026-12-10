@@ -21,7 +21,7 @@ Panduan singkat ini membantu pelanggan mengecek ketersediaan dan mengajukan sewa
 
 1. Dari Beranda, klik tombol **Cek tanggal & ukuran** (atau pilih menu **Katalog**).
 2. Di kotak filter bagian atas, isi data berikut:
-   - **Tanggal pemakaian \***: pilih tanggal acara Anda (minimal besok / H+1).
+   - **Tanggal pemakaian \***: pilih tanggal acara Anda (paling cepat besok).
    - **Kategori**: pilih `Semua`, `Kebaya`, atau `Kemeja Couple`.
    - **LD (cm) \***: masukkan lingkar dada (dalam cm, contoh: `90`).
    - **TB (cm) \***: masukkan tinggi badan (dalam cm, contoh: `160`).
@@ -46,7 +46,7 @@ Panduan singkat ini membantu pelanggan mengecek ketersediaan dan mengajukan sewa
    - **Nama lengkap \***: masukkan nama lengkap Anda.
    - **Nomor WhatsApp aktif \***: masukkan nomor WhatsApp aktif (9–15 digit angka) agar admin dapat menghubungi Anda.
 2. Periksa kembali bagian **Ukuran tubuh** dan **Ringkasan sewa** di sisi kanan (atau di bagian bawah pada layar ponsel). Jika ingin mengubah tanggal atau ukuran tubuh, klik **Kembali ke detail** lalu kembali ke katalog untuk cek ulang.
-3. Pada bagian **Penyewaan**, pilih **Keperluan \*** (`Wisuda`, `Kartini`, `Pernikahan`, `Lamaran`, atau `Lainnya`).
+3. Pada bagian **Pemakaian**, pilih **Keperluan \*** (`Wisuda`, `Kartini`, `Pernikahan`, `Lamaran`, atau `Lainnya`).
 4. Centang kotak persetujuan: **Saya menyetujui data ini digunakan untuk proses penyewaan. \***
 5. Klik tombol **Kirim pengajuan**.
 
