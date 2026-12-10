@@ -1,6 +1,6 @@
 # README Data - Sewa Kebaya By Ariegunarti (Tim A26-CS010)
 
-Dokumen ini menjelaskan `dataset_booking_kebaya_final` (1.640 baris, 32 kolom): asal data, cara pembuatan data contoh, aturan turunan, dan keterbatasannya. Kamus kolom ada di sheet `kamus_data` pada file Excel. Seluruh pembersihan dapat diulang dengan `clean_dataset.py`.
+Dokumen ini menjelaskan `dataset_booking_kebaya_final` (1.640 baris, 32 kolom): asal data, cara pembuatan data contoh, aturan turunan, dan keterbatasannya. Kamus kolom ada di sheet `kamus_data` pada file Excel.
 
 ## 1. Sumber data asli
 
