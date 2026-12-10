@@ -203,6 +203,15 @@ function adminBookingRoutes() {
     let b;
     try {
       await client.query('BEGIN');
+      // Kontrak 2.4: row lock pada kebaya, jadi dua pencatatan DP bersamaan diperiksa bergantian. Diambil sebelum
+      // lock pengajuan karena DP juga mengunci pengajuan lain (penolakan otomatis); urutan terbalik bisa deadlock.
+      const { rows: [kebaya] } =
+        target === 'dp_paid'
+          ? await client.query(
+              'SELECT k.code, k.is_active FROM kebaya k JOIN bookings b ON b.kebaya_id = k.id WHERE b.id = $1 FOR UPDATE OF k',
+              [req.params.id],
+            )
+          : { rows: [] };
       ({ rows: [b] } = await client.query('SELECT * FROM bookings WHERE id = $1 FOR UPDATE', [req.params.id]));
       if (!b) throw notFound();
       if (!NEXT[b.status]?.includes(target)) {
@@ -213,10 +222,6 @@ function adminBookingRoutes() {
         );
       }
       if (target === 'dp_paid') {
-        // Kontrak 2.4: row lock pada kebaya, jadi dua pencatatan DP bersamaan diperiksa bergantian.
-        const { rows: [kebaya] } = await client.query('SELECT code, is_active FROM kebaya WHERE id = $1 FOR UPDATE', [
-          b.kebaya_id,
-        ]);
         // Kontrak 1.3: KEBAYA_NOT_AVAILABLE juga untuk kebaya nonaktif; bentuk data sama dengan kasus bentrok.
         if (!kebaya.is_active) {
           throw new AppError(409, 'KEBAYA_NOT_AVAILABLE', `${kebaya.code} sedang nonaktif. DP tidak dapat dicatat.`, {
@@ -247,6 +252,14 @@ function adminBookingRoutes() {
           note || null,
         ],
       );
+      if (target === 'dp_paid') {
+        // Periode sudah dikunci DP ini, jadi pengajuan menunggu yang bentrok tidak mungkin dilanjutkan lagi.
+        await client.query(
+          `UPDATE bookings SET status = 'rejected', admin_note = $5
+           WHERE kebaya_id = $1 AND id <> $2 AND status = 'pending' AND rental_start <= $4 AND $3 <= rental_end`,
+          [b.kebaya_id, b.id, b.rental_start, b.rental_end, `Otomatis ditolak: kebaya sudah DP untuk pengajuan #${b.id}`],
+        );
+      }
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK');
