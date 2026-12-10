@@ -207,15 +207,15 @@ API key hanya di variabel lingkungan Render dan `.env` lokal, tidak pernah di ko
 
 | Skenario | Cara | Hasil yang diharapkan | Status uji |
 |---|---|---|---|
-| Ringkasan normal | Buat ringkasan dari data asli | 201, ringkasan menyebut asal data, tersimpan `success` | Lulus: uji prompt putaran 6 (18 dari 18) dan uji di Render 3 Des (lihat 8.1). Online baru bagian prediksi, karena hasil analisis belum di-seed (#34) |
+| Ringkasan normal | Buat ringkasan dari data asli | 201, ringkasan menyebut asal data, tersimpan `success` | Lulus: uji prompt putaran 6 (18 dari 18), uji di Render 3 Des (hanya prediksi, lihat 8.1), dan uji live 10 Des dengan analisis dan prediksi sekaligus (lihat 8.2) |
 | Data contoh | Seed analisis `dataSource: contoh` | Ringkasan menyebut data contoh, tanpa saran | Lulus di uji prompt putaran 6 (skenario `contoh`, 3 dari 3 tanpa saran) |
 | Layanan model mati | Matikan layanan model | Ringkasan tetap dibuat dari analisis; menyebut prediksi tidak tersedia | Lulus di tes backend (#43) dan uji prompt putaran 6 (skenario `prediksi-gagal`) |
-| Kunci salah | Isi `GEMINI_API_KEY` salah | 503 `AI_UNAVAILABLE`, ringkasan terakhir tetap tampil, riwayat `failed` | Lulus di tes backend (#43) dengan Gemini palsu. "Ringkasan terakhir tetap tampil" diuji di skenario kuota habis (kode yang sama). Uji online menyusul di #58 |
-| Kuota habis | Tes dengan Gemini palsu yang membalas 429 | 503 `AI_QUOTA_EXCEEDED`, ringkasan terakhir tetap tampil | Lulus di tes backend (#43) |
-| API lambat | Gemini palsu tidak membalas | 504 `AI_TIMEOUT` setelah `AI_TIMEOUT_MS`, ringkasan terakhir tetap tampil | Lulus di tes backend (#43). "Ringkasan terakhir tetap tampil" diuji di skenario kuota habis (kode yang sama). Uji online menyusul di #58 |
+| Kunci salah | Isi `GEMINI_API_KEY` salah | 503 `AI_UNAVAILABLE`, ringkasan terakhir tetap tampil, riwayat `failed` | Lulus di tes backend (#43) dengan Gemini palsu, dan online 10 Des (8.2): Gemini membalas HTTP 401, halaman menampilkan pesan dan ringkasan sebelumnya |
+| Kuota habis | Tes dengan Gemini palsu yang membalas 429 | 503 `AI_QUOTA_EXCEEDED`, ringkasan terakhir tetap tampil | Lulus di tes backend (#43). Sengaja tidak dipicu online supaya kuota harian tidak terbuang; tampilan di website sama dengan kunci salah dan API lambat (pesan dari server dan ringkasan sebelumnya) |
+| API lambat | Gemini palsu tidak membalas | 504 `AI_TIMEOUT` setelah `AI_TIMEOUT_MS`, ringkasan terakhir tetap tampil | Lulus di tes backend (#43), dan online 10 Des (8.2) dengan `AI_TIMEOUT_MS=1` |
 | Jawaban melanggar aturan | Gemini palsu membalas teks berangka karangan | 503 `AI_UNAVAILABLE`, riwayat `failed` dengan `AI_UNAVAILABLE`, alasan rinci di log backend | Lulus di tes backend (#43) dan tes unit `checkSummary` |
 | Tidak ada data untuk diringkas | Analisis belum di-seed dan layanan model gagal | 503, Gemini tidak dipanggil | Lulus di tes backend (#43), dan terjadi di Render 3 Des (8.1) |
-| Website tidak memanggil AI langsung | Periksa tab Network browser dan kode frontend | Tidak ada request ke `generativelanguage.googleapis.com`, tidak ada API key di frontend | Menunggu halaman admin (#57) |
+| Website tidak memanggil AI langsung | Periksa tab Network browser dan kode frontend | Tidak ada request ke `generativelanguage.googleapis.com`, tidak ada API key di frontend | Lulus 10 Des: bundle website live tidak memuat alamat atau kunci Gemini (diperiksa Arjuanto, #58). Pemeriksaan tab Network masuk checklist uji #62 |
 
 ### 8.1 Uji di Render
 
@@ -252,3 +252,47 @@ Pelajaran untuk deploy:
   backend lebih dulu. Pindah ke region Oregon menyelesaikannya.
 - Sebelum demo, buka `GET /api/v1/health` backend sekitar 2 menit lebih awal sampai `mlService`
   bernilai `ok`, supaya layanan model sudah bangun.
+
+### 8.2 Uji gagal di situs live (#58)
+
+Dijalankan 10 Des 2026 lewat halaman Analisis admin di website live, dengan backend resmi di region
+Oregon. Arjuanto mengubah variabel lingkungan di Render, Ilham menekan "Buat ringkasan". Sebelum uji
+sudah ada ringkasan berhasil untuk Februari 2027 (dibuat 06.55 WIB), jadi ringkasan itu yang
+seharusnya tampil sebagai cadangan.
+
+| Langkah | Perubahan di Render | Yang tampil di halaman | Hasil |
+|---|---|---|---|
+| 1. API lambat | `AI_TIMEOUT_MS=1` | "Layanan AI sedang lambat. Menampilkan ringkasan terakhir.", lalu ringkasan Februari 2027 dengan label "Ringkasan sebelumnya", tanggal dibuat, dan bulan target | Lulus (`AI_TIMEOUT`) |
+| 2. Kunci salah | `AI_TIMEOUT_MS` kembali `20000`, satu huruf ditambahkan di akhir `GEMINI_API_KEY` | "Layanan AI sedang tidak tersedia, coba lagi nanti. Menampilkan ringkasan terakhir.", lalu ringkasan sebelumnya seperti langkah 1 | Lulus (`AI_UNAVAILABLE`). Log backend: "Ringkasan AI gagal (AI_UNAVAILABLE): HTTP 401", Gemini membalas `UNAUTHENTICATED`, "API key not valid" |
+| 3. Pulih | `GEMINI_API_KEY` dikembalikan | Ringkasan baru untuk Januari 2027 (dibuat 08.03 WIB), tanpa label "Ringkasan sebelumnya" | Lulus (201) |
+
+Kuota habis tidak dipicu online (lihat tabel 8).
+
+Ringkasan dari langkah 3 (6 kalimat, lolos `checkSummary`):
+
+> Berdasarkan data asli pemesanan UMKM, periode 1 Juni 2026 sampai 8 November 2026 mencatat kebaya
+> terlaris kode BSO0015 dengan 7 pemesanan, serta PKGR033, PMG022, SYR012, dan BDOC032 masing-masing
+> 6 pemesanan. Periode ramai terjadi pada Wisuda 4–8 November sebanyak 93 pemesanan, Wisuda 29 Juli
+> sebanyak 48 pemesanan, Wisuda 29 Oktober sebanyak 45 pemesanan, dan Wisuda 17 Oktober sebanyak 24
+> pemesanan. Berdasarkan hasil analisis riwayat pemesanan, disarankan untuk membuka pemesanan lebih
+> awal serta menyiapkan stok dan memantau ketersediaan kebaya yang paling sering dipesan terutama
+> menjelang hari wisuda. Berdasarkan data asli pemesanan UMKM untuk Januari 2027, perkiraan total
+> pemesanan adalah sekitar 13,8. Pada pengujian prediksi mingguan rata-rata meleset sekitar 7,2 per
+> minggu. Catatan prediksi menyebutkan bulan ini di luar periode data asli UMKM dan belum ada jadwal
+> wisuda yang diketahui, jadi angkanya hanya perkiraan minggu biasa tanpa lonjakan wisuda dan anggap
+> sebagai gambaran kasar.
+
+Analisis dan prediksi kini masuk bersama: kebaya terlaris, periode ramai, dan saran berasal dari hasil
+analisis tim DS, sedangkan 13,8 dan 7,2 dari layanan model. Saran disebut berasal dari analisis
+riwayat pemesanan, bukan dari prediksi.
+
+**Keputusan soal penyedia AI cadangan.** Advisor (mentoring 4 Des) menyarankan cadangan untuk Gemini
+yang bisa terkena batas kuota. Tim memutuskan tidak menambah penyedia kedua sebelum feature freeze,
+karena:
+
+- Satu klik "Buat ringkasan" hanya satu permintaan ke Gemini, tanpa retry, dan hanya admin yang
+  memakainya, jadi kebutuhannya jauh di bawah kuota gratis.
+- Cadangan yang sudah ada terbukti di uji ini: pesan yang jelas, ringkasan terakhir tetap tampil, dan
+  analisis serta prediksi tidak bergantung pada Gemini.
+- Tabel `ai_summaries` sudah menyimpan `provider` dan `model` sebagai teks bebas, jadi penyedia kedua
+  bisa ditambahkan nanti tanpa migrasi database.
