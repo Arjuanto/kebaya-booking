@@ -17,9 +17,9 @@ Satu daftar untuk dua keperluan: menguji alur utama di situs live (issue #55, #5
 | No | Langkah | Yang diharapkan |
 | --- | --- | --- |
 | A1 | Buka beranda dan panduan sewa | Kontak WhatsApp admin tampil di beranda, panduan, dan footer |
-| A2 | Katalog: isi tanggal 15 Mar 2027, LD 90, TB 160, BB 52, klik Cek ketersediaan | Saat menunggu muncul "Pengecekan pertama bisa butuh hingga 30 detik"; lalu daftar kebaya dan perkiraan ukuran M ("Rekomendasi awal… dikonfirmasi admin, bisa lewat fitting") |
+| A2 | Katalog: isi tanggal 15 Mar 2027, LD 90, TB 160, BB 52, klik Cek ketersediaan | Saat menunggu muncul "Pengecekan pertama bisa butuh hingga 30 detik"; lalu daftar kebaya dan "Rekomendasi awal ukuran S berdasarkan tabel ukuran butik…" (tabel butik: S 82–90, M 91–98; pakai LD 95 kalau ingin hasil M) |
 | A3 | Ulangi dengan LD 50 atau tanggal kosong | Ditolak dengan pesan jelas di kolomnya |
-| A4 | Pilih satu kebaya, isi nama "UJI Satu", nomor `0812 0000 0001`, jangan centang persetujuan, kirim | Ditolak: pesan persetujuan tampil di dekat tombol kirim |
+| A4 | Pilih satu kebaya, isi nama "UJI Satu", nomor `0812 0000 0001`, jangan centang persetujuan, kirim | Ditolak: pesan "Setujui penggunaan data sebelum mengirim pengajuan." terlihat tanpa perlu menggulir (#95) |
 | A5 | Isi nomor `123`, centang persetujuan, kirim | Ditolak: "Nomor WhatsApp harus berupa 9–15 digit angka" |
 | A6 | Perbaiki nomor, kirim | Halaman konfirmasi dengan nomor pengajuan. Catat nomornya |
 | A7 | Ulangi A2 sampai A6 untuk kebaya dan tanggal yang sama dengan nama "UJI Dua" | Pengajuan kedua tetap diterima (jadwal belum terkunci sebelum DP) |
@@ -31,10 +31,10 @@ Satu daftar untuk dua keperluan: menguji alur utama di situs live (issue #55, #5
 | B1 | Login admin | Masuk ke dasbor; kartu "Pengajuan ganda" menghitung pengajuan UJI |
 | B2 | Pengajuan → filter "Pengajuan Ganda" | Pengajuan UJI Satu dan UJI Dua tampil dengan tanda "Ganda dengan …" |
 | B3 | Buka UJI Satu → lewati atau isi fitting (opsional) → catat DP | Status jadi "DP tercatat" |
-| B4 | Buka UJI Dua → catat DP | Ditolak: pesan "Kebaya sudah terkonfirmasi DP pada periode yang tumpang tindih" tampil |
+| B4 | Buka UJI Dua → catat DP | Ditolak: kotak "Bentrok · Kebaya Tidak Tersedia" dengan pesan "… sudah terkonfirmasi DP untuk pengajuan #… pada 14–18 Mar 2027. DP tidak dapat dicatat." |
 | B5 | Kembali ke katalog pelanggan, cek kebaya dan tanggal yang sama | Kebaya itu tidak lagi tersedia untuk 14–18 Mar 2027 |
-| B6 | UJI Dua → tolak | Status "Ditolak" |
-| B7 | UJI Satu → lunas → diserahkan → dikembalikan | Tiap status tersimpan dan tampil benar setelah halaman dimuat ulang |
+| B6 | UJI Dua → tolak, lalu klik OK di dialog konfirmasi | Status "Ditolak" |
+| B7 | UJI Satu → lunas → diserahkan → dikembalikan (klik OK di setiap dialog konfirmasi) | Tiap status tersimpan dan tampil benar setelah halaman dimuat ulang |
 | B8 | Ulangi B2 sampai B7 di ponsel (bisa dengan pengajuan UJI baru) | Tampilan terbaca, tombol bisa ditekan |
 
 Urutan status yang salah (mis. langsung "diserahkan" dari "menunggu") tidak ditawarkan di halaman admin. Penolakannya di server dibuktikan oleh tes backend (`npm test`).
@@ -46,11 +46,17 @@ Urutan status yang salah (mis. langsung "diserahkan" dari "menunggu") tidak dita
 | C1 | Buka Analisis | Kebaya terlaris, periode ramai, rekomendasi stok, label "DATA ASLI" |
 | C2 | Pilih bulan prediksi **Desember 2026** atau **Februari 2027** | Angka prediksi, rata-rata meleset, dan catatan model yang menyebut wisuda pada bulan itu (Januari 2027 belum punya jadwal wisuda) |
 | C3 | Klik "Buat ringkasan" | Ringkasan 4 sampai 6 kalimat, dengan waktu dan bulan target |
-| C4 | Ganti bulan prediksi | Muncul "Ringkasan ini untuk … Buat ulang untuk …" |
+| C4 | Ganti bulan prediksi | Muncul "Ringkasan ini dibuat untuk … Buat ulang untuk …" |
 
 ## Setelah uji
 
-Pengajuan UJI tetap tercatat dan yang berstatus DP sampai dikembalikan ikut mengunci jadwal. Setelah hasil dicatat, hapus pengajuan UJI dari database online (Arjuanto), lalu cek dasbor admin kembali bersih.
+Pengajuan UJI tetap tercatat dan yang berstatus DP sampai dikembalikan ikut mengunci jadwal. Setelah hasil dicatat, hapus pengajuan UJI dari database online lewat SQL Editor Neon (Arjuanto). Ganti nomornya dengan nomor pengajuan yang dicatat di A6 dan A7:
+
+```sql
+DELETE FROM bookings WHERE id IN (12, 13) AND customer_name LIKE 'UJI %';
+```
+
+Hasilnya harus `DELETE` sejumlah pengajuan UJI. Lalu cek dasbor admin tidak lagi memuat pengajuan UJI dan kebaya yang dipakai kembali tersedia di katalog.
 
 ## Naskah demo ke owner (sekitar 15 menit)
 
