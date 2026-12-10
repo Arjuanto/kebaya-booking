@@ -254,8 +254,11 @@ function adminBookingRoutes() {
       );
       if (target === 'dp_paid') {
         // Periode sudah dikunci DP ini, jadi pengajuan menunggu yang bentrok tidak mungkin dilanjutkan lagi.
+        // Catatan lama (mis. jadwal fitting) disimpan di belakang, bukan ditimpa.
         await client.query(
-          `UPDATE bookings SET status = 'rejected', admin_note = $5
+          `UPDATE bookings SET status = 'rejected',
+             admin_note = CASE WHEN COALESCE(btrim(admin_note), '') = '' THEN $5
+                               ELSE $5 || '. Catatan sebelumnya: ' || admin_note END
            WHERE kebaya_id = $1 AND id <> $2 AND status = 'pending' AND rental_start <= $4 AND $3 <= rental_end`,
           [b.kebaya_id, b.id, b.rental_start, b.rental_end, `Otomatis ditolak: kebaya sudah DP untuk pengajuan #${b.id}`],
         );

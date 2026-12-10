@@ -393,15 +393,19 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
   test('DP mencatat -> pengajuan pending yang bentrok ditolak otomatis dengan catatan; yang lain tetap', async () => {
     const id = await book({ useDate: '2026-12-20' }); // 19–23 Des
     const clash = await book({ useDate: '2026-12-22' }); // 21–25 Des
+    const noted = await book({ useDate: '2026-12-18' }); // 17–21 Des, sudah punya catatan fitting
+    await db.query("UPDATE bookings SET admin_note = 'Fitting Sabtu 10.00' WHERE id = $1", [noted]);
     const near = await book({ useDate: '2026-12-25' }); // 24–28 Des, hanya berdekatan
     const other = await book({ useDate: '2026-12-20', kebayaId: kb2 });
     const res = await api('PATCH', `/${id}/status`, { status: 'dp_paid', dpAmount: 50000 });
     assert.equal(res.status, 200);
     const { rows } = await db.query('SELECT id, status, admin_note FROM bookings WHERE id = ANY($1) ORDER BY id', [
-      [clash, near, other],
+      [clash, noted, near, other],
     ]);
+    const auto = `Otomatis ditolak: kebaya sudah DP untuk pengajuan #${id}`;
     assert.deepEqual(rows, [
-      { id: clash, status: 'rejected', admin_note: `Otomatis ditolak: kebaya sudah DP untuk pengajuan #${id}` },
+      { id: clash, status: 'rejected', admin_note: auto },
+      { id: noted, status: 'rejected', admin_note: `${auto}. Catatan sebelumnya: Fitting Sabtu 10.00` },
       { id: near, status: 'pending', admin_note: null },
       { id: other, status: 'pending', admin_note: null },
     ]);
