@@ -80,8 +80,8 @@ Buka menu **Pengajuan** (atau klik **Tinjau Pengajuan** di Beranda).
 2. Perhatikan keterangan di bagian bawah setiap kartu pengajuan:
    - `Menunggu konfirmasi DP`: pengajuan baru, belum ada yang mengunci jadwal tersebut.
    - `Ganda dengan #... · belum ada DP`: ada lebih dari satu pengajuan *Menunggu* untuk busana dan tanggal yang bertabrakan. Segera hubungi pelanggan lewat WhatsApp untuk memastikan siapa yang lebih dulu membayar DP.
-   - `Bentrok dengan #... · sudah tercatat DP`: busana pada periode tersebut **sudah terkunci DP oleh pengajuan lain** yang tertera nomornya. Klik pengajuan ini lalu tolak agar antrean bersih.
    - `DP tercatat · periode sewa dikunci` / `Lunas · periode sewa dikunci`: jadwal busana sudah resmi dikunci untuk penyewa tersebut.
+   - `Pengajuan ditolak`: pengajuan sudah ditolak (baik secara manual oleh admin maupun otomatis saat pengajuan lain pada jadwal yang sama dicatat DP).
 3. Klik kartu pengajuan atau tulisan **Detail** untuk memprosesnya.
 
 ---
@@ -103,15 +103,12 @@ Di halaman **Detail pengajuan**, Anda dapat melihat:
 
 ### B. Mencatat DP atau Menolak Pengajuan (`Menunggu` → `DP tercatat` / `Ditolak`)
 1. **Hubungi pelanggan lewat WhatsApp terlebih dahulu** untuk memastikan kesesuaian ukuran, ketersediaan, dan kesepakatan DP.
-2. **Jika pelanggan sudah membayar DP dan tidak ada bentrok:**
+2. **Jika pelanggan sudah membayar DP:**
    - Isi **Nominal DP \*** (tulis angka saja tanpa titik/koma, contoh: `375000`).
    - Isi **Waktu diterima (opsional)** jika tanggal bayar berbeda dari hari ini.
    - Klik **Catat DP & kunci periode**. Status berubah menjadi **DP tercatat** dan jadwal langsung terkunci untuk pelanggan lain.
-3. **Jika busana ternyata sudah terkonfirmasi DP untuk pengajuan lain:**
-   - Saat halaman dibuka, muncul kotak peringatan **Kebaya Sudah Terkonfirmasi DP untuk Pengajuan Lain** berisi nomor pengajuan yang lebih dulu mengunci jadwal, periodenya, serta tautan **Lihat pengajuan #...**.
-   - Anda diarahkan untuk langsung menolak pengajuan ini: isi **Catatan penolakan (opsional)** (misalnya: *"Maaf kak, kebaya sudah dibooking pelanggan lain pada tanggal tersebut"*), lalu klik **Tolak Pengajuan** dan konfirmasi.
-   - *(Jika DP tetap dicoba dikirim, sistem server juga akan otomatis menolaknya dan menampilkan kotak **Bentrok · Kebaya Tidak Tersedia**).*
-4. **Jika pelanggan membatalkan atau tidak merespons sebelum DP:**
+   - *Pengajuan ganda yang bertabrakan:* jika pada halaman detail muncul peringatan `! Pengajuan ganda dengan #...` (*"Kalau DP dicatat untuk pengajuan ini, #... otomatis ditolak."*), pengajuan lain yang bertabrakan pada kebaya dan periode yang sama akan **otomatis berubah menjadi Ditolak** dengan keterangan `"Otomatis ditolak: kebaya sudah DP untuk pengajuan #..."` di **Catatan admin**.
+3. **Jika pelanggan membatalkan atau tidak merespons sebelum DP:**
    - Isi **Catatan penolakan (opsional)** lalu klik **Tolak Pengajuan** dan konfirmasi. Status berubah menjadi **Ditolak** dan pengajuan lain pada tanggal yang sama bisa dilanjutkan.
 
 ### C. Mencatat Pelunasan atau Membatalkan (`DP tercatat` → `Lunas` / `Dibatalkan`)
