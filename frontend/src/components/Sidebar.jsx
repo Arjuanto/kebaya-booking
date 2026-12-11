@@ -113,7 +113,7 @@ export default function Sidebar({ open = false, onClose }) {
                       }`}
                       strokeWidth={1.75}
                     />
-                    <span>{label}</span>
+                    <span className="inline md:hidden">{label}</span>
                   </span>
                   {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#8A7252]" />}
                 </>
