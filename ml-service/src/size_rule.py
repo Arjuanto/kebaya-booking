@@ -41,9 +41,9 @@ class SizeTable:
         berubah ketika tabel versi berikutnya memakainya.
         """
         # Batas tabel berupa cm bulat, sedangkan input boleh desimal. Tanpa pembulatan,
-        # 88,5 jatuh di celah antara S (84-88) dan M (89-94) lalu dianggap di luar tabel.
+        # 90,5 jatuh di celah antara S (82-90) dan M (91-98) lalu dianggap di luar tabel.
         # Dibulatkan setengah ke atas; round() bawaan Python memakai pembulatan ke genap,
-        # sehingga round(88.5) menjadi 88.
+        # sehingga round(90.5) menjadi 90.
         ld_bulat = math.floor(ld_cm + 0.5)
         for row in self.ranges:
             if row["ld_min"] <= ld_bulat <= row["ld_max"]:

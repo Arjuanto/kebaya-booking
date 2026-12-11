@@ -48,6 +48,12 @@ function namaTanggal(yyyyMmDd) {
 
 const satuDesimal = (n) => Math.round(Number(n) * 10) / 10;
 
+// Nama kebaya hanya dikirim ke model AI bila berbeda dari kodenya (#70).
+function namaBerbeda(nama, kode) {
+  const n = String(nama ?? '').trim();
+  return n && n.toLowerCase() !== String(kode ?? '').trim().toLowerCase() ? n : undefined;
+}
+
 // Ubah data GET /admin/analytics dan GET /admin/predictions (isi `data`, kontrak 4) menjadi fakta
 // yang boleh dibaca model AI. Hanya angka agregat; tidak ada nama atau kontak customer.
 //
@@ -55,11 +61,6 @@ const satuDesimal = (n) => Math.round(Number(n) * 10) / 10;
 // prediction : objek data prediksi, atau null jika layanan model gagal / timeout
 //
 // Hasil `ringkasMungkin` false berarti tidak ada yang bisa diringkas; backend sebaiknya tidak memanggil AI.
-function namaBerbeda(nama, kode) {
-  const n = String(nama ?? '').trim();
-  return n && n.toLowerCase() !== String(kode ?? '').trim().toLowerCase() ? n : undefined;
-}
-
 function prepareFacts({ analytics = null, prediction = null } = {}) {
   const facts = {};
 

@@ -462,7 +462,7 @@ Backend meneruskan ke layanan model `POST /v1/predict/demand` dan mengembalikan 
   "status": "success",
   "data": {
     "targetMonth": "2026-12",
-    "model": { "name": "random_forest", "version": "1.0.0", "maeValidasi": 7.2 },
+    "model": { "name": "random_forest", "version": "1.0.0", "maeValidasi": 7.228 },
     "dataSource": "asli",
     "totalPredicted": 121.8,
     "sizeBreakdown": "tidak_tersedia",
@@ -625,7 +625,7 @@ Bentuk request boleh bertambah, bentuk response di bawah dipertahankan. Fitur mo
 ```json
 {
   "targetMonth": "2026-12",
-  "model": { "name": "random_forest", "version": "1.0.0", "maeValidasi": 7.2 },
+  "model": { "name": "random_forest", "version": "1.0.0", "maeValidasi": 7.228 },
   "dataSource": "asli",
   "totalPredicted": 121.8,
   "sizeBreakdown": "tidak_tersedia",
