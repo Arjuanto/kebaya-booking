@@ -681,7 +681,7 @@ export default function DetailPengajuanPage() {
                     ! Pengajuan ganda dengan {duplicateIdsText}
                   </p>
                   <p className="text-[12px] text-[#8B6443] mt-1">
-                    Terdapat Pengajuan Ganda pada Tanggal yang sama.
+                    Kalau DP dicatat untuk pengajuan ini, {duplicateIdsText} otomatis ditolak.
                   </p>
                 </div>
               )}
@@ -731,7 +731,7 @@ export default function DetailPengajuanPage() {
                       ! Pengajuan ganda dengan {duplicateIdsText}
                     </p>
                     <p className="text-[12px] text-[#8B6443] mt-1">
-                      Terdapat Pengajuan Ganda pada Tanggal yang sama.
+                      Kalau DP dicatat untuk pengajuan ini, {duplicateIdsText} otomatis ditolak.
                     </p>
                   </div>
                 )}
