@@ -209,10 +209,6 @@ export default function Navbar({ sidebarOpen = false, onToggleSidebar } = {}) {
 
               {/* Menu Navigasi */}
               <div className="space-y-3">
-                <p className="text-xs font-bold text-[#605C58]">
-                  Navigasi
-                </p>
-
                 <nav className="space-y-3">
                   {navItems.map((item) => {
                     const Icon = item.icon;
