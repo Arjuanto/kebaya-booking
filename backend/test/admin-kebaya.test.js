@@ -12,7 +12,7 @@ const row = {
   code: 'KB-012',
   name: 'Kebaya Kutubaru Hijau Sage',
   category: 'kebaya',
-  size: 'M',
+  sizes: ['M'],
   description: 'Brokat, cocok untuk wisuda',
   is_active: true,
   created_at: new Date('2026-11-25T02:00:00Z'),
@@ -24,7 +24,7 @@ const json = {
   code: 'KB-012',
   name: 'Kebaya Kutubaru Hijau Sage',
   category: 'kebaya',
-  size: 'M',
+  sizes: ['M'],
   photoUrl: '/kebaya/12/foto?v=1795572000', // v = updated_at dalam detik
   description: 'Brokat, cocok untuk wisuda',
   isActive: true,
@@ -75,12 +75,12 @@ const input = {
   code: ' KB-013 ',
   name: 'Kebaya Encim Putih',
   category: 'kebaya',
-  size: 'S',
+  sizes: ['S'],
   photo: dataUrl('image/jpeg', jpeg),
   description: '  ',
 };
 // Parameter query untuk input di atas: sudah di-trim, foto jadi isi file + jenisnya, deskripsi kosong jadi null.
-const inputParams = ['KB-013', 'Kebaya Encim Putih', 'kebaya', 'S', jpeg, 'image/jpeg', null];
+const inputParams = ['KB-013', 'Kebaya Encim Putih', 'kebaya', ['S'], jpeg, 'image/jpeg', null];
 
 test('semua endpoint tanpa token -> 401, database tidak disentuh', async () => {
   for (const [method, path, body] of [
@@ -164,14 +164,33 @@ test('POST kode huruf kecil -> dikirim ke database dalam huruf besar', async () 
 
 test('POST ukuran XS dan XXXL -> diterima (tabel ukuran tim, kontrak v0.5)', async () => {
   reply = () => ({ rows: [row] });
-  for (const size of ['XS', 'XXXL']) assert.equal((await api('POST', '', { ...input, size })).status, 201, size);
+  for (const size of ['XS', 'XXXL']) assert.equal((await api('POST', '', { ...input, sizes: [size] })).status, 201, size);
+});
+
+test('POST beberapa ukuran -> disimpan urut XS..ALL_SIZE tanpa dobel (kontrak v0.9)', async () => {
+  reply = () => ({ rows: [row] });
+  assert.equal((await api('POST', '', { ...input, sizes: ['L', 'S', 'L'] })).status, 201);
+  assert.deepEqual(queries[0][3], ['S', 'L']);
+});
+
+test('POST ukuran kosong, bukan daftar, atau masih memakai field size lama -> 400 field sizes', async () => {
+  for (const [body, message] of [
+    [{ ...input, sizes: [] }, 'Pilih minimal satu ukuran'],
+    [{ ...input, sizes: 'M' }, 'Pilih minimal satu ukuran'],
+    [{ ...input, sizes: undefined, size: 'M' }, 'Ukuran wajib diisi'],
+  ]) {
+    const res = await api('POST', '', body);
+    assert.equal(res.status, 400, JSON.stringify(body.sizes));
+    assert.deepEqual((await res.json()).errors, [{ field: 'sizes', message }]);
+  }
+  assert.equal(queries.length, 0);
 });
 
 test('POST tidak valid -> 400 per field dengan pesan bahasa Indonesia', async () => {
   const res = await api('POST', '', {
     code: 'K'.repeat(21),
     category: 'gaun',
-    size: 'XXXXL',
+    sizes: ['XXXXL'],
     photo: 'javascript:alert(1)',
     description: 'd'.repeat(501),
     isActive: 'ya',
@@ -186,7 +205,7 @@ test('POST tidak valid -> 400 per field dengan pesan bahasa Indonesia', async ()
     'isActive',
     'name',
     'photo',
-    'size',
+    'sizes.0',
   ]);
   assert.deepEqual(body.errors.find((e) => e.field === 'name'), { field: 'name', message: 'Nama wajib diisi' });
   assert.equal(queries.length, 0);
@@ -266,13 +285,13 @@ test('PUT tanpa foto -> parameter foto null, jadi foto lama tetap dipakai', asyn
   reply = () => ({ rows: [row] });
   const res = await api('PUT', '/12', { ...input, photo: undefined });
   assert.equal(res.status, 200);
-  assert.deepEqual(queries, [['KB-013', 'Kebaya Encim Putih', 'kebaya', 'S', null, null, null, null, '12']]);
+  assert.deepEqual(queries, [['KB-013', 'Kebaya Encim Putih', 'kebaya', ['S'], null, null, null, null, '12']]);
 });
 
 test('PUT tidak valid -> 400, id tidak ada -> 404, kode bentrok -> 409', async () => {
-  const invalid = await api('PUT', '/12', { ...input, size: 'XXXXL' });
+  const invalid = await api('PUT', '/12', { ...input, sizes: ['XXXXL'] });
   assert.equal(invalid.status, 400);
-  assert.deepEqual(await errorFields(invalid), ['size']);
+  assert.deepEqual(await errorFields(invalid), ['sizes.0']);
 
   assert.equal((await api('PUT', '/99', input)).status, 404);
 

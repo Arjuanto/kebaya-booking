@@ -32,7 +32,15 @@ const kebayaSchema = Joi.object({
   code: Joi.string().trim().uppercase().max(20).required().label('Kode'),
   name: Joi.string().trim().max(100).required().label('Nama'),
   category: Joi.string().valid(...CATEGORIES).required().label('Kategori'),
-  size: Joi.string().valid(...SIZES).required().label('Ukuran'),
+  // Satu kebaya bisa cocok untuk beberapa ukuran (kontrak v0.9). Disimpan urut XS..ALL_SIZE tanpa dobel,
+  // apa pun urutan kirimannya, supaya tampilannya selalu sama.
+  sizes: Joi.array()
+    .items(Joi.string().valid(...SIZES).label('Ukuran'))
+    .min(1)
+    .required()
+    .custom((sizes) => SIZES.filter((s) => sizes.includes(s)))
+    .label('Ukuran')
+    .messages({ 'array.base': 'Pilih minimal satu ukuran', 'array.min': 'Pilih minimal satu ukuran' }),
   photo: Joi.string().custom(decodePhoto).required().label('Foto').messages({
     'string.base': '{#label} harus berupa file JPEG, PNG, atau WebP',
     'photo.type': '{#label} harus berupa file JPEG, PNG, atau WebP',
@@ -65,7 +73,7 @@ function duplicateCode(err) {
 }
 
 // Semua kolom kecuali photo: isi file foto hanya dibaca GET /kebaya/:id/foto (kontrak bagian 6).
-const KEBAYA_COLUMNS = 'id, code, name, category, size, description, is_active, created_at, updated_at';
+const KEBAYA_COLUMNS = 'id, code, name, category, sizes, description, is_active, created_at, updated_at';
 
 // Baris tabel (snake_case) -> objek Kebaya kontrak 2.1 (camelCase).
 const toKebaya = (r) => ({
@@ -73,7 +81,7 @@ const toKebaya = (r) => ({
   code: r.code,
   name: r.name,
   category: r.category,
-  size: r.size,
+  sizes: r.sizes,
   // Relatif ke base URL API; v ikut berganti tiap kebaya diubah supaya browser tidak memakai foto lama.
   photoUrl: `/kebaya/${r.id}/foto?v=${Math.floor(r.updated_at.getTime() / 1000)}`,
   description: r.description,
@@ -111,9 +119,9 @@ function adminKebayaRoutes() {
     const k = validate(kebayaSchema, req.body ?? {});
     const { rows } = await db
       .query(
-        `INSERT INTO kebaya (code, name, category, size, photo, photo_type, description, is_active)
+        `INSERT INTO kebaya (code, name, category, sizes, photo, photo_type, description, is_active)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${KEBAYA_COLUMNS}`,
-        [k.code, k.name, k.category, k.size, k.photo.data, k.photo.type, k.description, k.isActive ?? true],
+        [k.code, k.name, k.category, k.sizes, k.photo.data, k.photo.type, k.description, k.isActive ?? true],
       )
       .catch(duplicateCode);
     res.status(201).json({ status: 'success', message: 'Kebaya berhasil ditambahkan', data: toKebaya(rows[0]) });
@@ -125,7 +133,7 @@ function adminKebayaRoutes() {
     const { rows } = await db
       .query(
         `UPDATE kebaya
-         SET code = $1, name = $2, category = $3, size = $4,
+         SET code = $1, name = $2, category = $3, sizes = $4,
              photo = COALESCE($5, photo), photo_type = COALESCE($6, photo_type), description = $7,
              is_active = COALESCE($8, is_active)
          WHERE id = $9 RETURNING ${KEBAYA_COLUMNS}`,
@@ -133,7 +141,7 @@ function adminKebayaRoutes() {
           k.code,
           k.name,
           k.category,
-          k.size,
+          k.sizes,
           k.photo?.data ?? null,
           k.photo?.type ?? null,
           k.description,
