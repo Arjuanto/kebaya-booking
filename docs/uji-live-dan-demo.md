@@ -9,8 +9,9 @@ Satu daftar untuk dua keperluan: menguji alur utama di situs live (issue #55, #5
 
 1. Buka `https://backend-kebaya-booking.onrender.com/api/v1/health` dan `https://kebaya-booking.onrender.com/v1/health` sekitar 1 menit sebelum uji atau demo, supaya server Render sudah bangun.
 2. Pakai data buatan: nama diawali **UJI** (mis. "UJI Satu", "UJI Dua") dan nomor `081200000001`, `081200000002`. Jangan pakai data pelanggan asli.
-3. Pakai tanggal pemakaian jauh ke depan yang belum ramai, mis. **15 Maret 2027**, dan kebaya yang sama untuk langkah A dan B.
+3. Pakai tanggal pemakaian jauh ke depan yang belum ramai, mis. **15 Maret 2027**, dan kebaya yang sama untuk langkah A dan B. Pengajuan UJI dari uji sebelumnya yang pernah DP masih mengunci kebayanya, jadi hapus dulu (lihat bagian Setelah uji) atau pakai kebaya lain.
 4. Uji di dua perangkat: komputer dan ponsel. Catat hasil tiap langkah di spreadsheet uji (kolom: No, Perangkat, Hasil OK/Gagal, Catatan). Masalah dicatat sebagai issue, lalu diuji ulang.
+5. Satu jaringan hanya bisa mengirim 10 pengajuan per jam (`BOOKING_RATE_LIMIT` di Render). Kalau beberapa orang menguji dari Wi-Fi yang sama, naikkan dulu nilainya, lalu kembalikan setelah uji.
 
 ## A. Pelanggan (#61)
 
@@ -30,12 +31,12 @@ Satu daftar untuk dua keperluan: menguji alur utama di situs live (issue #55, #5
 | --- | --- | --- |
 | B1 | Login admin | Masuk ke dasbor; kartu "Pengajuan ganda" menghitung pengajuan UJI |
 | B2 | Pengajuan → filter "Pengajuan Ganda" | Pengajuan UJI Satu dan UJI Dua tampil dengan tanda "Ganda dengan …" |
-| B3 | Buka UJI Satu → lewati atau isi fitting (opsional) → catat DP | Status jadi "DP tercatat" |
-| B4 | Buka UJI Dua → catat DP | Ditolak: kotak "Bentrok · Kebaya Tidak Tersedia" dengan pesan "… sudah terkonfirmasi DP untuk pengajuan #… pada 14–18 Mar 2027. DP tidak dapat dicatat." |
+| B3 | Buka UJI Satu → lewati atau isi fitting (opsional) → catat DP | Sebelum DP ada kotak "Kalau DP dicatat untuk pengajuan ini, #… otomatis ditolak."; setelah DP status jadi "DP tercatat" |
+| B4 | Buka UJI Dua tanpa mengubah apa pun | Sudah "Ditolak" dengan catatan admin "Otomatis ditolak: kebaya sudah DP untuk pengajuan #…" (nomor UJI Satu) |
 | B5 | Kembali ke katalog pelanggan, cek kebaya dan tanggal yang sama | Kebaya itu tidak lagi tersedia untuk 14–18 Mar 2027 |
-| B6 | UJI Dua → tolak, lalu klik OK di dialog konfirmasi | Status "Ditolak" |
+| B6 | Kirim pengajuan "UJI Tiga" untuk tanggal lain (mis. 22 Mar 2027), buka di admin → tolak, lalu klik OK di dialog konfirmasi | Status "Ditolak" |
 | B7 | UJI Satu → lunas → diserahkan → dikembalikan (klik OK di setiap dialog konfirmasi) | Tiap status tersimpan dan tampil benar setelah halaman dimuat ulang |
-| B8 | Ulangi B2 sampai B7 di ponsel (bisa dengan pengajuan UJI baru) | Tampilan terbaca, tombol bisa ditekan |
+| B8 | Ulangi B2 sampai B7 di ponsel dengan pengajuan UJI baru di tanggal lain (kebaya tadi sudah terkunci 14–18 Mar 2027) | Tampilan terbaca, tombol bisa ditekan |
 
 Urutan status yang salah (mis. langsung "diserahkan" dari "menunggu") tidak ditawarkan di halaman admin. Penolakannya di server dibuktikan oleh tes backend (`npm test`).
 
@@ -50,19 +51,25 @@ Urutan status yang salah (mis. langsung "diserahkan" dari "menunggu") tidak dita
 
 ## Setelah uji
 
-Pengajuan UJI tetap tercatat dan yang berstatus DP sampai dikembalikan ikut mengunci jadwal. Setelah hasil dicatat, hapus pengajuan UJI dari database online lewat SQL Editor Neon (Arjuanto). Ganti nomornya dengan nomor pengajuan yang dicatat di A6 dan A7:
+Pengajuan UJI tetap tercatat dan yang berstatus DP sampai dikembalikan ikut mengunci jadwal. Setelah hasil dicatat, hapus semua pengajuan UJI dari database online lewat SQL Editor Neon (Arjuanto). Lihat dulu daftarnya:
+
+```sql
+SELECT id, customer_name, use_date, status FROM bookings WHERE customer_name LIKE 'UJI %' ORDER BY id;
+```
+
+Pastikan semua baris memang data uji, lalu hapus dengan id dari daftar itu:
 
 ```sql
 DELETE FROM bookings WHERE id IN (12, 13) AND customer_name LIKE 'UJI %';
 ```
 
-Hasilnya harus `DELETE` sejumlah pengajuan UJI. Lalu cek dasbor admin tidak lagi memuat pengajuan UJI dan kebaya yang dipakai kembali tersedia di katalog.
+Hasilnya harus `DELETE` dengan jumlah yang sama dengan baris di daftar. Lalu cek dasbor admin tidak lagi memuat pengajuan UJI dan kebaya yang dipakai kembali tersedia di katalog.
 
 ## Naskah demo ke owner (sekitar 15 menit)
 
 1. **Masalah** (1 menit): selama ini cek jadwal manual dari spreadsheet dan WhatsApp, satu kebaya bisa dipesan dua orang.
 2. **Pelanggan** (4 menit): A2, A6, lalu A7 untuk menunjukkan pengajuan ganda.
-3. **Admin** (5 menit): B2, B3, B4, B5. Tekankan: jadwal terkunci setelah DP, dan sistem menolak DP kedua.
+3. **Admin** (5 menit): B2, B3, B4, B5. Tekankan: setelah DP, pengajuan lain untuk kebaya dan tanggal yang sama otomatis ditolak, dan jadwalnya terkunci.
 4. **Analisis** (3 menit): C1 sampai C3. Sebut bahwa prediksi masih perkiraan awal karena data asli baru sekitar lima bulan.
 5. **Tanya owner** (2 menit):
    - Apakah pengajuan yang sudah lunas perlu bisa dibatalkan? (sekarang hanya bisa dari status DP)
