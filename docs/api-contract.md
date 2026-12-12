@@ -1,6 +1,6 @@
 # Kontrak API — Sewa Kebaya By Ariegunarti (A26-CS010)
 
-Status: **DRAFT v0.8** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
+Status: **DRAFT v0.9** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
 
 Dokumen ini mencakup dua kontrak:
 
@@ -88,7 +88,7 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
   "code": "KB-012",
   "name": "Kebaya Kutubaru Hijau Sage",
   "category": "kebaya",
-  "size": "M",
+  "sizes": ["M", "L"],
   "photoUrl": "/kebaya/12/foto?v=1795572000",
   "description": "Brokat, cocok untuk wisuda",
   "isActive": true,
@@ -102,7 +102,7 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 | `code` | string | wajib, unik, maks 20 karakter. Satu kode untuk satu potong fisik; potong lain dari model yang sama diberi kode sendiri, mis. `KB-012-A` dan `KB-012-B` (§8 no. 3) |
 | `name` | string | wajib, maks 100 |
 | `category` | enum | `kebaya` \| `kemeja_couple` |
-| `size` | enum | `XS` \| `S` \| `M` \| `L` \| `XL` \| `XXL` \| `XXXL` \| `ALL_SIZE`. Satu ukuran per kebaya; ukuran rentang seperti `S-M` tidak didukung (§8 no. 7) |
+| `sizes` | array enum | wajib, minimal satu dari `XS` \| `S` \| `M` \| `L` \| `XL` \| `XXL` \| `XXXL` \| `ALL_SIZE`. Semua ukuran yang cocok untuk potong ini, mis. `["M", "L"]` untuk kebaya M–L (§8 no. 7). Disimpan dan dikembalikan urut dari `XS` sampai `ALL_SIZE` tanpa dobel, apa pun urutan kirimannya |
 | `photo` | string | hanya di request admin, tidak pernah ada di respons. Isi file foto sebagai data URL base64, mis. `data:image/jpeg;base64,/9j/4AAQ...`. Wajib saat tambah, opsional saat ubah (tidak dikirim berarti foto lama tetap dipakai). Hanya JPEG, PNG, atau WebP, maks 2 MB. Website sebaiknya mengecilkan foto lebih dulu (mis. sisi terpanjang 1200 px) |
 | `photoUrl` | string | hanya di respons, dibuat backend. Jalur foto relatif terhadap base URL backend; website menyambungnya dengan base URL yang sama dengan Axios. `v` adalah `updatedAt` dalam detik, supaya browser memuat ulang foto setelah kebaya diubah |
 | `description` | string | opsional, maks 500 |
@@ -232,7 +232,7 @@ Daftar kebaya tersedia pada tanggal pemakaian + perkiraan ukuran.
         "code": "KB-012",
         "name": "Kebaya Kutubaru Hijau Sage",
         "category": "kebaya",
-        "size": "M",
+        "sizes": ["M", "L"],
         "photoUrl": "/kebaya/12/foto?v=1795572000",
         "sizeMatch": true
       }
@@ -242,7 +242,7 @@ Daftar kebaya tersedia pada tanggal pemakaian + perkiraan ukuran.
 ```
 
 - `kebaya` diurutkan: `sizeMatch: true` dulu.
-- `sizeMatch` bernilai `true` jika `size` kebaya sama dengan `sizeEstimate.size` atau `size` kebaya `ALL_SIZE`, `false` jika berbeda, dan `null` jika `sizeEstimate.size` bernilai `null` (layanan model gagal atau ukuran di luar tabel).
+- `sizeMatch` bernilai `true` jika `sizeEstimate.size` ada di `sizes` kebaya atau `sizes` berisi `ALL_SIZE`, `false` jika tidak, dan `null` jika `sizeEstimate.size` bernilai `null` (layanan model gagal atau ukuran di luar tabel).
 - Jika layanan model gagal/timeout, endpoint **tetap 200**: `sizeEstimate` = `{ "available": false, "size": null, "inRange": null, "message": "Perkiraan ukuran sedang tidak tersedia, silakan hubungi admin untuk fitting" }` dan `sizeMatch` = `null`. Ketersediaan tidak bergantung pada model.
 - Jika di luar tabel ukuran: `inRange: false`, `size: null`, `message` meminta customer menghubungi admin / fitting.
 
@@ -651,7 +651,7 @@ Bentuk request boleh bertambah, bentuk response di bawah dipertahankan. Fitur mo
 | Tabel | Kolom utama |
 |---|---|
 | `admins` | id, username (unik), password_hash, created_at |
-| `kebaya` | id, code (unik), name, category, size, photo (bytea, isi file foto), photo_type (`image/jpeg` \| `image/png` \| `image/webp`), description, is_active, created_at, updated_at |
+| `kebaya` | id, code (unik), name, category, sizes (`text[]`, minimal satu ukuran), photo (bytea, isi file foto), photo_type (`image/jpeg` \| `image/png` \| `image/webp`), description, is_active, created_at, updated_at |
 | `bookings` | id, kebaya_id (FK), customer_name, customer_contact, use_date, event_purpose, ld, tb, bb, estimated_size, size_table_version, status, needs_fitting, rental_start, rental_end, dp_amount, dp_paid_at, paid_off_at, handed_over_at, returned_at, admin_note, created_at, updated_at |
 | `analytics_results` | id, data_source, payload (JSONB), generated_at |
 | `ai_summaries` | id, status (`success`/`failed`), summary, provider, model, input (JSONB), error_code, created_at |
@@ -698,7 +698,7 @@ Status per v0.6.
 | 4 | **Satuan prediksi** | Diterapkan: model mingguan, dijumlah per bulan (§5). Sejak v0.6, minggu masuk ke bulan tempat hari Kamisnya jatuh, dan fitur model adalah jumlah hari wisuda per minggu dari kalender wisuda owner. Angka per ukuran tidak disediakan (`sizeBreakdown: "tidak_tersedia"`): lingkar dada di semua baris dataset, termasuk baris asli, dibuat tim DS (README data DS), jadi pecahan per ukuran hanya simulasi |
 | 5 | **Format output analisis DS** | Diterapkan: tetap lewat tabel `analytics_results`, tidak dihitung dari `bookings` (§4) |
 | 6 | **Foto kebaya** | Diubah di v0.5: admin mengunggah file foto (field `photo`), disimpan di database Neon, dan ditampilkan lewat `GET /kebaya/:id/foto`. `schema.sql`, migrasi Neon, dan endpoint katalog admin menyusul |
-| 7 | **Ukuran XS/XXXL dan rentang ukuran** | Diputuskan: XS dan XXXL ditambahkan ke enum `size` (2.1), supaya customer XS/XXXL bisa mendapat `sizeMatch: true` dan perkiraan ukurannya bisa disimpan. Satu ukuran per kebaya. Ukuran rentang di dataset DS (mis. `S-M`) tidak didukung: `sizeMatch` hanya mengurutkan daftar, jadi kebaya S-M yang dicatat M tetap tampil untuk customer S, hanya urutannya lebih bawah. Batasan ini ditulis di README. Sejak v0.6, tabel owner hanya menghasilkan perkiraan S–XL; XS, XXL, dan XXXL tetap boleh dipakai sebagai ukuran kebaya |
+| 7 | **Ukuran XS/XXXL dan rentang ukuran** | Diputuskan: XS dan XXXL ditambahkan ke enum ukuran (2.1), supaya customer XS/XXXL bisa mendapat `sizeMatch: true` dan perkiraan ukurannya bisa disimpan. Diubah di v0.9: satu potong bisa cocok untuk beberapa ukuran (rentang di dataset DS, mis. `S-M`), jadi admin mencatat semuanya di `sizes`, mis. `["S", "M"]`, dan customer S maupun M mendapat `sizeMatch: true`. Satu kode tetap satu potong (§8 no. 3), jadi ketersediaan tidak berubah. Sejak v0.6, tabel owner hanya menghasilkan perkiraan S–XL; XS, XXL, dan XXXL tetap boleh dipakai sebagai ukuran kebaya |
 
 ## Riwayat perubahan
 
@@ -712,3 +712,4 @@ Status per v0.6.
 | 0.6 | 2026-11-28 | Jawaban owner: tabel ukuran berbasis lingkar dada (S 82–90, M 91–98, L 99–105, XL di atas 105) menggantikan tabel asumsi tim, dengan `tableVersion` `owner-1`; masa sewa diambil H-1 dan dikembalikan H+1, laundry 2–3 hari, `LAUNDRY_DAYS` tetap 2; satu kode = satu potong, dan 49 baris tumpang tindih di data asli adalah salah catat. Review AE (Ilham) di PR #40: bulan prediksi dihitung dari hari Kamis; fitur jumlah hari wisuda per minggu dari kalender owner (`event_days.json`); contoh respons dari model final (`random_forest`, MAE 7,2, data asli); arti `note` diperjelas; prediksi hanya total (`tidak_tersedia`) karena lingkar dada di dataset dibuat tim DS, sehingga contoh `recommendations` juga tidak lagi memakai ukuran |
 | 0.7 | 2026-11-30 | Ringkasan AI (#33): variabel `GEMINI_MODEL` (§7, bawaan `gemini-3.5-flash-lite`); bentuk respons `GET /admin/ai-summaries` (`summaries` dengan `status` dan `errorCode` per item, ditambah `pagination`) dan `GET /admin/ai-summaries/latest`; `lastSummary` bernilai `null` jika belum ada ringkasan berhasil |
 | 0.8 | 2026-12-08 | Batas pengajuan: `POST /bookings` maksimal 10 per IP per jam (`429 TOO_MANY_ATTEMPTS`), bisa diubah lewat `BOOKING_RATE_LIMIT` (§7, saran AE di PR #79) |
+| 0.9 | 2026-12-12 | Satu kebaya bisa punya beberapa ukuran: field `size` diganti `sizes` (daftar, minimal satu, §2.1); `sizeMatch` bernilai `true` jika perkiraan ukuran ada di daftar itu (§3); kolom `kebaya.sizes` bertipe `text[]` (§6, migrasi `0003-kebaya-banyak-ukuran.sql`). Satu kode tetap satu potong (§8 no. 3 dan 7) |

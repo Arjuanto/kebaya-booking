@@ -119,7 +119,6 @@ Random Forest dipilih karena MAE-nya paling kecil; aturan "pilih MAE terkecil" d
 
 - **Prediksi jumlah pemesanan** adalah perkiraan awal karena data asli masih terbatas: sekitar lima bulan, dengan hanya empat minggu wisuda. Rata-rata model meleset sekitar 7 pemesanan per minggu (MAE 7,2 pada evaluasi bergulir dengan data asli), dan sekitar 25 pada minggu wisuda. Untuk bulan di luar periode data asli, respons memuat catatan bahwa angkanya hanya gambaran kasar. Wisuda yang belum dicatat di `ml-service/config/event_days.json` tidak ikut terhitung.
 - **Perkiraan ukuran** dihitung dari tabel lingkar dada milik butik (S 82–90, M 91–98, L 99–105, XL di atas 105 cm), bukan model yang dilatih. Hasilnya rekomendasi awal; ukuran pasti dikonfirmasi admin, bisa lewat fitting.
-- **Ukuran kebaya** dicatat satu per kebaya. Kebaya yang cocok untuk dua ukuran (mis. S–M) tetap tampil, hanya urutannya lebih bawah untuk ukuran yang tidak sama persis.
 - **Jadwal** baru terkunci setelah admin mencatat DP. Sebelum itu, beberapa pelanggan bisa mengajukan kebaya dan tanggal yang sama; admin melihat tanda pengajuan ganda, dan database menolak DP kedua yang bertabrakan.
 - **Masa sewa** dihitung H-1 sampai H+1 dari tanggal pemakaian, ditambah 2 hari laundry.
 - Ini prototype untuk demonstrasi dan validasi bersama owner, bukan sistem operasional.

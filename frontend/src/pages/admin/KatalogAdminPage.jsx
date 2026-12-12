@@ -338,7 +338,7 @@ export default function KatalogAdminPage() {
                             {item.code}
                           </p>
                           <span className="px-2 py-0.5 rounded-md bg-[#F7F3ED] border border-[#E6DFD3] text-[10.5px] font-medium text-[#6E5946]">
-                            {formatSizeLabel(item.size)}
+                            {item.sizes.map(formatSizeLabel).join(', ')}
                           </span>
                         </div>
                         <h3 className="font-serif text-[20px] sm:text-[21px] font-normal text-[#23201D] leading-snug mt-1 truncate">

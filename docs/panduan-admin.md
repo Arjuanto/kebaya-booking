@@ -53,7 +53,7 @@ Buka menu **Katalog** (atau klik **Kelola katalog busana** dari Beranda).
 3. Isi semua kolom wajib bertanda `*`:
    - **Kode busana \***: kode unik busana (contoh: `KBY-004`).
    - **Nama busana \***: nama busana (contoh: `Kebaya Kuning Soft`).
-   - **Ukuran \***: pilih ukuran (`XS` sampai `XXXL` atau `All Size`).
+   - **Ukuran \***: centang semua ukuran yang cocok untuk busana ini, boleh lebih dari satu (mis. `S` dan `M` untuk kebaya S–M). Pilihannya `XS` sampai `XXXL` atau `All Size`.
    - **Kategori \***: pilih `Kebaya` atau `Kemeja Couple`.
    - **Deskripsi** *(opsional)*: keterangan tambahan seperti warna, bahan, atau kelengkapan.
 4. Klik **Simpan busana baru**. Busana baru otomatis berstatus **Aktif** dan tampil di halaman pelanggan.

@@ -34,7 +34,7 @@ const OUT_OF_TABLE = {
   tableVersion: 'sementara-1',
 };
 
-let kb; // id kebaya contoh per ukuran: { S, M, L, ALL, OFF }
+let kb; // id kebaya contoh per ukuran: { S, M, L, ALL, OFF }; kebaya L (KB-003) cocok untuk M dan L
 
 // Tambah pengajuan langsung ke tabel. Masa sewa default kontrak 2.4: useDate − 1 s.d. useDate + 1 + 2.
 // Kolom DP dan waktu tiap tahap diisi seperti yang diwajibkan CHECK tabel bookings.
@@ -82,13 +82,13 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     resetEnv();
     await db.query('TRUNCATE bookings, kebaya RESTART IDENTITY');
     const { rows } = await db.query(
-      `INSERT INTO kebaya (code, name, category, size, is_active, photo, photo_type, created_at, updated_at)
+      `INSERT INTO kebaya (code, name, category, sizes, is_active, photo, photo_type, created_at, updated_at)
        SELECT v.*, decode('ffd8ffe0', 'hex'), 'image/jpeg', $1::timestamptz, $1::timestamptz FROM (VALUES
-         ('KB-001', 'Kebaya Encim Putih', 'kebaya', 'S', true),
-         ('KB-002', 'Kebaya Kutubaru Hijau Sage', 'kebaya', 'M', true),
-         ('KB-003', 'Kebaya Brokat Merah', 'kebaya', 'L', true),
-         ('KB-004', 'Kemeja Couple Batik', 'kemeja_couple', 'ALL_SIZE', true),
-         ('KB-005', 'Kebaya Kartini Biru', 'kebaya', 'M', false)
+         ('KB-001', 'Kebaya Encim Putih', 'kebaya', ARRAY['S'], true),
+         ('KB-002', 'Kebaya Kutubaru Hijau Sage', 'kebaya', ARRAY['M'], true),
+         ('KB-003', 'Kebaya Brokat Merah', 'kebaya', ARRAY['M', 'L'], true),
+         ('KB-004', 'Kemeja Couple Batik', 'kemeja_couple', ARRAY['ALL_SIZE'], true),
+         ('KB-005', 'Kebaya Kartini Biru', 'kebaya', ARRAY['M'], false)
        ) AS v
        RETURNING id`,
       [T0],
@@ -160,12 +160,12 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
       ml.reply = () => [200, estimate('L')];
       const res = await api('GET', `/kebaya/available?useDate=${U}&ld=97&tb=160.5&bb=60`);
       assert.equal(res.status, 200);
-      const item = (id, code, name, category, size, sizeMatch) => ({
+      const item = (id, code, name, category, sizes, sizeMatch) => ({
         id,
         code,
         name,
         category,
-        size,
+        sizes,
         photoUrl: photoUrl(id),
         sizeMatch,
       });
@@ -177,10 +177,10 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
           rentalPeriod: { start: at(-1), end: at(3) },
           sizeEstimate: { available: true, size: 'L', inRange: true, message: 'Rekomendasi awal ukuran L berdasarkan tabel ukuran butik. Ukuran pasti dikonfirmasi admin, bisa lewat fitting' },
           kebaya: [
-            item(kb.L, 'KB-003', 'Kebaya Brokat Merah', 'kebaya', 'L', true),
-            item(kb.ALL, 'KB-004', 'Kemeja Couple Batik', 'kemeja_couple', 'ALL_SIZE', true),
-            item(kb.S, 'KB-001', 'Kebaya Encim Putih', 'kebaya', 'S', false),
-            item(kb.M, 'KB-002', 'Kebaya Kutubaru Hijau Sage', 'kebaya', 'M', false),
+            item(kb.L, 'KB-003', 'Kebaya Brokat Merah', 'kebaya', ['M', 'L'], true),
+            item(kb.ALL, 'KB-004', 'Kemeja Couple Batik', 'kemeja_couple', ['ALL_SIZE'], true),
+            item(kb.S, 'KB-001', 'Kebaya Encim Putih', 'kebaya', ['S'], false),
+            item(kb.M, 'KB-002', 'Kebaya Kutubaru Hijau Sage', 'kebaya', ['M'], false),
           ],
         },
       });
@@ -190,9 +190,23 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
       ]);
     });
 
+    test('kebaya beberapa ukuran cocok untuk setiap ukurannya (kontrak v0.9)', async () => {
+      // Perkiraan L sudah diuji di atas; layanan model palsu menjawab M, yang juga ada di KB-003.
+      const res = await available(U);
+      assert.deepEqual(
+        res.body.data.kebaya.map((k) => [k.code, k.sizeMatch]),
+        [
+          ['KB-002', true],
+          ['KB-003', true],
+          ['KB-004', true],
+          ['KB-001', false],
+        ],
+      );
+    });
+
     test('hanya kebaya aktif; filter category', async () => {
       await book({ kebayaId: kb.S, useDate: U, status: 'dp_paid' });
-      assert.deepEqual(codes(await available(U)), ['KB-002', 'KB-004', 'KB-003']); // KB-005 nonaktif
+      assert.deepEqual(codes(await available(U)), ['KB-002', 'KB-003', 'KB-004']); // KB-005 nonaktif
       assert.deepEqual(codes(await available(U, '&category=kemeja_couple')), ['KB-004']);
       assert.deepEqual(codes(await available(U, '&category=kebaya')), ['KB-002', 'KB-003']);
 
@@ -285,7 +299,7 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
           code: 'KB-002',
           name: 'Kebaya Kutubaru Hijau Sage',
           category: 'kebaya',
-          size: 'M',
+          sizes: ['M'],
           photoUrl: photoUrl(kb.M),
           description: null,
           isActive: true,

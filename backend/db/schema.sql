@@ -29,7 +29,8 @@ CREATE TABLE kebaya (
   code        varchar(20)  NOT NULL UNIQUE,                -- bentrok -> 409 DUPLICATE_CODE (SQLSTATE 23505)
   name        varchar(100) NOT NULL,
   category    text         NOT NULL CHECK (category IN ('kebaya', 'kemeja_couple')),
-  size        text         NOT NULL CHECK (size IN ('XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'ALL_SIZE')),
+  -- Satu potong bisa cocok untuk beberapa ukuran, mis. {S,M} (migrasi 0003).
+  sizes       text[]       NOT NULL CHECK (cardinality(sizes) > 0 AND sizes <@ ARRAY['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'ALL_SIZE']),
   photo       bytea        NOT NULL,                       -- isi file foto; hanya dibaca GET /kebaya/:id/foto
   photo_type  text         NOT NULL CHECK (photo_type IN ('image/jpeg', 'image/png', 'image/webp')),
   description varchar(500),

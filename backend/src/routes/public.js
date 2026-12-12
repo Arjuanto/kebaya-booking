@@ -140,10 +140,12 @@ function publicRoutes() {
       ? { available: true, size: estimate.size, inRange: estimate.inRange, message: estimate.message }
       : NO_ESTIMATE;
     const kebaya = rows.map((r) => {
-      const { id, code, name, category, size, photoUrl } = toKebaya(r);
-      // ALL_SIZE cocok untuk ukuran apa pun; null jika tidak ada perkiraan ukuran (model gagal atau di luar tabel).
-      const sizeMatch = sizeEstimate.size === null ? null : size === sizeEstimate.size || size === 'ALL_SIZE';
-      return { id, code, name, category, size, photoUrl, sizeMatch };
+      const { id, code, name, category, sizes, photoUrl } = toKebaya(r);
+      // Cocok jika perkiraan ukuran ada di daftar ukuran kebaya; ALL_SIZE cocok untuk ukuran apa pun.
+      // null jika tidak ada perkiraan ukuran (model gagal atau di luar tabel).
+      const sizeMatch =
+        sizeEstimate.size === null ? null : sizes.includes(sizeEstimate.size) || sizes.includes('ALL_SIZE');
+      return { id, code, name, category, sizes, photoUrl, sizeMatch };
     });
     kebaya.sort((a, b) => (b.sizeMatch === true) - (a.sizeMatch === true)); // stabil: tetap urut kode di tiap kelompok
     res.json({

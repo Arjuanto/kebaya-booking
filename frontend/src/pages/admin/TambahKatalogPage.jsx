@@ -22,7 +22,7 @@ export default function TambahKatalogPage() {
   const [form, setForm] = useState({
     code: '',
     name: '',
-    size: '',
+    sizes: [],
     category: '',
     description: '',
   });
@@ -41,6 +41,13 @@ export default function TambahKatalogPage() {
     }
     if (formError) setFormError('');
   };
+
+  // Satu kebaya bisa cocok untuk beberapa ukuran; backend menyimpannya urut XS..All Size.
+  const toggleSize = (size) =>
+    handleFieldChange(
+      'sizes',
+      form.sizes.includes(size) ? form.sizes.filter((s) => s !== size) : [...form.sizes, size]
+    );
 
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
@@ -134,7 +141,7 @@ export default function TambahKatalogPage() {
     const errors = {};
     if (!form.code.trim()) errors.code = 'Kode busana wajib diisi.';
     if (!form.name.trim()) errors.name = 'Nama busana wajib diisi.';
-    if (!form.size) errors.size = 'Ukuran wajib dipilih.';
+    if (form.sizes.length === 0) errors.sizes = 'Pilih minimal satu ukuran.';
     if (!form.category) errors.category = 'Kategori wajib dipilih.';
     if (!photoBase64) errors.photo = 'Foto wajib diunggah untuk busana baru.';
     if (form.description.length > 500) {
@@ -156,7 +163,7 @@ export default function TambahKatalogPage() {
         code: form.code.trim().toUpperCase(),
         name: form.name.trim(),
         category: form.category,
-        size: form.size,
+        sizes: form.sizes,
         description: form.description.trim() || null,
         photo: photoBase64,
       };
@@ -338,42 +345,36 @@ export default function TambahKatalogPage() {
                     )}
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="busana-size"
-                      className="block text-[12px] font-medium text-[#5C4934] mb-1.5"
-                    >
-                      Ukuran *
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="busana-size"
-                        value={form.size}
-                        onChange={(e) => handleFieldChange('size', e.target.value)}
-                        className={`w-full appearance-none rounded-xl bg-[#FAF7F2] border border-[#DFD7CB] px-4 py-2.5 pr-10 text-[13.5px] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] focus:ring-2 focus:ring-[#8A7252]/15 transition cursor-pointer ${
-                          form.size ? 'text-[#23201D]' : 'text-[#9A8F83]'
-                        }`}
-                      >
-                        <option value="" disabled>
-                          Pilih Ukuran
-                        </option>
-                        {SIZES.map((size) => (
-                          <option key={size} value={size} className="text-[#23201D]">
-                            {formatSizeLabel(size)}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        className="w-4 h-4 text-[#6E5946] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        strokeWidth={1.8}
-                      />
+                  <fieldset>
+                    <legend className="block text-[12px] font-medium text-[#5C4934] mb-1.5">
+                      Ukuran * <span className="font-normal text-[#7A7065]">(boleh lebih dari satu)</span>
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                      {SIZES.map((size) => (
+                        <label
+                          key={size}
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[12.5px] cursor-pointer transition focus-within:ring-2 focus-within:ring-[#8A7252]/30 ${
+                            form.sizes.includes(size)
+                              ? 'bg-[#EEE7DC] border-[#8A7252] text-[#23201D] font-semibold'
+                              : 'bg-[#FAF7F2] border-[#DFD7CB] text-[#5C4934] hover:border-[#8A7252]'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={form.sizes.includes(size)}
+                            onChange={() => toggleSize(size)}
+                            className="w-3.5 h-3.5 accent-[#8A7252] cursor-pointer"
+                          />
+                          {formatSizeLabel(size)}
+                        </label>
+                      ))}
                     </div>
-                    {fieldErrors.size && (
+                    {fieldErrors.sizes && (
                       <p role="alert" className="text-[11.5px] text-rose-700 mt-1">
-                        {fieldErrors.size}
+                        {fieldErrors.sizes}
                       </p>
                     )}
-                  </div>
+                  </fieldset>
 
                   <div>
                     <label

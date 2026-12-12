@@ -18,7 +18,7 @@ const input = {
   code: 'KB-001',
   name: 'Kebaya Encim Putih Gading',
   category: 'kebaya',
-  size: 'M',
+  sizes: ['M'],
   photo: `data:image/png;base64,${png.toString('base64')}`,
 };
 
@@ -43,10 +43,10 @@ describe('katalog admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_UR
   beforeEach(() =>
     db.query(`
       TRUNCATE kebaya RESTART IDENTITY CASCADE;
-      INSERT INTO kebaya (code, name, category, size, photo, photo_type, is_active, created_at, updated_at) VALUES
-        ('KB-001', 'Kebaya Encim Putih', 'kebaya', 'S', decode('ffd8ffe0', 'hex'), 'image/jpeg', false, '2000-01-01T00:00:00Z', '2000-01-01T00:00:00Z'),
-        ('KB-002', 'Kebaya Kutubaru Hijau Sage', 'kebaya', 'M', decode('ffd8ffe0', 'hex'), 'image/jpeg', true, '2000-01-01T00:00:00Z', '2000-01-01T00:00:00Z'),
-        ('KC-010', 'Kemeja Couple Batik 100%', 'kemeja_couple', 'ALL_SIZE', decode('ffd8ffe0', 'hex'), 'image/jpeg', true, '2000-01-01T00:00:00Z', '2000-01-01T00:00:00Z')`),
+      INSERT INTO kebaya (code, name, category, sizes, photo, photo_type, is_active, created_at, updated_at) VALUES
+        ('KB-001', 'Kebaya Encim Putih', 'kebaya', ARRAY['S'], decode('ffd8ffe0', 'hex'), 'image/jpeg', false, '2000-01-01T00:00:00Z', '2000-01-01T00:00:00Z'),
+        ('KB-002', 'Kebaya Kutubaru Hijau Sage', 'kebaya', ARRAY['M'], decode('ffd8ffe0', 'hex'), 'image/jpeg', true, '2000-01-01T00:00:00Z', '2000-01-01T00:00:00Z'),
+        ('KC-010', 'Kemeja Couple Batik 100%', 'kemeja_couple', ARRAY['ALL_SIZE'], decode('ffd8ffe0', 'hex'), 'image/jpeg', true, '2000-01-01T00:00:00Z', '2000-01-01T00:00:00Z')`),
   );
 
   const api = (method, path = '', body) =>
@@ -77,7 +77,7 @@ describe('katalog admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_UR
       code: 'KB-020',
       name: 'Kebaya Encim Putih Gading',
       category: 'kebaya',
-      size: 'M',
+      sizes: ['M'],
       photoUrl: `/kebaya/4/foto?v=${Math.floor(Date.parse(updatedAt) / 1000)}`,
       description: null,
       isActive: true,
@@ -92,7 +92,19 @@ describe('katalog admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_UR
 
   test('ukuran XS dan XXXL lolos constraint database', async () => {
     for (const [code, size] of [['KB-030', 'XS'], ['KB-031', 'XXXL']]) {
-      assert.equal((await api('POST', '', { ...input, code, size })).status, 201, size);
+      assert.equal((await api('POST', '', { ...input, code, sizes: [size] })).status, 201, size);
+    }
+  });
+
+  test('beberapa ukuran tersimpan sebagai daftar; constraint menolak daftar kosong dan ukuran di luar enum', async () => {
+    const res = await api('POST', '', { ...input, code: 'KB-040', sizes: ['XL', 'L'] });
+    assert.equal(res.status, 201);
+    assert.deepEqual((await res.json()).data.sizes, ['L', 'XL']);
+    assert.deepEqual((await db.query(`SELECT sizes FROM kebaya WHERE code = 'KB-040'`)).rows[0].sizes, ['L', 'XL']);
+
+    // Pengaman terakhir untuk data yang tidak lewat API.
+    for (const sizes of ['{}', '{M,XXXXL}', '{NULL}']) {
+      await assert.rejects(db.query(`UPDATE kebaya SET sizes = $1 WHERE code = 'KB-002'`, [sizes]), { code: '23514' }, sizes);
     }
   });
 

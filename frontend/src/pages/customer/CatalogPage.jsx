@@ -141,11 +141,11 @@ const categoryLabel = (category) => {
   return category || '';
 };
 
-const sizeLabel = (size) => (size === 'ALL_SIZE' ? 'All Size' : size);
+const sizeLabel = (sizes) => sizes.map((s) => (s === 'ALL_SIZE' ? 'All Size' : s)).join(', ');
 
 // Nama kebaya boleh sama dengan kodenya; di kartu kode tidak perlu ditulis dua kali.
 const cardMeta = (k) =>
-  [k.name === k.code ? null : k.code, `Ukuran ${sizeLabel(k.size)}`, categoryLabel(k.category)]
+  [k.name === k.code ? null : k.code, `Ukuran ${sizeLabel(k.sizes)}`, categoryLabel(k.category)]
     .filter(Boolean)
     .join(' · ');
 
@@ -405,7 +405,7 @@ export default function CatalogPage() {
             <div className="bg-white rounded-2xl border border-[#E8CDB5] px-5 py-2 divide-y divide-[#F0E1D2] text-sm">
               <div className="flex justify-between items-center py-3">
                 <span className="text-[#77716B]">Ukuran</span>
-                <span className="font-bold text-[#23201D]">{sizeLabel(k.size)}</span>
+                <span className="font-bold text-[#23201D]">{sizeLabel(k.sizes)}</span>
               </div>
               <div className="flex justify-between items-center py-3">
                 <span className="text-[#77716B]">Kesesuaian ukuran</span>
@@ -619,7 +619,7 @@ export default function CatalogPage() {
                 </div>
                 <div className="flex justify-between gap-3">
                   <span>Ukuran kebaya</span>
-                  <strong className="text-[#23201D] text-right">{sizeLabel(k.size)}</strong>
+                  <strong className="text-[#23201D] text-right">{sizeLabel(k.sizes)}</strong>
                 </div>
               </div>
 
@@ -779,7 +779,7 @@ export default function CatalogPage() {
               <div className="flex justify-between gap-4">
                 <span className="text-[#605C58]">Kode</span>
                 <strong className="text-[#23201D] text-right">
-                  {k.code} · Ukuran {sizeLabel(k.size)}
+                  {k.code} · Ukuran {sizeLabel(k.sizes)}
                 </strong>
               </div>
               <div className="flex justify-between gap-4">
