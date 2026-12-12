@@ -9,8 +9,13 @@ BEGIN;
 
 ALTER TABLE kebaya DROP CONSTRAINT kebaya_size_check;
 ALTER TABLE kebaya RENAME COLUMN size TO sizes;
--- PostgreSQL 18 (Neon) memberi nama pada NOT NULL; disamakan dengan nama yang dibuat schema.sql.
-ALTER TABLE kebaya RENAME CONSTRAINT kebaya_size_not_null TO kebaya_sizes_not_null;
+-- PostgreSQL 18 ke atas (Neon) memberi nama pada NOT NULL; disamakan dengan nama yang dibuat schema.sql.
+-- Versi lebih lama tidak punya constraint bernama itu, jadi langkah ini dilewati (usulan Ilham di PR #118).
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'kebaya'::regclass AND conname = 'kebaya_size_not_null') THEN
+    ALTER TABLE kebaya RENAME CONSTRAINT kebaya_size_not_null TO kebaya_sizes_not_null;
+  END IF;
+END $$;
 ALTER TABLE kebaya ALTER COLUMN sizes TYPE text[] USING ARRAY[sizes];
 ALTER TABLE kebaya ADD CONSTRAINT kebaya_sizes_check
   CHECK (cardinality(sizes) > 0 AND sizes <@ ARRAY['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'ALL_SIZE']);
