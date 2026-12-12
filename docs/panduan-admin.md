@@ -13,7 +13,7 @@ Panduan ini membantu admin **By Ariegunarti** menggunakan seluruh menu di portal
 2. Masukkan **Username** dan **Password** admin.
    - Klik ikon mata di kanan kolom **Password** jika ingin melihat huruf atau angka yang diketik.
 3. Klik tombol **Masuk**.
-4. Setelah masuk, klik tombol **menu garis tiga** di pojok kiri atas untuk berpindah halaman:
+4. Setelah masuk, klik tombol **menu garis tiga** di pojok kiri atas untuk berpindah halaman. Di komputer menu hanya berupa ikon, dan namanya muncul saat kursor diarahkan ke ikon:
    - **Beranda**: ringkasan kondisi pengajuan dan katalog hari ini.
    - **Katalog**: melihat, menambah, mengubah, dan menonaktifkan busana.
    - **Pengajuan**: melihat seluruh antrean pengajuan sewa dari pelanggan.
