@@ -76,7 +76,7 @@ Kode kebaya dan tanggal pada baris contoh dipilih acak, dengan syarat kebaya yan
 
 ## 5. Definisi blok sewa dan bentrok
 
-- Blok = `tanggal_mulai_blok` (H-1) sampai `tanggal_selesai_blok` = `tanggal_kembali` (H+1+hari_ekstra) + jeda laundry/cek. Owner menyebut jeda 2-3 hari; dataset memakai **2 hari**, sama dengan `LAUNDRY_DAYS = 2` di kontrak, `JEDA_LAUNDRY = 2` di notebook, dan aplikasi live. Blok standar menjadi 5 hari (H-1 sampai H+3). Angka 3 hari tersedia sebagai parameter `JEDA_LAUNDRY` di `clean_dataset.py` bila butuh skenario yang lebih ketat.
+- Blok = `tanggal_mulai_blok` (H-1) sampai `tanggal_selesai_blok` = `tanggal_kembali` (H+1+hari_ekstra) + jeda laundry/cek. Owner menyebut jeda 2-3 hari; dataset memakai **2 hari**, sama dengan `LAUNDRY_DAYS = 2` di kontrak, `JEDA_LAUNDRY = 2` di notebook, dan aplikasi live. Blok standar menjadi 5 hari (H-1 sampai H+3).
 - `indikasi_bentrok = 1` jika dua baris dengan `kode_kebaya` sama memiliki blok yang tumpang tindih (tanggal inklusif). Kedua baris ditandai.
 - `jenis_bentrok`: `tanggal_sama` (4 baris, 2 pasangan) atau `blok_tumpang_tindih` (45 baris, 24 pasangan). Seluruh 49 baris bentrok (26 pasangan) adalah baris asli.
 - Baris contoh dijaga agar tidak bentrok dengan jeda 2 hari: tanggal baris contoh yang jaraknya kurang dari jarak aman digeser seminimal mungkin, dan kolom turunan tanggalnya (bulan, minggu, hari, dll.) dihitung ulang. Dengan jeda 3 hari, data asli punya 27 pasangan (51 baris), tetapi baris contoh juga ikut bentrok (199 baris), karena baris contoh hanya dijaga untuk jeda 2 hari.
