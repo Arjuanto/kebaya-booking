@@ -407,10 +407,10 @@ Ubah status. Isi body tergantung status tujuan:
 | `paid_off` | `paidAt` (opsional) | |
 | `handed_over` | `at` (opsional) | |
 | `returned` | `at` (opsional) | |
-
-Tanggal `paidAt`/`at` (Asia/Jakarta) tidak boleh setelah hari ini dan tidak boleh sebelum tanggal tahap sebelumnya: pengajuan dibuat untuk `dp_paid`, `dpPaidAt` untuk `paid_off`, `paidOffAt` untuk `handed_over`, `handedOverAt` untuk `returned` (sejak v0.10).
 | `rejected` | `adminNote` (opsional) | dari `pending` |
 | `cancelled` | `adminNote` (opsional) | dari `dp_paid` |
+
+Tanggal `paidAt`/`at` (Asia/Jakarta) tidak boleh setelah hari ini dan tidak boleh sebelum tanggal tahap sebelumnya: pengajuan dibuat untuk `dp_paid`, `dpPaidAt` untuk `paid_off`, `paidOffAt` untuk `handed_over`, `handedOverAt` untuk `returned` (sejak v0.10).
 
 Contoh:
 ```json

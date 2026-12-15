@@ -59,6 +59,15 @@ test('POST dengan targetMonth kosong atau bukan YYYY-MM -> 400 VALIDATION_ERROR'
   }
 });
 
+test('POST dengan targetMonth di luar 2020-01 sampai 12 bulan ke depan -> 400, Gemini tidak dipanggil', async () => {
+  // Ditolak di validasi, sebelum database, layanan model, dan Gemini (database di file ini melempar -> 500).
+  for (const targetMonth of ['0000-01', '2019-12', '9999-12']) {
+    const res = await api('POST', '', { targetMonth });
+    assert.equal(res.status, 400, targetMonth);
+    assert.match(res.body.errors[0].message, /^Bulan target harus antara 2020-01 dan \d{4}-\d{2}$/, targetMonth);
+  }
+});
+
 test('GET riwayat dengan page atau limit di luar batas -> 400 VALIDATION_ERROR', async () => {
   assert.deepEqual(await api('GET', '?page=0&limit=101'), {
     status: 400,
