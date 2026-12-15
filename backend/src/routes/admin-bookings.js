@@ -1,7 +1,6 @@
 const express = require('express');
-const Joi = require('joi');
 const db = require('../db');
-const { AppError, checkId, isDate, validate } = require('../errors');
+const { AppError, Joi, checkId, isDate, jakartaDate, todayJakarta, validate } = require('../errors');
 
 // Kontrak 2.3: label status di UI dan transisi yang sah.
 const LABEL = {
@@ -26,7 +25,7 @@ const MAX_INT = 2147483647;
 
 const dateOnly = Joi.string().custom((v, h) => (isDate(v) ? v : h.error('date.base')));
 // Tidak dikirim = catatan lama tetap; kosong atau null = catatan dihapus.
-const adminNote = Joi.string().trim().max(500).allow(null, '').label('Catatan admin');
+const adminNote = Joi.string().multiline().trim().max(500).allow(null, '').label('Catatan admin');
 
 // Nilai kosong (mis. ?status=) berarti tanpa filter, sama seperti katalog.
 const listSchema = Joi.object({
@@ -68,6 +67,11 @@ const statusSchema = Joi.object({
 });
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Pengajuan tidak ditemukan');
+const invalidField = (field, message) =>
+  new AppError(400, 'VALIDATION_ERROR', 'Data yang dikirim tidak valid', { errors: [{ field, message }] });
+
+// Waktu tiap tahap tidak boleh sebelum tahap sebelumnya: kolom pembanding per status tujuan.
+const PREVIOUS = { dp_paid: 'created_at', paid_off: 'dp_paid_at', handed_over: 'paid_off_at', returned: 'handed_over_at' };
 
 // Booking + kebaya + pengajuan ganda (kontrak 2.4): pengajuan pending lain pada kebaya yang sama dengan
 // masa sewa tumpang tindih. Ganda hanya antar-pending, jadi pengajuan yang bukan pending selalu [].
@@ -151,6 +155,7 @@ function adminBookingRoutes() {
   // Kontrak tidak mengatur urutan: pengajuan terbaru dulu, id sebagai penentu jika waktunya sama.
   router.get('/', async (req, res) => {
     const f = validate(listSchema, req.query);
+    if (f.from && f.to && f.from > f.to) throw invalidField('to', 'Tanggal akhir tidak boleh sebelum tanggal awal');
     const filtered = `${SELECT_BOOKING}
       WHERE ($1::text[] IS NULL OR b.status = ANY($1))
         AND ($2::int IS NULL OR b.kebaya_id = $2)
@@ -220,6 +225,17 @@ function adminBookingRoutes() {
           'INVALID_STATUS_TRANSITION',
           `Pengajuan berstatus ${LABEL[b.status]} tidak dapat diubah menjadi ${LABEL[target]}`,
         );
+      }
+      // Admin memilih tanggal (dikirim jam 12.00 WIB), jadi yang dibandingkan tanggalnya di Asia/Jakarta, bukan jamnya.
+      const field = ['dp_paid', 'paid_off'].includes(target) ? 'paidAt' : 'at';
+      const time = body[field];
+      if (time && PREVIOUS[target]) {
+        const label = field === 'paidAt' ? 'Waktu bayar' : 'Waktu';
+        if (jakartaDate(time) > todayJakarta()) throw invalidField(field, `${label} tidak boleh setelah hari ini`);
+        const prev = b[PREVIOUS[target]];
+        if (prev && jakartaDate(time) < jakartaDate(prev)) {
+          throw invalidField(field, `${label} tidak boleh sebelum ${jakartaDate(prev)}, tanggal tahap sebelumnya`);
+        }
       }
       if (target === 'dp_paid') {
         // Kontrak 1.3: KEBAYA_NOT_AVAILABLE juga untuk kebaya nonaktif; bentuk data sama dengan kasus bentrok.

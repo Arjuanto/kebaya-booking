@@ -130,6 +130,29 @@ test('GET daftar dengan filter tidak valid -> 400 VALIDATION_ERROR', async () =>
   assert.equal(queries.length, 0);
 });
 
+test('kode, nama, deskripsi, dan kata kunci yang tidak masuk akal -> 400 tanpa query', async (t) => {
+  for (const [patch, errors] of [
+    [{ code: 'kb 01/<x>' }, [{ field: 'code', message: 'Kode hanya boleh berisi huruf, angka, dan tanda hubung, mis. KB-012' }]],
+    [{ code: 'KB--01' }, [{ field: 'code', message: 'Kode hanya boleh berisi huruf, angka, dan tanda hubung, mis. KB-012' }]],
+    [{ name: '...' }, [{ field: 'name', message: 'Nama harus berisi huruf atau angka' }]],
+    [{ name: 'A\u0000' }, [{ field: 'name', message: 'Nama berisi karakter yang tidak diizinkan' }]],
+    [{ description: 'x\u0000' }, [{ field: 'description', message: 'Deskripsi berisi karakter yang tidak diizinkan' }]],
+  ]) {
+    const res = await api('POST', '', { ...input, ...patch });
+    assert.equal(res.status, 400, JSON.stringify(patch));
+    assert.deepEqual((await res.json()).errors, errors, JSON.stringify(patch));
+  }
+  const q = await api('GET', '?q=a%00');
+  assert.equal(q.status, 400);
+  assert.deepEqual(await errorFields(q), ['q']);
+  // Kode owner tanpa tanda hubung dan deskripsi beberapa baris tetap diterima.
+  // (Lolos validasi = sampai ke query; jawaban query tiruan kosong, jadi status akhirnya tidak diperiksa.)
+  t.mock.method(console, 'error', () => {});
+  await api('POST', '', { ...input, code: 'bcao066', description: 'Baris satu\nBaris dua' });
+  assert.equal(queries.length, 1);
+  assert.deepEqual(queries[0].slice(0, 1), ['BCAO066']);
+});
+
 test('GET detail -> objek kebaya, yang nonaktif juga tampil', async () => {
   reply = () => ({ rows: [{ ...row, is_active: false }] });
   const res = await api('GET', '/12');

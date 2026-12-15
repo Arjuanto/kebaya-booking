@@ -1,10 +1,9 @@
 const express = require('express');
-const Joi = require('joi');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { rateLimit } = require('express-rate-limit');
 const db = require('../db');
-const { unauthorized, validate } = require('../errors');
+const { Joi, unauthorized, validate } = require('../errors');
 const { requireAdmin } = require('../middleware/auth');
 
 const EXPIRES_IN = 8 * 60 * 60; // detik, kontrak: JWT berlaku 8 jam
@@ -12,13 +11,13 @@ const EXPIRES_IN = 8 * 60 * 60; // detik, kontrak: JWT berlaku 8 jam
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
 
 const loginSchema = Joi.object({
-  username: Joi.string().trim().max(50).required().messages({
+  username: Joi.string().trim().max(50).required().label('Username').messages({
     'any.required': 'Username wajib diisi',
     'string.empty': 'Username wajib diisi',
     'string.base': 'Username harus berupa teks',
     'string.max': 'Username maksimal 50 karakter',
   }),
-  password: Joi.string().max(200).required().messages({
+  password: Joi.string().max(200).required().label('Password').messages({
     'any.required': 'Password wajib diisi',
     'string.empty': 'Password wajib diisi',
     'string.base': 'Password harus berupa teks',

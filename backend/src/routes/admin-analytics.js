@@ -1,15 +1,31 @@
 const express = require('express');
-const Joi = require('joi');
 const db = require('../db');
-const { AppError, validate } = require('../errors');
+const { AppError, Joi, todayJakarta, validate } = require('../errors');
+
+const MIN_MONTH = '2020-01';
+// Bulan ke-12 setelah bulan ini (Asia/Jakarta), format YYYY-MM.
+function maxMonth() {
+  const [y, m] = todayJakarta().split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + 12, 1));
+  return d.toISOString().slice(0, 7);
+}
 const { predictDemand } = require('../ml');
 
 const targetMonthSchema = Joi.object({
   targetMonth: Joi.string()
-    .pattern(/^\d{4}-(0[1-9]|1[0-2])$/)
+    // Format dan rentang dalam satu aturan supaya bulan yang salah format tidak dapat dua pesan. Rentangnya
+    // 2020 (sebelum data asli pertama) sampai 12 bulan ke depan; di luar itu prediksi tidak bermakna
+    // dan tetap memanggil layanan model (dan Gemini untuk ringkasan).
+    .custom((v, h) => {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v)) return h.error('string.pattern.base');
+      return v >= MIN_MONTH && v <= maxMonth() ? v : h.error('month.range', { max: maxMonth() });
+    })
     .required()
     .label('Bulan target')
-    .messages({ 'string.pattern.base': '{#label} harus berformat YYYY-MM, mis. 2026-12' }),
+    .messages({
+      'string.pattern.base': '{#label} harus berformat YYYY-MM, mis. 2026-12',
+      'month.range': '{#label} harus antara 2020-01 dan {#max}',
+    }),
 });
 
 // Isi data GET /admin/analytics (kontrak 4): baris terbaru analytics_results, atau null jika DS belum men-seed.

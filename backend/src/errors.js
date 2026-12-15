@@ -1,3 +1,29 @@
+const BaseJoi = require('joi');
+
+// Joi untuk semua route: string apa pun ditolak jika berisi karakter kontrol. NUL membuat Postgres gagal (500),
+// dan karakter tak terlihat lain tidak pernah sah di isian form. Baris baru dan tab hanya boleh di field
+// yang ditandai .multiline() (deskripsi, catatan admin).
+const Joi = BaseJoi.extend({
+  type: 'string',
+  base: BaseJoi.string(),
+  messages: { 'string.control': '{#label} berisi karakter yang tidak diizinkan' },
+  rules: {
+    multiline: {
+      method() {
+        return this.$_setFlag('multiline', true);
+      },
+    },
+  },
+  validate(value, helpers) {
+    const bad = helpers.schema.$_getFlag('multiline') ? /[\0-\x08\x0B\x0C\x0E-\x1F\x7F]/ : /[\0-\x1F\x7F]/;
+    if (typeof value === 'string' && bad.test(value)) return { value, errors: helpers.error('string.control') };
+  },
+});
+
+// Kontrak 1: "hari ini" di Asia/Jakarta, bukan jam server (Render memakai UTC). WIB = UTC+7 sepanjang tahun.
+const jakartaDate = (time) => new Date(new Date(time).getTime() + 7 * 3600000).toISOString().slice(0, 10);
+const todayJakarta = () => jakartaDate(Date.now());
+
 // Error yang dilempar route; dipetakan ke format respons gagal kontrak (bagian 1.2).
 class AppError extends Error {
   constructor(httpStatus, code, message, extra = {}) {
@@ -84,4 +110,4 @@ function errorHandler(err, req, res, next) {
   res.status(500).json({ status: 'error', code: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada server' });
 }
 
-module.exports = { AppError, unauthorized, checkId, isDate, validate, errorHandler };
+module.exports = { AppError, Joi, unauthorized, checkId, isDate, jakartaDate, todayJakarta, validate, errorHandler };

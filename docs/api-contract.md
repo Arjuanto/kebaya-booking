@@ -58,6 +58,7 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 - `errors`: hanya ada untuk `VALIDATION_ERROR`.
 - `data`: opsional, detail tambahan yang dibutuhkan UI saat error (mis. `data.conflictWith` saat mencatat DP, `data.lastSummary` saat ringkasan AI gagal).
 - Tidak ada field lain di level atas selain `status`, `code`, `message`, `errors`, dan `data`.
+- Semua isian teks di semua endpoint ditolak (`400`, pesan "… berisi karakter yang tidak diizinkan") jika berisi karakter kontrol, mis. NUL. Baris baru dan tab hanya boleh di `description` kebaya dan `adminNote` (sejak v0.10).
 
 ### 1.3 Daftar kode error
 
@@ -99,8 +100,8 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 
 | Field | Tipe | Aturan |
 |---|---|---|
-| `code` | string | wajib, unik, maks 20 karakter. Satu kode untuk satu potong fisik; potong lain dari model yang sama diberi kode sendiri, mis. `KB-012-A` dan `KB-012-B` (§8 no. 3) |
-| `name` | string | wajib, maks 100 |
+| `code` | string | wajib, unik, maks 20 karakter, hanya huruf, angka, dan tanda hubung di antaranya (mis. `KB-012-A`, `BCAO066`), disimpan huruf besar. Satu kode untuk satu potong fisik; potong lain dari model yang sama diberi kode sendiri, mis. `KB-012-A` dan `KB-012-B` (§8 no. 3) |
+| `name` | string | wajib, 2–100 karakter, berisi minimal satu huruf atau angka |
 | `category` | enum | `kebaya` \| `kemeja_couple` |
 | `sizes` | array enum | wajib, minimal satu dari `XS` \| `S` \| `M` \| `L` \| `XL` \| `XXL` \| `XXXL` \| `ALL_SIZE`. Semua ukuran yang cocok untuk potong ini, mis. `["M", "L"]` untuk kebaya M–L (§8 no. 7). Disimpan dan dikembalikan urut dari `XS` sampai `ALL_SIZE` tanpa dobel, apa pun urutan kirimannya |
 | `photo` | string | hanya di request admin, tidak pernah ada di respons. Isi file foto sebagai data URL base64, mis. `data:image/jpeg;base64,/9j/4AAQ...`. Wajib saat tambah, opsional saat ubah (tidak dikirim berarti foto lama tetap dipakai). Hanya JPEG, PNG, atau WebP, maks 2 MB. Website sebaiknya mengecilkan foto lebih dulu (mis. sisi terpanjang 1200 px) |
@@ -141,9 +142,9 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 
 | Field | Aturan validasi |
 |---|---|
-| `customerName` | wajib, 2–100 karakter, tidak boleh hanya spasi |
+| `customerName` | wajib, 2–100 karakter, hanya huruf (termasuk huruf beraksen), spasi, titik, koma, apostrof, dan tanda hubung, minimal satu huruf. Angka ditolak, jadi data uji memakai nama seperti `UJI Satu` |
 | `customerContact` | wajib, nomor WhatsApp 9–15 digit angka tanpa spasi, tanda hubung, atau `+` (sama dengan cek di form pelanggan). Pengajuan lama yang tersimpan sebelum v0.10 bisa berisi kontak dengan format lain atau `null`. Saat demo hanya diisi data contoh |
-| `useDate` | wajib, format tanggal valid, **tidak boleh hari ini atau lampau** (dibandingkan dengan tanggal hari ini di Asia/Jakarta) |
+| `useDate` | wajib, format tanggal valid, **tidak boleh hari ini atau lampau** dan **paling lambat 365 hari setelah hari ini** (dibandingkan dengan tanggal hari ini di Asia/Jakarta) |
 | `eventPurpose` | wajib, enum: `wisuda` \| `kartini` \| `pernikahan` \| `lamaran` \| `lainnya` |
 | `ld` (lingkar dada, cm) | wajib, angka 60–150 |
 | `tb` (tinggi badan, cm) | wajib, angka 130–200 |
@@ -370,7 +371,7 @@ Foto yang bukan JPEG/PNG/WebP atau lebih dari 2 MB, termasuk yang ditolak karena
 |---|---|---|
 | `status` | `pending` | boleh koma: `pending,dp_paid` |
 | `kebayaId` | `12` | |
-| `from`, `to` | `2026-12-01` | filter `useDate` |
+| `from`, `to` | `2026-12-01` | filter `useDate`; `to` tidak boleh sebelum `from` |
 | `hasDuplicate` | `true` | hanya yang ditandai ganda |
 | `page`, `limit` | `1`, `20` | default 1 dan 20, maks 100 |
 
@@ -406,6 +407,8 @@ Ubah status. Isi body tergantung status tujuan:
 | `paid_off` | `paidAt` (opsional) | |
 | `handed_over` | `at` (opsional) | |
 | `returned` | `at` (opsional) | |
+
+Tanggal `paidAt`/`at` (Asia/Jakarta) tidak boleh setelah hari ini dan tidak boleh sebelum tanggal tahap sebelumnya: pengajuan dibuat untuk `dp_paid`, `dpPaidAt` untuk `paid_off`, `paidOffAt` untuk `handed_over`, `handedOverAt` untuk `returned` (sejak v0.10).
 | `rejected` | `adminNote` (opsional) | dari `pending` |
 | `cancelled` | `adminNote` (opsional) | dari `dp_paid` |
 
@@ -453,6 +456,8 @@ Hasil analisis riwayat pemesanan dari tim DS: baris terbaru di tabel `analytics_
 **404** `NOT_FOUND` jika belum ada hasil analisis.
 
 #### `GET /admin/predictions?targetMonth=2026-12`
+
+`targetMonth` wajib berformat `YYYY-MM`, antara `2020-01` dan 12 bulan setelah bulan ini (Asia/Jakarta). Aturan yang sama berlaku untuk `POST /admin/ai-summaries` (sejak v0.10).
 
 Backend meneruskan ke layanan model `POST /v1/predict/demand` dan mengembalikan responsnya apa adanya di `data` (arti tiap field: §5).
 
@@ -713,4 +718,4 @@ Status per v0.6.
 | 0.7 | 2026-11-30 | Ringkasan AI (#33): variabel `GEMINI_MODEL` (§7, bawaan `gemini-3.5-flash-lite`); bentuk respons `GET /admin/ai-summaries` (`summaries` dengan `status` dan `errorCode` per item, ditambah `pagination`) dan `GET /admin/ai-summaries/latest`; `lastSummary` bernilai `null` jika belum ada ringkasan berhasil |
 | 0.8 | 2026-12-08 | Batas pengajuan: `POST /bookings` maksimal 10 per IP per jam (`429 TOO_MANY_ATTEMPTS`), bisa diubah lewat `BOOKING_RATE_LIMIT` (§7, saran AE di PR #79) |
 | 0.9 | 2026-12-12 | Satu kebaya bisa punya beberapa ukuran: field `size` diganti `sizes` (daftar, minimal satu, §2.1); `sizeMatch` bernilai `true` jika perkiraan ukuran ada di daftar itu (§3); kolom `kebaya.sizes` bertipe `text[]` (§6, migrasi `0003-kebaya-banyak-ukuran.sql`). Satu kode tetap satu potong (§8 no. 3 dan 7) |
-| 0.10 | 2026-12-15 | Temuan uji live: `customerContact` pada `POST /bookings` wajib berupa nomor WhatsApp 9–15 digit (§2.2), sebelumnya opsional teks bebas maks 50 karakter, sehingga pengajuan yang dikirim langsung ke API tidak lagi bisa melewati cek di form |
+| 0.10 | 2026-12-15 | Temuan uji live, validasi server disamakan dengan form dan diperketat: `customerContact` wajib nomor WhatsApp 9–15 digit (sebelumnya opsional teks bebas); `customerName` hanya huruf dan tanda baca nama; `useDate` paling lambat 365 hari ke depan (tahun 9999 sebelumnya membuat 500); kode kebaya hanya huruf, angka, tanda hubung, dan nama kebaya minimal 2 karakter berisi huruf/angka (§2.1); karakter kontrol ditolak di semua isian teks (§1.2, NUL sebelumnya membuat 500); filter `to` tidak boleh sebelum `from`; `paidAt`/`at` tidak boleh setelah hari ini atau sebelum tahap sebelumnya; `targetMonth` antara 2020-01 dan 12 bulan ke depan |
