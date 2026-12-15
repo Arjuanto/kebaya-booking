@@ -59,7 +59,13 @@ const availableSchema = Joi.object({
 
 const bookingSchema = Joi.object({
   customerName: Joi.string().trim().min(2).max(100).required().label('Nama'),
-  customerContact: Joi.string().trim().max(50).allow(null).empty('').default(null).label('Kontak'),
+  // Sama dengan cek di form pelanggan; tanpa ini pengajuan lewat API langsung bisa menyimpan kontak sembarang.
+  customerContact: Joi.string()
+    .trim()
+    .pattern(/^\d{9,15}$/)
+    .required()
+    .label('Nomor WhatsApp')
+    .messages({ 'string.pattern.base': '{#label} harus berupa 9–15 digit angka' }),
   eventPurpose: Joi.string()
     .valid('wisuda', 'kartini', 'pernikahan', 'lamaran', 'lainnya')
     .required()

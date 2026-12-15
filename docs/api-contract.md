@@ -1,6 +1,6 @@
 # Kontrak API — Sewa Kebaya By Ariegunarti (A26-CS010)
 
-Status: **DRAFT v0.9** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
+Status: **DRAFT v0.10** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
 
 Dokumen ini mencakup dua kontrak:
 
@@ -114,7 +114,7 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 {
   "id": 45,
   "customerName": "Sinta",
-  "customerContact": "0812-0000-0000",
+  "customerContact": "081200000000",
   "useDate": "2026-12-20",
   "eventPurpose": "wisuda",
   "ld": 93,
@@ -142,7 +142,7 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 | Field | Aturan validasi |
 |---|---|
 | `customerName` | wajib, 2–100 karakter, tidak boleh hanya spasi |
-| `customerContact` | opsional, maks 50 karakter (nomor WhatsApp atau akun Instagram). Saat demo hanya diisi data contoh |
+| `customerContact` | wajib, nomor WhatsApp 9–15 digit angka tanpa spasi, tanda hubung, atau `+` (sama dengan cek di form pelanggan). Pengajuan lama yang tersimpan sebelum v0.10 bisa berisi kontak dengan format lain atau `null`. Saat demo hanya diisi data contoh |
 | `useDate` | wajib, format tanggal valid, **tidak boleh hari ini atau lampau** (dibandingkan dengan tanggal hari ini di Asia/Jakarta) |
 | `eventPurpose` | wajib, enum: `wisuda` \| `kartini` \| `pernikahan` \| `lamaran` \| `lainnya` |
 | `ld` (lingkar dada, cm) | wajib, angka 60–150 |
@@ -274,7 +274,7 @@ Kirim pengajuan pemesanan.
 ```json
 {
   "customerName": "Sinta",
-  "customerContact": "0812-0000-0000",
+  "customerContact": "081200000000",
   "useDate": "2026-12-20",
   "eventPurpose": "wisuda",
   "ld": 93,
@@ -692,7 +692,7 @@ Status per v0.6.
 
 | No | Pertanyaan | Status |
 |---|---|---|
-| 1 | **Kontak customer** untuk fitting dan DP | Diterapkan: field opsional `customerContact` (2.2). Saat demo hanya diisi data contoh; tidak boleh ada kontak pelanggan asli di repositori atau video demo |
+| 1 | **Kontak customer** untuk fitting dan DP | Diterapkan: field `customerContact` (2.2), wajib sejak v0.10. Saat demo hanya diisi data contoh; tidak boleh ada kontak pelanggan asli di repositori atau video demo |
 | 2 | **Tabel ukuran** | Dijawab owner (28 Nov 2026): lingkar dada S 82–90, M 91–98, L 99–105, XL di atas 105 cm. Diterapkan sebagai `tableVersion: "owner-1"` (§5), menggantikan tabel asumsi tim `sementara-1`. Kolom `perkiraan_ukuran` di dataset final DS (28 Nov) sudah dihitung ulang dengan tabel owner dan sudah dicek AE: rentangnya persis sama |
 | 3 | **Masa sewa & jeda laundry** | Dijawab owner (28 Nov 2026): diambil H-1, dikembalikan H+1, laundry dan cek 2–3 hari; satu kode = satu potong, dan kebaya tidak bisa disewa lagi sebelum dilaundry. Dipakai `1 / 1 / 2` (§2.4). Di data asli, 49 baris (26 pasang, semuanya 4–8 Nov) mencatat kode yang sama disewa lagi dalam 2–4 hari. Menurut owner itu salah catat: kebaya ditukar saat pengambilan, tapi catatannya tidak diperbarui. Jadi constraint `bookings_no_overlap` per `kebaya_id` sesuai kenyataan. Diputuskan: tiap potong fisik dicatat sebagai kebaya sendiri (mis. `KB-012-A`, `KB-012-B`), tanpa kolom stok, jadi skema dan aturan ketersediaan tidak berubah. Efeknya, kebaya yang punya dua potong tampil dua kali di katalog |
 | 4 | **Satuan prediksi** | Diterapkan: model mingguan, dijumlah per bulan (§5). Sejak v0.6, minggu masuk ke bulan tempat hari Kamisnya jatuh, dan fitur model adalah jumlah hari wisuda per minggu dari kalender wisuda owner. Angka per ukuran tidak disediakan (`sizeBreakdown: "tidak_tersedia"`): lingkar dada di semua baris dataset, termasuk baris asli, dibuat tim DS (README data DS), jadi pecahan per ukuran hanya simulasi |
@@ -713,3 +713,4 @@ Status per v0.6.
 | 0.7 | 2026-11-30 | Ringkasan AI (#33): variabel `GEMINI_MODEL` (§7, bawaan `gemini-3.5-flash-lite`); bentuk respons `GET /admin/ai-summaries` (`summaries` dengan `status` dan `errorCode` per item, ditambah `pagination`) dan `GET /admin/ai-summaries/latest`; `lastSummary` bernilai `null` jika belum ada ringkasan berhasil |
 | 0.8 | 2026-12-08 | Batas pengajuan: `POST /bookings` maksimal 10 per IP per jam (`429 TOO_MANY_ATTEMPTS`), bisa diubah lewat `BOOKING_RATE_LIMIT` (§7, saran AE di PR #79) |
 | 0.9 | 2026-12-12 | Satu kebaya bisa punya beberapa ukuran: field `size` diganti `sizes` (daftar, minimal satu, §2.1); `sizeMatch` bernilai `true` jika perkiraan ukuran ada di daftar itu (§3); kolom `kebaya.sizes` bertipe `text[]` (§6, migrasi `0003-kebaya-banyak-ukuran.sql`). Satu kode tetap satu potong (§8 no. 3 dan 7) |
+| 0.10 | 2026-12-15 | Temuan uji live: `customerContact` pada `POST /bookings` wajib berupa nomor WhatsApp 9–15 digit (§2.2), sebelumnya opsional teks bebas maks 50 karakter, sehingga pengajuan yang dikirim langsung ke API tidak lagi bisa melewati cek di form |

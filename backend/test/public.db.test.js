@@ -113,7 +113,7 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
   const codes = (res) => res.body.data.kebaya.map((k) => k.code);
   const form = (extra) => ({
     customerName: 'Sinta',
-    customerContact: '0812-0000-0000',
+    customerContact: '081200000000',
     useDate: U,
     eventPurpose: 'wisuda',
     ld: 88,
@@ -343,7 +343,7 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
         {
           kebaya_id: kb.M,
           customer_name: 'Sinta',
-          customer_contact: '0812-0000-0000',
+          customer_contact: '081200000000',
           use_date: U,
           event_purpose: 'wisuda',
           ld: '88.0',
@@ -363,10 +363,10 @@ describe('endpoint publik dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
         { method: 'POST', url: '/v1/size-estimate', apiKey: 'test-key', body: { ld: 88, tb: 158, bb: 52 } },
       ]);
 
-      // Kontak opsional: kosong disimpan null.
-      const noContact = await api('POST', '/bookings', form({ customerContact: '' }));
-      assert.equal(noContact.status, 201);
-      assert.equal((await db.query(SAVED, [noContact.body.data.id])).rows[0].customer_contact, null);
+      // Nomor WA wajib dan dirapikan dari spasi di tepi.
+      const padded = await api('POST', '/bookings', form({ customerContact: ' 081200000009 ' }));
+      assert.equal(padded.status, 201);
+      assert.equal((await db.query(SAVED, [padded.body.data.id])).rows[0].customer_contact, '081200000009');
     });
 
     test('model gagal -> tetap tersimpan dengan estimatedSize dan sizeTableVersion null', async (t) => {

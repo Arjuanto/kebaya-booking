@@ -123,6 +123,7 @@ test('POST /bookings tanpa data -> 400 per field, tidak ada yang tersimpan', asy
     res.body,
     invalid([
       { field: 'customerName', message: 'Nama wajib diisi' },
+      { field: 'customerContact', message: 'Nomor WhatsApp wajib diisi' },
       { field: 'eventPurpose', message: 'Keperluan acara wajib diisi' },
       { field: 'useDate', message: 'Tanggal pemakaian wajib diisi' },
       { field: 'ld', message: 'Lingkar dada wajib diisi' },
@@ -150,7 +151,7 @@ test('POST /bookings dengan data tidak masuk akal -> 400 per field (kontrak 2.2)
     res.body,
     invalid([
       { field: 'customerName', message: 'Nama minimal 2 karakter' },
-      { field: 'customerContact', message: 'Kontak maksimal 50 karakter' },
+      { field: 'customerContact', message: 'Nomor WhatsApp harus berupa 9–15 digit angka' },
       {
         field: 'eventPurpose',
         message: 'Keperluan acara harus salah satu dari: wisuda, kartini, pernikahan, lamaran, lainnya',
@@ -163,7 +164,7 @@ test('POST /bookings dengan data tidak masuk akal -> 400 per field (kontrak 2.2)
     ]),
   );
 
-  const valid = { customerName: 'Sinta', useDate: '2099-12-20', eventPurpose: 'wisuda', ld: 88, tb: 158, bb: 52, kebayaId: 1 };
+  const valid = { customerName: 'Sinta', customerContact: '081200000000', useDate: '2099-12-20', eventPurpose: 'wisuda', ld: 88, tb: 158, bb: 52, kebayaId: 1 };
   for (const [patch, errors] of [
     [{ customerName: '   ' }, [{ field: 'customerName', message: 'Nama wajib diisi' }]],
     [{ customerName: 'x'.repeat(101) }, [{ field: 'customerName', message: 'Nama maksimal 100 karakter' }]],
@@ -172,6 +173,37 @@ test('POST /bookings dengan data tidak masuk akal -> 400 per field (kontrak 2.2)
   ]) {
     const r = await api('POST', '/bookings', { ...valid, ...patch });
     assert.deepEqual(r.body.errors, errors, JSON.stringify(patch));
+  }
+  assert.deepEqual(ml.requests, []);
+});
+
+test('POST /bookings: nomor WhatsApp wajib 9–15 digit, sama dengan cek di form pelanggan', async () => {
+  // App sendiri: kasusnya banyak dan tiap POST ikut dihitung limiter pengajuan.
+  const own = createApp().listen(0);
+  await new Promise((r) => own.once('listening', r));
+  const valid = { customerName: 'Sinta', useDate: '2099-12-20', eventPurpose: 'wisuda', ld: 88, tb: 158, bb: 52, kebayaId: 1 };
+  const digits = 'Nomor WhatsApp harus berupa 9–15 digit angka';
+  try {
+    for (const [contact, message] of [
+      [undefined, 'Nomor WhatsApp wajib diisi'],
+      ['   ', 'Nomor WhatsApp wajib diisi'],
+      [null, 'Nomor WhatsApp harus berupa teks'],
+      ['123', digits],
+      ['1'.repeat(16), digits],
+      ['0812-0000-0000', digits],
+      ['+6281200000000', digits],
+      ['<script>alert(1)</script>', digits],
+    ]) {
+      const res = await fetch(`http://localhost:${own.address().port}/api/v1/bookings`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...valid, customerContact: contact }),
+      });
+      assert.equal(res.status, 400, String(contact));
+      assert.deepEqual((await res.json()).errors, [{ field: 'customerContact', message }], String(contact));
+    }
+  } finally {
+    own.close();
   }
   assert.deepEqual(ml.requests, []);
 });
