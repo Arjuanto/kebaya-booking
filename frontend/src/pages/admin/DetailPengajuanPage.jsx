@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -268,6 +268,8 @@ export default function DetailPengajuanPage() {
   const [editingFitting, setEditingFitting] = useState(false);
   const [skipFittingStep, setSkipFittingStep] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null); // null | 'rejected' | 'cancelled'
+  const confirmDialogRef = useRef(null);
+  const confirmBackRef = useRef(null);
 
   const syncFormDefaults = useCallback((data) => {
     setFittingChoice(
@@ -321,11 +323,43 @@ export default function DetailPengajuanPage() {
     const onKeyDown = (event) => {
       if (event.key === 'Escape' && !submitting) {
         setConfirmAction(null);
+        return;
+      }
+      // Tab tetap berputar di dalam modal, tidak lari ke tombol di belakangnya.
+      if (event.key === 'Tab' && confirmDialogRef.current) {
+        const items = [...confirmDialogRef.current.querySelectorAll('button:not([disabled])')];
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        } else if (!confirmDialogRef.current.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [confirmAction, submitting]);
+
+  // Saat modal terbuka: fokus ke "Kembali" (pilihan aman) dan halaman di belakang tidak bisa digulir.
+  // Saat tertutup: gulir dan fokus dikembalikan seperti semula.
+  useEffect(() => {
+    if (!confirmAction) return undefined;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    confirmBackRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [confirmAction]);
 
   const handleSaveFitting = async (e) => {
     e.preventDefault();
@@ -1280,6 +1314,7 @@ export default function DetailPengajuanPage() {
             }}
           >
             <div
+              ref={confirmDialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="confirm-action-modal-title"
@@ -1341,6 +1376,7 @@ export default function DetailPengajuanPage() {
 
               <div className="pt-1 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
                 <button
+                  ref={confirmBackRef}
                   type="button"
                   onClick={() => setConfirmAction(null)}
                   disabled={submitting}
@@ -1352,7 +1388,7 @@ export default function DetailPengajuanPage() {
                   type="button"
                   onClick={handleConfirmStatusModal}
                   disabled={submitting}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13px] font-semibold shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white text-[13px] font-semibold shadow-[0_3px_10px_rgba(190,18,60,0.25)] transition cursor-pointer"
                 >
                   {submitting
                     ? 'Memproses...'
