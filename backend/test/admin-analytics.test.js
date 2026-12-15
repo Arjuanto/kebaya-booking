@@ -83,6 +83,15 @@ test('prediksi dengan targetMonth kosong, ganda, atau bukan YYYY-MM -> 400 tanpa
   assert.equal(ml.requests.length, 0);
 });
 
+test('prediksi untuk bulan di luar 2020-01 sampai 12 bulan ke depan -> 400 tanpa memanggil layanan model', async () => {
+  for (const month of ['0000-01', '2019-12', '9999-12']) {
+    const res = await get(`/predictions?targetMonth=${month}`);
+    assert.equal(res.status, 400, month);
+    assert.match(res.body.errors[0].message, /^Bulan target harus antara 2020-01 dan \d{4}-\d{2}$/, month);
+  }
+  assert.equal(ml.requests.length, 0);
+});
+
 test('prediksi meneruskan jawaban layanan model apa adanya -> 200', async () => {
   assert.deepEqual(await get('/predictions?targetMonth=2026-12'), {
     status: 200,

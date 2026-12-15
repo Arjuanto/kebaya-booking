@@ -34,6 +34,9 @@ beforeEach(() => {
   ml.reset();
 });
 
+// Tanggal pemakaian yang selalu sah: 30 hari lagi, jauh dari batas besok dan batas 1 tahun.
+const SOON = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+
 const api = async (method, path, body) => {
   const res = await fetch(base + path, {
     method,
@@ -82,7 +85,7 @@ test('GET /kebaya/available dengan nilai tidak valid -> pesan per field seperti 
     const r = await api('GET', `/kebaya/available?useDate=${useDate}&ld=88&tb=158&bb=52`);
     assert.deepEqual(r.body.errors, [{ field: 'useDate', message: 'Tanggal pemakaian harus berupa tanggal yang valid' }], useDate);
   }
-  const r = await api('GET', '/kebaya/available?useDate=2099-12-20&ld=150.1&tb=200.1&bb=29.9');
+  const r = await api('GET', `/kebaya/available?useDate=${SOON}&ld=150.1&tb=200.1&bb=29.9`);
   assert.deepEqual(
     r.body.errors.map((e) => e.field),
     ['ld', 'tb', 'bb'],
@@ -111,7 +114,7 @@ test('"hari ini" dihitung di Asia/Jakarta, bukan jam server: useDate hari ini at
 test('batas rentang ukuran badan (60–150, 130–200, 30–150) masih diterima', async () => {
   reply = () => ({ rows: [] });
   for (const q of ['ld=60&tb=130&bb=30', 'ld=150&tb=200&bb=150', 'ld=88.5&tb=158.2&bb=52.7']) {
-    const res = await api('GET', `/kebaya/available?useDate=2099-12-20&${q}`);
+    const res = await api('GET', `/kebaya/available?useDate=${SOON}&${q}`);
     assert.equal(res.status, 200, q);
   }
 });
@@ -123,6 +126,7 @@ test('POST /bookings tanpa data -> 400 per field, tidak ada yang tersimpan', asy
     res.body,
     invalid([
       { field: 'customerName', message: 'Nama wajib diisi' },
+      { field: 'customerContact', message: 'Nomor WhatsApp wajib diisi' },
       { field: 'eventPurpose', message: 'Keperluan acara wajib diisi' },
       { field: 'useDate', message: 'Tanggal pemakaian wajib diisi' },
       { field: 'ld', message: 'Lingkar dada wajib diisi' },
@@ -150,7 +154,7 @@ test('POST /bookings dengan data tidak masuk akal -> 400 per field (kontrak 2.2)
     res.body,
     invalid([
       { field: 'customerName', message: 'Nama minimal 2 karakter' },
-      { field: 'customerContact', message: 'Kontak maksimal 50 karakter' },
+      { field: 'customerContact', message: 'Nomor WhatsApp harus berupa 9–15 digit angka' },
       {
         field: 'eventPurpose',
         message: 'Keperluan acara harus salah satu dari: wisuda, kartini, pernikahan, lamaran, lainnya',
@@ -163,7 +167,7 @@ test('POST /bookings dengan data tidak masuk akal -> 400 per field (kontrak 2.2)
     ]),
   );
 
-  const valid = { customerName: 'Sinta', useDate: '2099-12-20', eventPurpose: 'wisuda', ld: 88, tb: 158, bb: 52, kebayaId: 1 };
+  const valid = { customerName: 'Sinta', customerContact: '081200000000', useDate: SOON, eventPurpose: 'wisuda', ld: 88, tb: 158, bb: 52, kebayaId: 1 };
   for (const [patch, errors] of [
     [{ customerName: '   ' }, [{ field: 'customerName', message: 'Nama wajib diisi' }]],
     [{ customerName: 'x'.repeat(101) }, [{ field: 'customerName', message: 'Nama maksimal 100 karakter' }]],
@@ -172,6 +176,37 @@ test('POST /bookings dengan data tidak masuk akal -> 400 per field (kontrak 2.2)
   ]) {
     const r = await api('POST', '/bookings', { ...valid, ...patch });
     assert.deepEqual(r.body.errors, errors, JSON.stringify(patch));
+  }
+  assert.deepEqual(ml.requests, []);
+});
+
+test('POST /bookings: nomor WhatsApp wajib 9–15 digit, sama dengan cek di form pelanggan', async () => {
+  // App sendiri: kasusnya banyak dan tiap POST ikut dihitung limiter pengajuan.
+  const own = createApp().listen(0);
+  await new Promise((r) => own.once('listening', r));
+  const valid = { customerName: 'Sinta', useDate: SOON, eventPurpose: 'wisuda', ld: 88, tb: 158, bb: 52, kebayaId: 1 };
+  const digits = 'Nomor WhatsApp harus berupa 9–15 digit angka';
+  try {
+    for (const [contact, message] of [
+      [undefined, 'Nomor WhatsApp wajib diisi'],
+      ['   ', 'Nomor WhatsApp wajib diisi'],
+      [null, 'Nomor WhatsApp harus berupa teks'],
+      ['123', digits],
+      ['1'.repeat(16), digits],
+      ['0812-0000-0000', digits],
+      ['+6281200000000', digits],
+      ['<script>alert(1)</script>', digits],
+    ]) {
+      const res = await fetch(`http://localhost:${own.address().port}/api/v1/bookings`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...valid, customerContact: contact }),
+      });
+      assert.equal(res.status, 400, String(contact));
+      assert.deepEqual((await res.json()).errors, [{ field: 'customerContact', message }], String(contact));
+    }
+  } finally {
+    own.close();
   }
   assert.deepEqual(ml.requests, []);
 });
@@ -233,4 +268,43 @@ test('BOOKING_RATE_LIMIT mengganti batas pengajuan per IP, nilai salah gagal saa
     process.env.BOOKING_RATE_LIMIT = bad;
     assert.throws(() => createApp(), /BOOKING_RATE_LIMIT/);
   }
+});
+
+test('POST /bookings: nama hanya huruf dan tanda baca nama, tanggal paling lambat 1 tahun, tanpa karakter kontrol', async () => {
+  // App sendiri: kasusnya banyak dan tiap POST ikut dihitung limiter pengajuan.
+  const own = createApp().listen(0);
+  await new Promise((r) => own.once('listening', r));
+  const valid = { customerName: 'Sinta', customerContact: '081200000000', useDate: SOON, eventPurpose: 'wisuda', ld: 88, tb: 158, bb: 52, kebayaId: 1 };
+  const nameRule = 'Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, atau tanda hubung';
+  const control = 'Nama berisi karakter yang tidak diizinkan';
+  const inAYear = new Date(Date.now() + 7 * 3600000 + 366 * 86400000).toISOString().slice(0, 10);
+  try {
+    for (const [patch, errors] of [
+      [{ customerName: '12345' }, [{ field: 'customerName', message: nameRule }]],
+      [{ customerName: '!!!' }, [{ field: 'customerName', message: nameRule }]],
+      [{ customerName: '<b>Sinta</b>' }, [{ field: 'customerName', message: nameRule }]],
+      [{ customerName: 'UJI Diva 1' }, [{ field: 'customerName', message: nameRule }]],
+      [{ customerName: 'Si\u0000nta' }, [{ field: 'customerName', message: control }]],
+      [{ customerName: 'Sin\nta' }, [{ field: 'customerName', message: control }]],
+      [{ useDate: '9999-12-31' }, [{ field: 'useDate', message: 'Tanggal pemakaian paling lambat 1 tahun dari hari ini' }]],
+      [{ useDate: inAYear }, [{ field: 'useDate', message: 'Tanggal pemakaian paling lambat 1 tahun dari hari ini' }]],
+    ]) {
+      const res = await fetch(`http://localhost:${own.address().port}/api/v1/bookings`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...valid, ...patch }),
+      });
+      assert.equal(res.status, 400, JSON.stringify(patch));
+      assert.deepEqual((await res.json()).errors, errors, JSON.stringify(patch));
+    }
+  } finally {
+    own.close();
+  }
+  assert.deepEqual(ml.requests, []);
+});
+
+test('GET /kebaya/available dengan tanggal tahun 9999 -> 400, bukan 500', async () => {
+  const res = await api('GET', '/kebaya/available?useDate=9999-12-31&ld=90&tb=160&bb=52');
+  assert.equal(res.status, 400);
+  assert.deepEqual(res.body.errors, [{ field: 'useDate', message: 'Tanggal pemakaian paling lambat 1 tahun dari hari ini' }]);
 });

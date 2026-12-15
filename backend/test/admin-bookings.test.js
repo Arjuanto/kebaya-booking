@@ -80,6 +80,18 @@ test('PATCH fitting dengan body tidak valid -> 400', async () => {
   assert.deepEqual(errorFields(await api('PATCH', '/1/fitting', {})), ['needsFitting']);
 });
 
+test('filter tanggal terbalik dan catatan berisi karakter kontrol -> 400', async (t) => {
+  const res = await api('GET', '?from=2027-05-01&to=2027-01-01');
+  assert.equal(res.status, 400);
+  assert.deepEqual(res.body.errors, [{ field: 'to', message: 'Tanggal akhir tidak boleh sebelum tanggal awal' }]);
+  const note = await api('PATCH', '/1/fitting', { needsFitting: true, adminNote: 'a\u0000' });
+  assert.equal(note.status, 400);
+  assert.deepEqual(note.body.errors, [{ field: 'adminNote', message: 'Catatan admin berisi karakter yang tidak diizinkan' }]);
+  // Catatan boleh beberapa baris: lolos validasi, lalu berhenti di database tiruan file ini (500).
+  t.mock.method(console, 'error', () => {});
+  assert.equal((await api('PATCH', '/1/fitting', { needsFitting: true, adminNote: 'Fitting\nSabtu' })).status, 500);
+});
+
 test('PATCH status dengan body tidak valid -> 400 per field', async () => {
   for (const [body, fields] of [
     [{}, ['status']],

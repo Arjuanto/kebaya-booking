@@ -56,14 +56,18 @@ const indoDayMonthFormatter = new Intl.DateTimeFormat('id-ID', {
   month: 'short',
 });
 
-const getJakartaTomorrow = () => {
+// Tanggal Asia/Jakarta `days` hari dari hari ini, format YYYY-MM-DD.
+const getJakartaDate = (days) => {
   const parts = jakartaDateFormatter.formatToParts(new Date());
   const part = (type) => parts.find((item) => item.type === type).value;
-  const tomorrow = new Date(
-    Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')) + 1)
+  const date = new Date(
+    Date.UTC(Number(part('year')), Number(part('month')) - 1, Number(part('day')) + days)
   );
-  return tomorrow.toISOString().slice(0, 10);
+  return date.toISOString().slice(0, 10);
 };
+
+// Sama dengan aturan server: huruf (boleh beraksen), spasi, titik, koma, apostrof, tanda hubung.
+const NAME_PATTERN = /^(?=.*\p{L})[\p{L}\p{M} .,'-]+$/u;
 
 const parseIsoDate = (isoDate) => {
   if (!isoDate || typeof isoDate !== 'string') return null;
@@ -188,7 +192,9 @@ const Alert = ({ message }) =>
   ) : null;
 
 export default function CatalogPage() {
-  const minUseDate = getJakartaTomorrow();
+  const minUseDate = getJakartaDate(1);
+  // Server menolak tanggal lebih dari 1 tahun ke depan.
+  const maxUseDate = getJakartaDate(365);
 
   // flow steps: 'catalog' | 'detail' | 'form' | 'confirmation' | 'locked'
   const [step, setStep] = useState('catalog');
@@ -298,19 +304,31 @@ export default function CatalogPage() {
   const handleSubmitBooking = async (event) => {
     event.preventDefault();
     if (!selectedKebaya || !availability) return;
-    // Dua isian dicek bersama: pesan lama hilang dan pesan persetujuan tidak tertutup pesan nomor.
+    // Isian dicek bersama: pesan lama hilang dan pesan persetujuan tidak tertutup pesan lain.
+    const name = booking.customerName.trim();
+    const nameError =
+      name.length < 2
+        ? 'Nama minimal 2 karakter.'
+        : NAME_PATTERN.test(name)
+          ? ''
+          : 'Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, atau tanda hubung.';
     const contactValid = /^\d{9,15}$/.test(booking.customerContact.trim());
-    setBookingErrors(contactValid ? {} : { customerContact: 'Nomor WhatsApp harus berupa 9–15 digit angka.' });
+    setBookingErrors({
+      ...(nameError && { customerName: nameError }),
+      ...(!contactValid && { customerContact: 'Nomor WhatsApp harus berupa 9–15 digit angka.' }),
+    });
     setTermsError(booking.agreeTerms ? '' : 'Setujui penggunaan data sebelum mengirim pengajuan.');
     // Kolom nomor ada di atas form; di HP pesannya baru terlihat setelah kolom difokuskan.
-    if (!contactValid) {
+    if (nameError) {
+      document.getElementById('customerName')?.focus();
+    } else if (!contactValid) {
       document.getElementById('customerContact')?.focus();
     } else if (!booking.agreeTerms) {
       const agreeEl = document.getElementById('agreeTerms');
       agreeEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       agreeEl?.focus({ preventScroll: true });
     }
-    if (!contactValid || !booking.agreeTerms) return;
+    if (nameError || !contactValid || !booking.agreeTerms) return;
     setSubmitError('');
     setSaving(true);
     try {
@@ -834,6 +852,7 @@ export default function CatalogPage() {
                   type="date"
                   required
                   min={minUseDate}
+                  max={maxUseDate}
                   value={criteria.useDate}
                   onChange={(e) => {
                     setUseDateBadInput(Boolean(e.target.validity?.badInput));

@@ -1,14 +1,12 @@
 const express = require('express');
-const Joi = require('joi');
 const { rateLimit } = require('express-rate-limit');
 const db = require('../db');
-const { AppError, checkId, isDate, validate } = require('../errors');
+const { AppError, Joi, checkId, isDate, todayJakarta, validate } = require('../errors');
 const { estimateSize, mlHealthy } = require('../ml');
 const { CATEGORIES, KEBAYA_COLUMNS, toKebaya } = require('./admin-kebaya');
 const { BLOCKING } = require('./admin-bookings');
 
-// Kontrak 1: "hari ini" di Asia/Jakarta, bukan jam server (Render memakai UTC). WIB = UTC+7 sepanjang tahun.
-const todayJakarta = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+const MAX_DAYS_AHEAD = 365;
 const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 // Kontrak 2.4 dan 7: jumlah hari dari env, dibaca setiap kali dipakai. Nilai yang bukan bilangan bulat >= 0
@@ -38,12 +36,21 @@ function measure(label, min, max) {
 
 // Tanggal pemakaian dan ukuran badan (kontrak 2.2), dipakai cek ketersediaan dan kirim pengajuan.
 const searchFields = {
-  // Format dan "paling cepat besok" dicek dalam satu aturan, supaya tanggal tidak valid tidak dapat dua pesan.
+  // Format, "paling cepat besok", dan "paling lambat 1 tahun" dicek dalam satu aturan, supaya tanggal tidak valid
+  // tidak dapat dua pesan. Batas atas juga mencegah tahun seperti 9999 yang membuat hitungan masa sewa gagal (500).
   useDate: Joi.string()
-    .custom((v, h) => (!isDate(v) ? h.error('date.base') : v > todayJakarta() ? v : h.error('date.future')))
+    .custom((v, h) => {
+      if (!isDate(v)) return h.error('date.base');
+      const today = todayJakarta();
+      if (v <= today) return h.error('date.future');
+      return v <= addDays(today, MAX_DAYS_AHEAD) ? v : h.error('date.tooFar');
+    })
     .required()
     .label('Tanggal pemakaian')
-    .messages({ 'date.future': '{#label} paling cepat besok' }),
+    .messages({
+      'date.future': '{#label} paling cepat besok',
+      'date.tooFar': '{#label} paling lambat 1 tahun dari hari ini',
+    }),
   ld: measure('Lingkar dada', 60, 150),
   tb: measure('Tinggi badan', 130, 200),
   bb: measure('Berat badan', 30, 150),
@@ -58,8 +65,21 @@ const availableSchema = Joi.object({
 });
 
 const bookingSchema = Joi.object({
-  customerName: Joi.string().trim().min(2).max(100).required().label('Nama'),
-  customerContact: Joi.string().trim().max(50).allow(null).empty('').default(null).label('Kontak'),
+  customerName: Joi.string()
+    .trim()
+    .min(2)
+    .max(100)
+    .pattern(/^(?=.*\p{L})[\p{L}\p{M} .,'-]+$/u)
+    .required()
+    .label('Nama')
+    .messages({ 'string.pattern.base': '{#label} hanya boleh berisi huruf, spasi, titik, koma, apostrof, atau tanda hubung' }),
+  // Sama dengan cek di form pelanggan; tanpa ini pengajuan lewat API langsung bisa menyimpan kontak sembarang.
+  customerContact: Joi.string()
+    .trim()
+    .pattern(/^\d{9,15}$/)
+    .required()
+    .label('Nomor WhatsApp')
+    .messages({ 'string.pattern.base': '{#label} harus berupa 9–15 digit angka' }),
   eventPurpose: Joi.string()
     .valid('wisuda', 'kartini', 'pernikahan', 'lamaran', 'lainnya')
     .required()

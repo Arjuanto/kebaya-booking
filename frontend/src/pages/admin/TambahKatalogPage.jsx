@@ -139,8 +139,14 @@ export default function TambahKatalogPage() {
 
   const validateClientForm = () => {
     const errors = {};
+    // Sama dengan aturan server (kontrak 2.1).
     if (!form.code.trim()) errors.code = 'Kode busana wajib diisi.';
+    else if (!/^[A-Z0-9]+(-[A-Z0-9]+)*$/i.test(form.code.trim())) {
+      errors.code = 'Kode hanya boleh berisi huruf, angka, dan tanda hubung, mis. KB-012.';
+    }
     if (!form.name.trim()) errors.name = 'Nama busana wajib diisi.';
+    else if (form.name.trim().length < 2) errors.name = 'Nama busana minimal 2 karakter.';
+    else if (!/[\p{L}\p{N}]/u.test(form.name)) errors.name = 'Nama busana harus berisi huruf atau angka.';
     if (form.sizes.length === 0) errors.sizes = 'Pilih minimal satu ukuran.';
     if (!form.category) errors.category = 'Kategori wajib dipilih.';
     if (!photoBase64) errors.photo = 'Foto wajib diunggah untuk busana baru.';

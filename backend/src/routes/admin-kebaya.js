@@ -1,7 +1,6 @@
 const express = require('express');
-const Joi = require('joi');
 const db = require('../db');
-const { AppError, checkId, validate } = require('../errors');
+const { AppError, Joi, checkId, validate } = require('../errors');
 
 const CATEGORIES = ['kebaya', 'kemeja_couple'];
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'ALL_SIZE'];
@@ -29,8 +28,23 @@ function decodePhoto(value, helpers) {
 // Kontrak 2.1. isActive sengaja tanpa default di sini: POST memakai true, PUT mempertahankan nilai lama.
 const kebayaSchema = Joi.object({
   // Disimpan huruf besar supaya "kb-013" bentrok dengan "KB-013" di constraint unik.
-  code: Joi.string().trim().uppercase().max(20).required().label('Kode'),
-  name: Joi.string().trim().max(100).required().label('Nama'),
+  // Huruf, angka, dan tanda hubung saja: kode owner (BCAO066) dan kode tim (KB-012-A) sama-sama lolos.
+  code: Joi.string()
+    .trim()
+    .uppercase()
+    .max(20)
+    .pattern(/^[A-Z0-9]+(-[A-Z0-9]+)*$/)
+    .required()
+    .label('Kode')
+    .messages({ 'string.pattern.base': '{#label} hanya boleh berisi huruf, angka, dan tanda hubung, mis. KB-012' }),
+  name: Joi.string()
+    .trim()
+    .min(2)
+    .max(100)
+    .pattern(/[\p{L}\p{N}]/u)
+    .required()
+    .label('Nama')
+    .messages({ 'string.pattern.base': '{#label} harus berisi huruf atau angka' }),
   category: Joi.string().valid(...CATEGORIES).required().label('Kategori'),
   // Satu kebaya bisa cocok untuk beberapa ukuran (kontrak v0.9). Disimpan urut XS..ALL_SIZE tanpa dobel,
   // apa pun urutan kirimannya, supaya tampilannya selalu sama.
@@ -46,7 +60,7 @@ const kebayaSchema = Joi.object({
     'photo.type': '{#label} harus berupa file JPEG, PNG, atau WebP',
     'photo.tooLarge': '{#label} maksimal 2 MB',
   }),
-  description: Joi.string().trim().max(500).allow(null).empty('').default(null).label('Deskripsi'),
+  description: Joi.string().multiline().trim().max(500).allow(null).empty('').default(null).label('Deskripsi'),
   isActive: Joi.boolean().label('Status aktif'),
 });
 

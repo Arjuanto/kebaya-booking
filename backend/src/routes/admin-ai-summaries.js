@@ -1,7 +1,6 @@
 const express = require('express');
-const Joi = require('joi');
 const db = require('../db');
-const { AppError, validate } = require('../errors');
+const { AppError, Joi, validate } = require('../errors');
 const { predictDemand } = require('../ml');
 const { latestAnalytics, targetMonthSchema } = require('./admin-analytics');
 const { prepareFacts, buildGeminiRequest, extractText, checkSummary } = require('../ai/summary-prompt');

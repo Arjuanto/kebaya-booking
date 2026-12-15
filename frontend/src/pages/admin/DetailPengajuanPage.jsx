@@ -97,6 +97,9 @@ function formatCurrency(amount) {
   }).format(amount);
 }
 
+// Server menolak waktu tahap setelah hari ini (Asia/Jakarta).
+const todayJakarta = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+
 function toJakartaIso(dateInput) {
   if (!dateInput) return undefined;
   return `${dateInput}T12:00:00+07:00`;
@@ -966,6 +969,7 @@ export default function DetailPengajuanPage() {
                         <input
                           id="dp-date"
                           type="date"
+                          max={todayJakarta()}
                           value={dpDate}
                           onChange={(e) => setDpDate(e.target.value)}
                           className="w-full rounded-xl bg-[#EAE3D7]/70 border border-[#E2D9CB] px-4 py-2.5 text-[13px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
@@ -1043,6 +1047,7 @@ export default function DetailPengajuanPage() {
                       <input
                         id="paid-off-date"
                         type="date"
+                        max={todayJakarta()}
                         value={paidOffDate}
                         onChange={(e) => setPaidOffDate(e.target.value)}
                         className="w-full rounded-xl bg-[#EAE3D7]/70 border border-[#E2D9CB] px-4 py-2.5 text-[13px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
@@ -1115,6 +1120,7 @@ export default function DetailPengajuanPage() {
                       <input
                         id="handover-date"
                         type="date"
+                        max={todayJakarta()}
                         value={handoverDate}
                         onChange={(e) => setHandoverDate(e.target.value)}
                         className="w-full rounded-xl bg-[#EAE3D7]/70 border border-[#E2D9CB] px-4 py-2.5 text-[13px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
@@ -1160,6 +1166,7 @@ export default function DetailPengajuanPage() {
                       <input
                         id="return-date"
                         type="date"
+                        max={todayJakarta()}
                         value={returnDate}
                         onChange={(e) => setReturnDate(e.target.value)}
                         className="w-full rounded-xl bg-[#EAE3D7]/70 border border-[#E2D9CB] px-4 py-2.5 text-[13px] text-[#23201D] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"

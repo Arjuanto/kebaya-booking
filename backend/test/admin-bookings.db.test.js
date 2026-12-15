@@ -11,6 +11,7 @@ if (testDb) process.env.DATABASE_URL = testDb.url; // sebelum require src/db: po
 process.env.JWT_SECRET = 'test-secret';
 const db = require('../src/db');
 const { createApp } = require('../src/app');
+const { todayJakarta } = require('../src/errors');
 
 const token = jwt.sign({ sub: '1', username: 'admin' }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: 60 });
 const T0 = '2026-12-01T03:15:00.000Z'; // createdAt/updatedAt bawaan book()
@@ -265,10 +266,13 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     const { dpPaidAt } = res.body.data;
     assert.ok(Date.parse(dpPaidAt) >= start, 'dpPaidAt default waktu sekarang');
 
+    // Waktu tahap berikutnya boleh di hari yang sama dengan DP (hari ini), tidak boleh setelah hari ini.
+    const paidAt = `${todayJakarta()}T10:00:00+07:00`;
+    const handedAt = `${todayJakarta()}T11:00:00+07:00`;
     // adminNote bukan untuk paid_off, jadi diabaikan.
-    res = await api('PATCH', `/${id}/status`, { status: 'paid_off', paidAt: '2026-12-15T10:00:00+07:00', adminNote: 'x' });
+    res = await api('PATCH', `/${id}/status`, { status: 'paid_off', paidAt, adminNote: 'x' });
     assert.equal(res.status, 200);
-    res = await api('PATCH', `/${id}/status`, { status: 'handed_over', at: '2026-12-19T09:00:00+07:00' });
+    res = await api('PATCH', `/${id}/status`, { status: 'handed_over', at: handedAt });
     assert.equal(res.status, 200);
     res = await api('PATCH', `/${id}/status`, { status: 'returned' });
     assert.equal(res.status, 200);
@@ -280,8 +284,8 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
         status: 'returned',
         dpAmount: 50000,
         dpPaidAt,
-        paidOffAt: '2026-12-15T03:00:00.000Z',
-        handedOverAt: '2026-12-19T02:00:00.000Z',
+        paidOffAt: new Date(paidAt).toISOString(),
+        handedOverAt: new Date(handedAt).toISOString(),
         returnedAt,
         updatedAt,
       }),
@@ -388,6 +392,24 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     });
     assert.equal(res.status, 200);
     assert.deepEqual([res.body.data.status, res.body.data.dpPaidAt], ['dp_paid', '2026-12-02T02:00:00.000Z']);
+  });
+
+  test('waktu tahap setelah hari ini atau sebelum tahap sebelumnya -> 400, status tidak berubah', async () => {
+    const id = await book({ useDate: '2026-12-20' });
+    const future = new Date(Date.now() + 7 * 3600000 + 2 * 86400000).toISOString().slice(0, 10);
+    let res = await api('PATCH', `/${id}/status`, { status: 'dp_paid', dpAmount: 50000, paidAt: `${future}T12:00:00+07:00` });
+    assert.equal(res.status, 400);
+    assert.deepEqual(res.body.errors, [{ field: 'paidAt', message: 'Waktu bayar tidak boleh setelah hari ini' }]);
+    res = await api('PATCH', `/${id}/status`, { status: 'dp_paid', dpAmount: 50000, paidAt: '1900-01-01T12:00:00+07:00' });
+    assert.equal(res.status, 400);
+    assert.match(res.body.errors[0].message, /^Waktu bayar tidak boleh sebelum \d{4}-\d{2}-\d{2}, tanggal tahap sebelumnya$/);
+    assert.equal(await statusOf(id), 'pending');
+    // Hari ini selalu sah: tanggal tahap sebelumnya (pembuatan pengajuan) tidak mungkin setelah hari ini.
+    res = await api('PATCH', `/${id}/status`, { status: 'dp_paid', dpAmount: 50000, paidAt: `${todayJakarta()}T12:00:00+07:00` });
+    assert.equal(res.status, 200);
+    res = await api('PATCH', `/${id}/status`, { status: 'paid_off', paidAt: '2000-01-01T12:00:00+07:00' });
+    assert.deepEqual([res.status, res.body.errors[0].field], [400, 'paidAt']);
+    assert.equal(await statusOf(id), 'dp_paid');
   });
 
   test('DP mencatat -> pengajuan pending yang bentrok ditolak otomatis dengan catatan; yang lain tetap', async () => {

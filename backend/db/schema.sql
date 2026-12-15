@@ -46,7 +46,7 @@ CREATE TABLE bookings (
   id             integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   kebaya_id      integer      NOT NULL REFERENCES kebaya (id),  -- tanpa CASCADE: riwayat harus utuh
   customer_name  varchar(100) NOT NULL CHECK (btrim(customer_name) <> ''),
-  customer_contact varchar(50),                            -- opsional (WhatsApp/Instagram); saat demo hanya data contoh
+  customer_contact varchar(50),                            -- nomor WhatsApp, wajib dari API sejak kontrak v0.10 (baris lama bisa null); saat demo hanya data contoh
   use_date       date         NOT NULL,
   event_purpose  text         NOT NULL
                  CHECK (event_purpose IN ('wisuda', 'kartini', 'pernikahan', 'lamaran', 'lainnya')),
