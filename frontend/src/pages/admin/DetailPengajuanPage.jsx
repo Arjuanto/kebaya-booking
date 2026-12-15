@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
   ClipboardList,
   User,
+  X,
 } from 'lucide-react';
 import Footer from '../../components/Footer';
 import apiClient from '../../services/api';
@@ -265,6 +267,7 @@ export default function DetailPengajuanPage() {
   const [submitting, setSubmitting] = useState(false);
   const [editingFitting, setEditingFitting] = useState(false);
   const [skipFittingStep, setSkipFittingStep] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null); // null | 'rejected' | 'cancelled'
 
   const syncFormDefaults = useCallback((data) => {
     setFittingChoice(
@@ -286,6 +289,7 @@ export default function DetailPengajuanPage() {
     setDpConflict(null);
     setEditingFitting(false);
     setSkipFittingStep(false);
+    setConfirmAction(null);
   }, []);
 
   const loadBooking = useCallback(async () => {
@@ -311,6 +315,17 @@ export default function DetailPengajuanPage() {
   useEffect(() => {
     setActionError('');
   }, [editingFitting, skipFittingStep]);
+
+  useEffect(() => {
+    if (!confirmAction) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && !submitting) {
+        setConfirmAction(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [confirmAction, submitting]);
 
   const handleSaveFitting = async (e) => {
     e.preventDefault();
@@ -377,16 +392,7 @@ export default function DetailPengajuanPage() {
   };
 
   const handleReject = () => {
-    if (
-      !window.confirm(
-        `Apakah Anda yakin ingin menolak pengajuan #${booking?.id ?? id}? Tindakan ini tidak dapat dibatalkan.`
-      )
-    ) {
-      return;
-    }
-    const payload = { status: 'rejected' };
-    if (rejectNote.trim()) payload.adminNote = rejectNote.trim();
-    handleStatusAction(payload);
+    setConfirmAction('rejected');
   };
 
   const handlePaidOff = (e) => {
@@ -397,16 +403,17 @@ export default function DetailPengajuanPage() {
   };
 
   const handleCancel = () => {
-    if (
-      !window.confirm(
-        `Apakah Anda yakin ingin membatalkan pengajuan #${booking?.id ?? id}? Periode sewa akan dilepas dan tindakan ini tidak dapat dibatalkan.`
-      )
-    ) {
-      return;
-    }
-    const payload = { status: 'cancelled' };
-    if (cancelNote.trim()) payload.adminNote = cancelNote.trim();
-    handleStatusAction(payload);
+    setConfirmAction('cancelled');
+  };
+
+  const handleConfirmStatusModal = async () => {
+    if (!confirmAction) return;
+    const note =
+      confirmAction === 'rejected' ? rejectNote.trim() : cancelNote.trim();
+    const payload = { status: confirmAction };
+    if (note) payload.adminNote = note;
+    await handleStatusAction(payload);
+    setConfirmAction(null);
   };
 
   const handleHandover = (e) => {
@@ -1259,6 +1266,105 @@ export default function DetailPengajuanPage() {
       <div className="fixed bottom-0 inset-x-0 z-30 bg-[#F7F3ED] md:static md:bg-transparent mt-auto">
         <Footer />
       </div>
+
+      {/* Modal Konfirmasi Tolak / Batalkan Pengajuan */}
+      {confirmAction && (() => {
+        const isReject = confirmAction === 'rejected';
+        const noteText = isReject ? rejectNote.trim() : cancelNote.trim();
+
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[1px] flex items-center justify-center p-4"
+            onClick={() => {
+              if (!submitting) setConfirmAction(null);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="confirm-action-modal-title"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md bg-[#FFFEFC] rounded-[20px] border border-[#E6DFD3] shadow-[0_14px_36px_rgba(35,32,29,0.20)] p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-xl bg-[#EFE6D8] text-[#7A5633] flex items-center justify-center shrink-0">
+                    <AlertTriangle className="w-5 h-5" strokeWidth={1.8} />
+                  </span>
+                  <div>
+                    <h3
+                      id="confirm-action-modal-title"
+                      className="font-serif text-[21px] font-normal text-[#23201D] leading-snug"
+                    >
+                      {isReject
+                        ? `Tolak pengajuan #${booking.id}${booking.customerName ? ` (${booking.customerName})` : ''}?`
+                        : `Batalkan pengajuan #${booking.id}${booking.customerName ? ` (${booking.customerName})` : ''}?`}
+                    </h3>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction(null)}
+                  disabled={submitting}
+                  aria-label={
+                    isReject
+                      ? 'Tutup konfirmasi tolak pengajuan'
+                      : 'Tutup konfirmasi batalkan pengajuan'
+                  }
+                  className="w-8 h-8 rounded-lg bg-[#F3EFE8] hover:bg-[#E7DFD2] disabled:opacity-50 text-[#39342F] flex items-center justify-center transition cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.8} />
+                </button>
+              </div>
+
+              <div className="space-y-2.5 text-[13px] text-[#605C58] leading-relaxed">
+                <p>
+                  {isReject
+                    ? 'Tindakan ini bersifat permanen dan jadwal sewa tidak akan dikunci.'
+                    : 'Tindakan ini bersifat permanen dan jadwal sewa akan otomatis dibuka kembali.'}
+                </p>
+
+                {noteText && (
+                  <div className="rounded-xl bg-[#F7F3ED] border border-[#EAE3D7] px-3.5 py-2.5 text-[12px]">
+                    <span className="text-[#7A7065]">
+                      {isReject
+                        ? 'Catatan penolakan: '
+                        : 'Catatan pembatalan: '}
+                    </span>
+                    <span className="font-medium text-[#23201D]">
+                      {noteText}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-1 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setConfirmAction(null)}
+                  disabled={submitting}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#FFFEFC] hover:bg-[#F5EFE6] disabled:opacity-60 border border-[#DED4C5] text-[#5C4934] text-[13px] font-semibold transition cursor-pointer"
+                >
+                  Kembali
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmStatusModal}
+                  disabled={submitting}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13px] font-semibold shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
+                >
+                  {submitting
+                    ? 'Memproses...'
+                    : isReject
+                      ? 'Tolak Pengajuan'
+                      : 'Batalkan Pengajuan'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
