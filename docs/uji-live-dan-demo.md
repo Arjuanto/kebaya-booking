@@ -34,8 +34,8 @@ Satu daftar untuk dua keperluan: menguji alur utama di situs live (issue #55, #5
 | B3 | Buka UJI Satu → lewati atau isi fitting (opsional) → catat DP | Sebelum DP ada kotak "Kalau DP dicatat untuk pengajuan ini, #… otomatis ditolak."; setelah DP status jadi "DP tercatat" |
 | B4 | Buka UJI Dua tanpa mengubah apa pun | Sudah "Ditolak" dengan catatan admin "Otomatis ditolak: kebaya sudah DP untuk pengajuan #…" (nomor UJI Satu) |
 | B5 | Kembali ke katalog pelanggan, cek kebaya dan tanggal yang sama | Kebaya itu tidak lagi tersedia untuk 14–18 Mar 2027 |
-| B6 | Kirim pengajuan "UJI Tiga" untuk tanggal lain (mis. 22 Mar 2027), buka di admin → tolak, lalu klik OK di dialog konfirmasi | Status "Ditolak" |
-| B7 | UJI Satu → lunas → diserahkan → dikembalikan (klik OK di setiap dialog konfirmasi) | Tiap status tersimpan dan tampil benar setelah halaman dimuat ulang |
+| B6 | Kirim pengajuan "UJI Tiga" untuk tanggal lain (mis. 22 Mar 2027), buka di admin → tolak. Di pop-up konfirmasi klik "Kembali", lalu tolak lagi dan klik "Tolak Pengajuan" | Setelah "Kembali" status tidak berubah; setelah "Tolak Pengajuan" status "Ditolak" (#126) |
+| B7 | UJI Satu → lunas → diserahkan → dikembalikan (langsung tersimpan, tanpa dialog konfirmasi) | Tiap status tersimpan dan tampil benar setelah halaman dimuat ulang |
 | B8 | Ulangi B2 sampai B7 di ponsel dengan pengajuan UJI baru di tanggal lain (kebaya tadi sudah terkunci 14–18 Mar 2027) | Tampilan terbaca, tombol bisa ditekan |
 
 Urutan status yang salah (mis. langsung "diserahkan" dari "menunggu") tidak ditawarkan di halaman admin. Penolakannya di server dibuktikan oleh tes backend (`npm test`).
