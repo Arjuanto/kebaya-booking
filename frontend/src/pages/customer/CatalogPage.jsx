@@ -224,7 +224,7 @@ export default function CatalogPage() {
       setPreviewError(false);
       try {
         const envelope = await apiClient.get('/kebaya/available', {
-          params: { useDate: '2099-12-31', ld: 90, tb: 160, bb: 52 },
+          params: { useDate: maxUseDate, ld: 90, tb: 160, bb: 52 },
         });
         if (active && Array.isArray(envelope?.data?.kebaya)) {
           setPreviewKebaya(envelope.data.kebaya);
