@@ -43,7 +43,7 @@ pada hari wisuda dan acara ramai, ketika admin harus membalas chat satu per satu
 merekap sisa kebaya dan jadwal fitting.
 
 Catatan pemesanan asli memperlihatkan gejalanya. Dalam satu minggu wisuda (4 sampai 8 November
-2026, empat kampus dalam lima hari), ada 26 pasang catatan dengan kode kebaya yang sama dan
+2026, empat kampus dalam lima hari), ada 25 pasang catatan dengan kode kebaya yang sama dan
 masa sewa yang tumpang tindih. Menurut owner, kebaya yang sama tidak mungkin disewa lagi
 sebelum dilaundry; catatan itu terjadi karena kebaya ditukar saat pengambilan tetapi
 catatannya tidak diperbarui. Artinya, catatan manual sudah tidak lagi mencerminkan kebaya mana
@@ -411,7 +411,7 @@ dan tim Full-Stack membuat endpoint-nya.
 - Untuk bulan di luar periode data asli, layanan tetap memberi angka, tetapi `note`
   menyebut wisuda mana yang ikut dihitung dan bahwa angkanya hanya gambaran kasar.
 - Di data asli ada 26 pasang catatan dengan kode kebaya sama dan masa sewa tumpang tindih,
-  semuanya di minggu wisuda 4 sampai 8 November. Menurut owner, itu salah pencatatan (kebaya
+  25 di minggu wisuda 4 sampai 8 November dan 1 pada 17 Oktober. Menurut owner, itu salah pencatatan (kebaya
   ditukar saat pengambilan tetapi catatannya tidak diperbarui), bukan dua kebaya yang dipakai
   bersamaan. Jumlah pemesanan per minggu tidak terpengaruh.
 - Sebagian dataset adalah data contoh buatan tim; metrik yang dilaporkan berasal dari
