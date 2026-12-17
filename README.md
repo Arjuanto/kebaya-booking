@@ -16,8 +16,8 @@ Di luar cakupan: pembayaran online, chatbot WhatsApp, dan data pribadi pelanggan
 | Bagian | Alamat |
 | --- | --- |
 | Website | https://sewakebaya-by-ariegunarti.netlify.app |
-| Backend API | https://backend-kebaya-booking.onrender.com/api/v1 (cek: `/health`) |
-| Layanan model | https://kebaya-booking.onrender.com (cek: `/v1/health`) |
+| Backend API | https://backend-kebaya-booking.onrender.com/api/v1 (cek: `/health`, dokumentasi yang bisa dicoba: `/docs`) |
+| Layanan model | https://kebaya-booking.onrender.com (cek: `/v1/health`, dokumentasi: `/docs`, butuh header `X-API-Key`) |
 
 Backend dan layanan model memakai paket gratis Render, jadi keduanya tidur saat lama tidak dipakai. Permintaan pertama setelah tidur bisa butuh sekitar 30 detik, dan layanan model sekitar 1 menit. Selama layanan model belum siap, cek ketersediaan tetap jalan tanpa perkiraan ukuran.
 

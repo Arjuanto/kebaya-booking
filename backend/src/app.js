@@ -9,6 +9,14 @@ const { adminAiSummaryRoutes } = require('./routes/admin-ai-summaries');
 const { kebayaFotoRoutes } = require('./routes/kebaya-foto');
 const { requireAdmin } = require('./middleware/auth');
 const { AppError, errorHandler } = require('./errors');
+const openapi = require('./openapi');
+
+const SWAGGER_UI = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14';
+const SWAGGER_HTML = `<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Sewa Kebaya By Ariegunarti</title><link rel="stylesheet" href="${SWAGGER_UI}/swagger-ui.css"></head>
+<body><div id="swagger-ui"></div><script src="${SWAGGER_UI}/swagger-ui-bundle.js"></script>
+<script>SwaggerUIBundle({ url: '/api/v1/openapi.json', dom_id: '#swagger-ui' });</script></body></html>`;
 
 function createApp() {
   const app = express();
@@ -29,6 +37,10 @@ function createApp() {
   app.use('/api/v1/admin/bookings', adminBookingRoutes());
   app.use('/api/v1/admin', adminAnalyticsRoutes());
   app.use('/api/v1/admin/ai-summaries', adminAiSummaryRoutes());
+
+  // Dokumentasi yang bisa dicoba (#87). shortcut: Swagger UI dimuat dari CDN, pindah ke swagger-ui-dist kalau CDN diblokir.
+  app.get('/api/v1/openapi.json', (req, res) => res.json(openapi));
+  app.get('/api/v1/docs', (req, res) => res.type('html').send(SWAGGER_HTML));
 
   app.use((req, res, next) => next(new AppError(404, 'NOT_FOUND', 'Endpoint tidak ditemukan')));
   app.use(errorHandler);
