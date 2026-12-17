@@ -51,8 +51,8 @@ Buka menu **Katalog** (atau klik **Kelola katalog busana** dari Beranda).
 1. Klik tombol **Tambah Busana**.
 2. Klik kotak foto atau tombol **Unggah foto** untuk memilih foto busana (`JPG`, `PNG`, atau `WebP`, maksimal `2 MB`).
 3. Isi semua kolom wajib bertanda `*`:
-   - **Kode busana \***: kode unik busana (contoh: `KBY-004`).
-   - **Nama busana \***: nama busana (contoh: `Kebaya Kuning Soft`).
+   - **Kode busana \***: kode unik busana, hanya huruf, angka, dan tanda hubung (contoh: `KBY-004` atau `BCAO066`). Huruf kecil disimpan sebagai huruf besar.
+   - **Nama busana \***: nama busana, minimal 2 karakter dan memuat huruf atau angka (contoh: `Kebaya Kuning Soft`).
    - **Ukuran \***: centang semua ukuran yang cocok untuk busana ini, boleh lebih dari satu (mis. `S` dan `M` untuk kebaya S–M). Pilihannya `XS` sampai `XXXL` atau `All Size`.
    - **Kategori \***: pilih `Kebaya` atau `Kemeja Couple`.
    - **Deskripsi** *(opsional)*: keterangan tambahan seperti warna, bahan, atau kelengkapan.
@@ -94,6 +94,8 @@ Di halaman **Detail pengajuan**, Anda dapat melihat:
 - **Info Busana & Jadwal**: tanggal **Ambil**, tanggal **Pemakaian**, dan **Terblokir s.d.** (sudah otomatis menghitung 1 hari sebelum pakai hingga 1 hari setelah pakai ditambah 2 hari jeda laundry).
 - **Ringkasan Pengajuan**: riwayat tanggal tiap tahap pembayaran dan pengambilan.
 
+> *Catatan: semua kolom tanggal di halaman ini tidak boleh diisi tanggal setelah hari ini, dan tidak boleh lebih awal dari tanggal tahap sebelumnya (misalnya tanggal pelunasan tidak boleh sebelum tanggal DP).*
+
 ### A. Mengisi Keputusan Fitting *(opsional, saat status Menunggu atau DP tercatat)*
 1. Jika pelanggan belum memiliki keputusan fitting, Anda akan melihat bagian **Keputusan Fitting**:
    - Pilih **Perlu Fitting** atau **Tidak perlu**.
@@ -109,13 +111,13 @@ Di halaman **Detail pengajuan**, Anda dapat melihat:
    - Klik **Catat DP & kunci periode**. Status berubah menjadi **DP tercatat** dan jadwal langsung terkunci untuk pelanggan lain.
    - *Pengajuan ganda yang bertabrakan:* jika pada halaman detail muncul peringatan `! Pengajuan ganda dengan #...` (*"Kalau DP dicatat untuk pengajuan ini, #... otomatis ditolak."*), pengajuan lain yang bertabrakan pada kebaya dan periode yang sama akan **otomatis berubah menjadi Ditolak** dengan keterangan `"Otomatis ditolak: kebaya sudah DP untuk pengajuan #..."` di **Catatan admin**.
 3. **Jika pelanggan membatalkan atau tidak merespons sebelum DP:**
-   - Isi **Catatan penolakan (opsional)** lalu klik **Tolak Pengajuan** dan konfirmasi. Status berubah menjadi **Ditolak** dan pengajuan lain pada tanggal yang sama bisa dilanjutkan.
+   - Isi **Catatan penolakan (opsional)** lalu klik **Tolak Pengajuan**. Di jendela konfirmasi yang muncul, klik **Tolak Pengajuan** sekali lagi (atau **Kembali** untuk batal). Status berubah menjadi **Ditolak** dan pengajuan lain pada tanggal yang sama bisa dilanjutkan.
 
 ### C. Mencatat Pelunasan atau Membatalkan (`DP tercatat` → `Lunas` / `Dibatalkan`)
 1. **Saat pelanggan melunasi pembayaran:**
    - Isi **Tanggal pelunasan (opsional)** lalu klik **Tandai lunas**. Status berubah menjadi **Lunas**.
 2. **Jika penyewa batal menyewa setelah DP tercatat:**
-   - Isi **Catatan pembatalan (opsional)** lalu klik **Batalkan pengajuan** dan konfirmasi. Status berubah menjadi **Dibatalkan** dan jadwal busana otomatis terbuka kembali di katalog pelanggan.
+   - Isi **Catatan pembatalan (opsional)** lalu klik **Batalkan pengajuan**. Di jendela konfirmasi yang muncul, klik **Batalkan Pengajuan** (atau **Kembali** untuk batal). Status berubah menjadi **Dibatalkan** dan jadwal busana otomatis terbuka kembali di katalog pelanggan.
 
 ### D. Mencatat Penyerahan Busana (`Lunas` → `Diserahkan`)
 1. Saat busana diambil oleh pelanggan, isi **Tanggal penyerahan (opsional)** lalu klik **Catat penyerahan**.
