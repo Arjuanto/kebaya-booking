@@ -115,6 +115,8 @@ Model memprediksi jumlah pemesanan per minggu dari jumlah hari wisuda di minggu 
 
 Random Forest dipilih karena MAE-nya paling kecil; aturan "pilih MAE terkecil" ditetapkan sebelum evaluasi. Selisihnya dengan Ridge kecil, dan keduanya memangkas MAE sekitar 40% dibanding pembanding terbaik. RMSE Ridge sedikit lebih kecil karena Random Forest meleset lebih jauh pada minggu 2 November yang memuat 4 wisuda sekaligus; RMSE menghukum meleset besar lebih berat, sedangkan pemilihan memakai MAE. Setelah dipilih, model dilatih ulang pada semua 23 minggu data asli. Analisis kesalahan dan cara menjalankan ulang ada di [ml-service/README.md](ml-service/README.md) bagian 4.
 
+Berkas model (`model.joblib`, `metrics.json`, kalender wisuda `event_days.json`, dan tabel ukuran `size_table.json`) juga tersedia di [Google Drive](https://drive.google.com/drive/folders/1WrBHFSqjK0NyU0xazhP-1z15oGaqGbSF), lengkap dengan cara memuatnya.
+
 ## Batasan
 
 - **Prediksi jumlah pemesanan** adalah perkiraan awal karena data asli masih terbatas: sekitar lima bulan, dengan hanya empat minggu wisuda. Rata-rata model meleset sekitar 7 pemesanan per minggu (MAE 7,2 pada evaluasi bergulir dengan data asli), dan sekitar 25 pada minggu wisuda. Untuk bulan di luar periode data asli, respons memuat catatan bahwa angkanya hanya gambaran kasar. Wisuda yang belum dicatat di `ml-service/config/event_days.json` tidak ikut terhitung.
