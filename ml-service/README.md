@@ -321,6 +321,9 @@ Variabel lingkungan di Render:
 **Berkas model ikut di-commit.** Render mengambil kode dari GitHub, jadi `models/model.joblib`
 dan `models/metrics.json` disimpan di repositori. Isinya hanya model yang dipelajari dari
 jumlah pemesanan mingguan dan ringkasan evaluasinya, tanpa nama atau data per pelanggan.
+Salinannya, bersama `config/event_days.json` dan `config/size_table.json`, juga diunggah ke
+[Google Drive](https://drive.google.com/drive/folders/13mBKCRX_YrMCqDGkRCQJ0YwHEz9jLMlk)
+(akses lihat dan unduh untuk reviewer Asah).
 
 **Layanan tertidur saat tidak dipakai.** Layanan free tier Render berhenti setelah 15 menit
 tanpa permintaan, dan butuh sekitar 50 sampai 75 detik untuk bangun. Itu lebih lama dari batas
