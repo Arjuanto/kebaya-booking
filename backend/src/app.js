@@ -11,11 +11,13 @@ const { requireAdmin } = require('./middleware/auth');
 const { AppError, errorHandler } = require('./errors');
 const openapi = require('./openapi');
 
+// integrity: browser menolak berkas CDN yang isinya berubah, karena admin menempel JWT di halaman ini.
+// Naik versi = hitung ulang hash (sha384) dari berkas swagger-ui-dist versi baru.
 const SWAGGER_UI = 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14';
 const SWAGGER_HTML = `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API Sewa Kebaya By Ariegunarti</title><link rel="stylesheet" href="${SWAGGER_UI}/swagger-ui.css"></head>
-<body><div id="swagger-ui"></div><script src="${SWAGGER_UI}/swagger-ui-bundle.js"></script>
+<title>API Sewa Kebaya By Ariegunarti</title><link rel="stylesheet" href="${SWAGGER_UI}/swagger-ui.css" integrity="sha384-wxLW6kwyHktdDGr6Pv1zgm/VGJh99lfUbzSn6HNHBENZlCN7W602k9VkGdxuFvPn" crossorigin="anonymous"></head>
+<body><div id="swagger-ui"></div><script src="${SWAGGER_UI}/swagger-ui-bundle.js" integrity="sha384-wmyclcVGX/WhUkdkATwhaK1X1JtiNrr2EoYJ+diV3vj4v6OC5yCeSu+yW13SYJep" crossorigin="anonymous"></script>
 <script>SwaggerUIBundle({ url: '/api/v1/openapi.json', dom_id: '#swagger-ui' });</script></body></html>`;
 
 function createApp() {
