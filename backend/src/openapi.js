@@ -247,7 +247,8 @@ module.exports = {
         description:
           'pending → dp_paid | rejected; dp_paid → paid_off | cancelled; paid_off → handed_over → returned. ' +
           'Mencatat DP memeriksa ulang bentrok dalam satu transaksi dan menolak otomatis pengajuan pending lain yang tumpang tindih. ' +
-          'paidAt/at tidak boleh setelah hari ini (Asia/Jakarta) atau sebelum tahap sebelumnya.',
+          'paidAt/at tidak boleh setelah hari ini (Asia/Jakarta) atau sebelum tahap sebelumnya. ' +
+          'handed_over paling cepat pada tanggal ambil (rentalPeriod.start); lebih awal → 409 INVALID_STATUS_TRANSITION.',
         parameters: [id],
         requestBody: {
           required: true,
@@ -269,7 +270,10 @@ module.exports = {
           400: E400,
           401: E401,
           404: E404,
-          409: fail('KEBAYA_NOT_AVAILABLE (data.conflictWith berisi ID pengajuan) atau INVALID_STATUS_TRANSITION'),
+          409: fail(
+            'KEBAYA_NOT_AVAILABLE (data.conflictWith berisi ID pengajuan) atau INVALID_STATUS_TRANSITION ' +
+              '(urutan status salah, atau penyerahan sebelum tanggal ambil)',
+          ),
         },
       },
     },

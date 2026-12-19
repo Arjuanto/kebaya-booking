@@ -412,6 +412,33 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     assert.equal(await statusOf(id), 'dp_paid');
   });
 
+  test('penyerahan sebelum tanggal ambil (awal masa sewa) -> 409 dengan tanggal ambil, status tetap lunas', async () => {
+    const id = await book({ useDate: '2099-03-15', status: 'paid_off' }); // tanggal ambil 14 Mar 2099
+    for (const body of [{ status: 'handed_over' }, { status: 'handed_over', at: `${todayJakarta()}T12:00:00+07:00` }]) {
+      const res = await api('PATCH', `/${id}/status`, body);
+      assert.equal(res.status, 409);
+      assert.deepEqual([res.body.code, res.body.message], [
+        'INVALID_STATUS_TRANSITION',
+        'Penyerahan baru dapat dicatat mulai tanggal ambil, 14 Mar 2099',
+      ]);
+    }
+    const { rows } = await db.query('SELECT status, handed_over_at FROM bookings WHERE id = $1', [id]);
+    assert.deepEqual(rows[0], { status: 'paid_off', handed_over_at: null });
+  });
+
+  test('penyerahan pada tanggal ambil boleh; tanggal penyerahan sebelum tanggal ambil -> 409', async () => {
+    const plusDays = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
+    const today = todayJakarta();
+    const id = await book({ useDate: plusDays(today, 1), status: 'paid_off' }); // tanggal ambil = hari ini
+    let res = await api('PATCH', `/${id}/status`, { status: 'handed_over', at: `${plusDays(today, -1)}T12:00:00+07:00` });
+    assert.equal(res.status, 409);
+    assert.match(res.body.message, /^Penyerahan baru dapat dicatat mulai tanggal ambil, /);
+    res = await api('PATCH', `/${id}/status`, { status: 'handed_over' });
+    assert.deepEqual([res.status, res.body.data.status], [200, 'handed_over']);
+    res = await api('PATCH', `/${id}/status`, { status: 'returned' });
+    assert.deepEqual([res.status, res.body.data.status], [200, 'returned']);
+  });
+
   test('DP mencatat -> pengajuan pending yang bentrok ditolak otomatis dengan catatan; yang lain tetap', async () => {
     const id = await book({ useDate: '2026-12-20' }); // 19–23 Des
     const clash = await book({ useDate: '2026-12-22' }); // 21–25 Des

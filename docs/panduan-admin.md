@@ -94,7 +94,7 @@ Di halaman **Detail pengajuan**, Anda dapat melihat:
 - **Info Busana & Jadwal**: tanggal **Ambil**, tanggal **Pemakaian**, dan **Terblokir s.d.** (sudah otomatis menghitung 1 hari sebelum pakai hingga 1 hari setelah pakai ditambah 2 hari jeda laundry).
 - **Ringkasan Pengajuan**: riwayat tanggal tiap tahap pembayaran dan pengambilan.
 
-> *Catatan: semua kolom tanggal di halaman ini tidak boleh diisi tanggal setelah hari ini, dan tidak boleh lebih awal dari tanggal tahap sebelumnya (misalnya tanggal pelunasan tidak boleh sebelum tanggal DP).*
+> *Catatan: semua kolom tanggal di halaman ini tidak boleh diisi tanggal setelah hari ini, dan tidak boleh lebih awal dari tanggal tahap sebelumnya (misalnya tanggal pelunasan tidak boleh sebelum tanggal DP). Penyerahan juga baru bisa dicatat mulai tanggal **Ambil**.*
 
 ### A. Mengisi Keputusan Fitting *(opsional, saat status Menunggu atau DP tercatat)*
 1. Jika pelanggan belum memiliki keputusan fitting, Anda akan melihat bagian **Keputusan Fitting**:
@@ -120,8 +120,8 @@ Di halaman **Detail pengajuan**, Anda dapat melihat:
    - Isi **Catatan pembatalan (opsional)** lalu klik **Batalkan pengajuan**. Di jendela konfirmasi yang muncul, klik **Batalkan Pengajuan** (atau **Kembali** untuk batal). Status berubah menjadi **Dibatalkan** dan jadwal busana otomatis terbuka kembali di katalog pelanggan.
 
 ### D. Mencatat Penyerahan Busana (`Lunas` → `Diserahkan`)
-1. Saat busana diambil oleh pelanggan, isi **Tanggal penyerahan (opsional)** lalu klik **Catat penyerahan**.
-2. Status berubah menjadi **Diserahkan**.
+1. Saat busana diambil oleh pelanggan, paling cepat pada tanggal **Ambil** di kartu busana, isi **Tanggal penyerahan (opsional)** lalu klik **Catat penyerahan**.
+2. Status berubah menjadi **Diserahkan**. Jika dicatat sebelum tanggal **Ambil**, penyerahan ditolak dengan pesan *"Penyerahan baru dapat dicatat mulai tanggal ambil, …"* dan status tetap **Lunas**.
 
 ### E. Mencatat Pengembalian Busana (`Diserahkan` → `Dikembalikan`)
 1. Saat busana dikembalikan pelanggan, periksa kondisinya lalu isi **Tanggal kembali (opsional)** dan klik **Catat pengembalian**.
