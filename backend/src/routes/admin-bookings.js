@@ -237,6 +237,15 @@ function adminBookingRoutes() {
           throw invalidField(field, `${label} tidak boleh sebelum ${jakartaDate(prev)}, tanggal tahap sebelumnya`);
         }
       }
+      // Kebaya baru keluar pada tanggal ambil (awal masa sewa, kontrak 2.4); lebih awal berarti di luar periode yang
+      // dikunci. 409, bukan 400, karena halaman admin menampilkan pesan 409 apa adanya.
+      if (target === 'handed_over' && (time ? jakartaDate(time) : todayJakarta()) < b.rental_start) {
+        throw new AppError(
+          409,
+          'INVALID_STATUS_TRANSITION',
+          `Penyerahan baru dapat dicatat mulai tanggal ambil, ${period.format(new Date(b.rental_start))}`,
+        );
+      }
       if (target === 'dp_paid') {
         // Kontrak 1.3: KEBAYA_NOT_AVAILABLE juga untuk kebaya nonaktif; bentuk data sama dengan kasus bentrok.
         if (!kebaya.is_active) {

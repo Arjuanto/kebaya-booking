@@ -9,7 +9,7 @@ Satu daftar untuk dua keperluan: menguji alur utama di situs live (issue #55, #5
 
 1. Buka `https://backend-kebaya-booking.onrender.com/api/v1/health` dan `https://kebaya-booking.onrender.com/v1/health` sekitar 1 menit sebelum uji atau demo, supaya server Render sudah bangun.
 2. Pakai data buatan: nama diawali **UJI** (mis. "UJI Satu", "UJI Dua"), kode busana diawali `UJI-`, dan nomor `081200000001`, `081200000002`. Jangan pakai data pelanggan asli.
-3. Pakai tanggal pemakaian jauh ke depan yang belum ramai, mis. **15 Maret 2027**, dan kebaya yang sama untuk langkah A dan B. Pengajuan UJI dari uji sebelumnya yang pernah DP masih mengunci kebayanya, jadi hapus dulu (lihat bagian Setelah uji) atau pakai kebaya lain.
+3. Pakai tanggal pemakaian jauh ke depan yang belum ramai, mis. **15 Maret 2027**, dan kebaya yang sama untuk langkah A dan B. Pengajuan UJI dari uji sebelumnya yang pernah DP masih mengunci kebayanya, jadi hapus dulu (lihat bagian Setelah uji) atau pakai kebaya lain. Pengecualiannya langkah B9: penyerahan baru bisa dicatat mulai tanggal ambil (H-1), jadi alur sampai dikembalikan memakai tanggal pemakaian besok.
 4. Uji di dua perangkat: komputer dan ponsel. Catat hasil tiap langkah di spreadsheet uji (kolom: No, Perangkat, Hasil OK/Gagal, Catatan). Masalah dicatat sebagai issue, lalu diuji ulang.
 5. Satu jaringan hanya bisa mengirim 10 pengajuan per jam (`BOOKING_RATE_LIMIT` di Render). Kalau beberapa orang menguji dari Wi-Fi yang sama, naikkan dulu nilainya, lalu kembalikan setelah uji.
 
@@ -35,8 +35,9 @@ Satu daftar untuk dua keperluan: menguji alur utama di situs live (issue #55, #5
 | B4 | Buka UJI Dua tanpa mengubah apa pun | Sudah "Ditolak" dengan catatan admin "Otomatis ditolak: kebaya sudah DP untuk pengajuan #…" (nomor UJI Satu) |
 | B5 | Kembali ke katalog pelanggan, cek kebaya dan tanggal yang sama | Kebaya itu tidak lagi tersedia untuk 14–18 Mar 2027 |
 | B6 | Kirim pengajuan "UJI Tiga" untuk tanggal lain (mis. 22 Mar 2027), buka di admin → tolak. Di pop-up konfirmasi klik "Kembali", lalu tolak lagi dan klik "Tolak Pengajuan" | Setelah "Kembali" status tidak berubah; setelah "Tolak Pengajuan" status "Ditolak" (#126) |
-| B7 | UJI Satu → lunas → diserahkan → dikembalikan (langsung tersimpan, tanpa dialog konfirmasi) | Tiap status tersimpan dan tampil benar setelah halaman dimuat ulang |
+| B7 | UJI Satu → lunas, lalu klik "Catat penyerahan" | Lunas tersimpan; penyerahan ditolak dengan pesan "Penyerahan baru dapat dicatat mulai tanggal ambil, 14 Mar 2027" dan status tetap "Lunas" |
 | B8 | Ulangi B2 sampai B7 di ponsel dengan pengajuan UJI baru di tanggal lain (kebaya tadi sudah terkunci 14–18 Mar 2027) | Tampilan terbaca, tombol bisa ditekan |
+| B9 | Kirim pengajuan "UJI Empat" dengan tanggal pemakaian **besok** (tanggal ambil = hari ini), lalu catat DP → lunas → diserahkan → dikembalikan (langsung tersimpan, tanpa dialog konfirmasi) | Tiap status tersimpan dan tampil benar setelah halaman dimuat ulang |
 
 Urutan status yang salah (mis. langsung "diserahkan" dari "menunggu") tidak ditawarkan di halaman admin. Penolakannya di server dibuktikan oleh tes backend (`npm test`).
 

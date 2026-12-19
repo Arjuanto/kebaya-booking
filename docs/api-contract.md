@@ -1,6 +1,6 @@
 # Kontrak API — Sewa Kebaya By Ariegunarti (A26-CS010)
 
-Status: **DRAFT v0.10** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
+Status: **DRAFT v0.11** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
 
 Dokumen ini mencakup dua kontrak:
 
@@ -68,7 +68,7 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 | 401 | `UNAUTHORIZED` | Token tidak ada / salah / kedaluwarsa, atau login gagal |
 | 404 | `NOT_FOUND` | Kebaya / pengajuan / ringkasan / hasil analisis tidak ditemukan |
 | 409 | `KEBAYA_NOT_AVAILABLE` | Kebaya sudah terkonfirmasi DP pada periode yang tumpang tindih, atau kebaya nonaktif |
-| 409 | `INVALID_STATUS_TRANSITION` | Urutan status salah (mis. pengembalian sebelum penyerahan) |
+| 409 | `INVALID_STATUS_TRANSITION` | Urutan status salah (mis. pengembalian sebelum penyerahan), atau penyerahan sebelum tanggal ambil |
 | 409 | `DUPLICATE_CODE` | Kode kebaya sudah dipakai |
 | 429 | `TOO_MANY_ATTEMPTS` | Login gagal 5 kali dari IP yang sama dalam 15 menit, atau lebih dari 10 `POST /bookings` dari IP yang sama dalam 1 jam |
 | 500 | `INTERNAL_ERROR` | Kesalahan tak terduga di backend |
@@ -172,6 +172,8 @@ pending ──▶ dp_paid ──▶ paid_off ──▶ handed_over ──▶ ret
 | `cancelled` | Dibatalkan | Tidak |
 
 Transisi selain panah di atas → `409 INVALID_STATUS_TRANSITION`.
+
+`handed_over` paling cepat dicatat pada tanggal ambil (`rentalPeriod.start`, Asia/Jakarta), baik dengan `at` maupun waktu sekarang; lebih awal → `409 INVALID_STATUS_TRANSITION` dengan pesan berisi tanggal ambil (sejak v0.11).
 
 ### 2.4 Aturan masa sewa dan ketersediaan
 
@@ -405,7 +407,7 @@ Ubah status. Isi body tergantung status tujuan:
 |---|---|---|
 | `dp_paid` | `dpAmount` (wajib, > 0), `paidAt` (opsional, default sekarang) | **Cek ulang tumpang tindih dalam transaksi**; bentrok → `409 KEBAYA_NOT_AVAILABLE` |
 | `paid_off` | `paidAt` (opsional) | |
-| `handed_over` | `at` (opsional) | |
+| `handed_over` | `at` (opsional) | Paling cepat pada tanggal ambil (`rentalPeriod.start`); lebih awal → `409 INVALID_STATUS_TRANSITION` (sejak v0.11) |
 | `returned` | `at` (opsional) | |
 | `rejected` | `adminNote` (opsional) | dari `pending` |
 | `cancelled` | `adminNote` (opsional) | dari `dp_paid` |
@@ -719,3 +721,4 @@ Status per v0.6.
 | 0.8 | 2026-12-08 | Batas pengajuan: `POST /bookings` maksimal 10 per IP per jam (`429 TOO_MANY_ATTEMPTS`), bisa diubah lewat `BOOKING_RATE_LIMIT` (§7, saran AE di PR #79) |
 | 0.9 | 2026-12-12 | Satu kebaya bisa punya beberapa ukuran: field `size` diganti `sizes` (daftar, minimal satu, §2.1); `sizeMatch` bernilai `true` jika perkiraan ukuran ada di daftar itu (§3); kolom `kebaya.sizes` bertipe `text[]` (§6, migrasi `0003-kebaya-banyak-ukuran.sql`). Satu kode tetap satu potong (§8 no. 3 dan 7) |
 | 0.10 | 2026-12-15 | Temuan uji live, validasi server disamakan dengan form dan diperketat: `customerContact` wajib nomor WhatsApp 9–15 digit (sebelumnya opsional teks bebas); `customerName` hanya huruf dan tanda baca nama; `useDate` paling lambat 365 hari ke depan (tahun 9999 sebelumnya membuat 500); kode kebaya hanya huruf, angka, tanda hubung, dan nama kebaya minimal 2 karakter berisi huruf/angka (§2.1); karakter kontrol ditolak di semua isian teks (§1.2, NUL sebelumnya membuat 500); filter `to` tidak boleh sebelum `from`; `paidAt`/`at` tidak boleh setelah hari ini atau sebelum tahap sebelumnya; `targetMonth` antara 2020-01 dan 12 bulan ke depan |
+| 0.11 | 2026-12-19 | Temuan uji: penyerahan (`handed_over`) baru bisa dicatat mulai tanggal ambil (`rentalPeriod.start`, H-1), baik dengan `at` maupun waktu sekarang; lebih awal → `409 INVALID_STATUS_TRANSITION` dengan pesan berisi tanggal ambil (§2.3, §4). Pengembalian tetap tidak boleh sebelum penyerahan, jadi ikut tidak bisa dicatat sebelum tanggal ambil |
