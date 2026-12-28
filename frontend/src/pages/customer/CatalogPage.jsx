@@ -7,8 +7,10 @@ import {
   AlertCircle,
   Info,
   Calendar,
+  MessageCircle,
 } from 'lucide-react';
 import { apiClient, API_BASE_URL } from '../../services/api';
+import { ADMIN_WHATSAPP_URL } from '../../constants/contact';
 
 // Gulir halus hanya bila pengguna tidak meminta gerak dikurangi
 const scrollToTop = () => {
@@ -668,6 +670,16 @@ export default function CatalogPage() {
     const kebayaCode = confirmation.kebaya?.code || selectedKebaya?.code;
     // Perkiraan ukuran tubuh pelanggan dari layanan model, bukan ukuran kebaya; kosong bila model tidak tersedia.
     const estimatedSize = confirmation.estimatedSize || 'Dikonfirmasi admin';
+    const whatsappLines = [
+      'Halo Admin By Ariegunarti, saya baru mengirim pengajuan sewa:',
+      `- Nomor pengajuan: #${bookingNumber}`,
+      booking.customerName?.trim() ? `- Nama: ${booking.customerName.trim()}` : null,
+      kebayaName ? `- Koleksi: ${kebayaName}${kebayaCode ? ` (${kebayaCode})` : ''}` : null,
+      formattedUseDate ? `- Tanggal pemakaian: ${formattedUseDate}` : null,
+      `- Perkiraan ukuran: ${estimatedSize}`,
+      'Mohon konfirmasi ketersediaan, ukuran, dan biaya sewa. Terima kasih.',
+    ].filter(Boolean);
+    const whatsappConfirmUrl = `${ADMIN_WHATSAPP_URL}?text=${encodeURIComponent(whatsappLines.join('\n'))}`;
 
     return (
       <div className="py-4 sm:py-8">
@@ -711,7 +723,22 @@ export default function CatalogPage() {
             Belum ada pembayaran saat ini. Jadwal baru dikunci setelah DP dibayarkan dan dikonfirmasi admin.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          <div className="bg-[#FAF5EE] border border-[#E8CDB5] rounded-2xl p-4 space-y-3">
+            <p className="text-xs sm:text-sm text-[#23201D] leading-relaxed">
+              Silakan konfirmasi pengajuan kebaya Anda ke WhatsApp admin melalui tombol di bawah ini (nomor pengajuan dan detail sewa akan terisi otomatis).
+            </p>
+            <a
+              href={whatsappConfirmUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ag-primary w-full py-3.5 px-6 rounded-xl text-sm font-bold flex items-center justify-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Konfirmasi via WhatsApp Admin</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <button
               type="button"
               onClick={() => {
@@ -720,7 +747,7 @@ export default function CatalogPage() {
                 setConfirmation(null);
                 scrollToTop();
               }}
-              className="btn-ag-primary py-3.5 px-6 rounded-xl text-sm font-bold flex items-center justify-center"
+              className="py-3.5 px-6 rounded-xl border border-[#E8CDB5] bg-white hover:bg-[#FAF7F2] text-[#23201D] text-sm font-bold flex items-center justify-center transition"
             >
               Kembali ke katalog
             </button>
