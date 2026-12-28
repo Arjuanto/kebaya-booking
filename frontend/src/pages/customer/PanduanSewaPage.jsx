@@ -10,6 +10,7 @@ import {
   PackageCheck,
   CheckCircle2,
   MessageCircle,
+  Scissors,
 } from 'lucide-react';
 import { ADMIN_WHATSAPP_DISPLAY, ADMIN_WHATSAPP_URL } from '../../constants/contact';
 
@@ -103,6 +104,15 @@ export default function PanduanSewaPage() {
     },
     {
       num: '08',
+      title: 'Ketentuan Fitting & Penyesuaian Ukuran',
+      icon: Scissors,
+      points: [
+        'Ukuran kebaya dapat disesuaikan melalui proses fitting (free resize) apabila ukuran busana lebih besar dari ukuran tubuh penyewa (contohnya, badan ukuran M dapat memakai kebaya ukuran L yang disesuaikan).',
+        'Fitting bersifat opsional dan wajib membuat janji temu terlebih dahulu dengan admin melalui WhatsApp.',
+      ],
+    },
+    {
+      num: '09',
       title: 'Janji Temu & Persetujuan Transaksi',
       icon: CheckCircle2,
       points: [
