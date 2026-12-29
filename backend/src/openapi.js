@@ -245,7 +245,8 @@ module.exports = {
         tags: ['Admin: pengajuan'], ...admin,
         summary: 'Ubah status pengajuan',
         description:
-          'pending → dp_paid | rejected; dp_paid → paid_off | cancelled; paid_off → handed_over → returned. ' +
+          'pending → dp_paid | rejected; dp_paid → paid_off | cancelled; paid_off → handed_over | cancelled; handed_over → returned. ' +
+          'cancelled membuka lagi periode sewa kebaya; dpAmount, dpPaidAt, dan paidOffAt tetap tersimpan. ' +
           'Mencatat DP memeriksa ulang bentrok dalam satu transaksi dan menolak otomatis pengajuan pending lain yang tumpang tindih. ' +
           'paidAt/at tidak boleh setelah hari ini (Asia/Jakarta) atau sebelum tahap sebelumnya. ' +
           'handed_over paling cepat pada tanggal ambil (rentalPeriod.start); lebih awal → 409 INVALID_STATUS_TRANSITION.',

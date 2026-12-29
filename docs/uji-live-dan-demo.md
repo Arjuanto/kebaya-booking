@@ -90,7 +90,7 @@ Hasil tiap `DELETE` harus sama dengan jumlah baris di daftarnya. Lalu cek dasbor
 3. **Admin** (5 menit): B2, B3, B4, B5, lalu D1 untuk menunjukkan satu busana bisa diberi beberapa ukuran. Tekankan: setelah DP, pengajuan lain untuk kebaya dan tanggal yang sama otomatis ditolak, dan jadwalnya terkunci.
 4. **Analisis** (3 menit): C1 sampai C3. Sebut bahwa prediksi masih perkiraan awal karena data asli baru sekitar lima bulan.
 5. **Tanya owner** (2 menit):
-   - Apakah pengajuan yang sudah lunas perlu bisa dibatalkan? (sekarang hanya bisa dari status DP)
+   - Apakah pengajuan yang sudah lunas perlu bisa dibatalkan? (dijawab owner 24 Des 2026: perlu; sudah bisa selama kebaya belum diserahkan)
    - Jadwal wisuda berikutnya yang sudah diketahui, untuk ditambahkan ke prediksi.
    - Tabel ukuran S/M/L/XL sudah sesuai?
    - Busana mana saja yang muat lebih dari satu ukuran? Sekarang tiap busana di katalog baru tercatat satu ukuran.
