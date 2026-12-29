@@ -11,8 +11,39 @@ import {
   CheckCircle2,
   MessageCircle,
   Scissors,
+  CalendarCheck,
+  Sparkles,
 } from 'lucide-react';
 import { ADMIN_WHATSAPP_DISPLAY, ADMIN_WHATSAPP_URL } from '../../constants/contact';
+
+function RuleCard({ rule }) {
+  const Icon = rule.icon;
+  return (
+    <div
+      className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E8CDB5] flex gap-3.5 sm:gap-4 items-start"
+    >
+      <div className="shrink-0 flex flex-col items-center gap-1">
+        <div className="w-10 h-10 rounded-xl bg-[#F5ECE1] text-[#7A6549] flex items-center justify-center">
+          <Icon className="w-5 h-5" />
+        </div>
+        <span className="text-[10px] font-bold tracking-wider text-[#7A6549]">
+          {rule.num}
+        </span>
+      </div>
+
+      <div className="space-y-1.5 min-w-0">
+        <h3 className="font-serif text-base sm:text-lg font-bold text-[#23201D] leading-snug">
+          {rule.title}
+        </h3>
+        <ul className="space-y-1 text-xs sm:text-sm text-[#605C58] leading-relaxed list-disc pl-4">
+          {rule.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 export default function PanduanSewaPage() {
   const steps = [
@@ -104,21 +135,63 @@ export default function PanduanSewaPage() {
     },
     {
       num: '08',
-      title: 'Ketentuan Fitting & Penyesuaian Ukuran',
-      icon: Scissors,
+      title: 'Persetujuan Transaksi',
+      icon: CheckCircle2,
       points: [
-        'Ukuran kebaya dapat disesuaikan melalui proses fitting (free resize) apabila ukuran busana lebih besar dari ukuran tubuh penyewa (contohnya, badan ukuran M dapat memakai kebaya ukuran L yang disesuaikan).',
-        'Fitting bersifat opsional dan wajib membuat janji temu terlebih dahulu dengan admin melalui WhatsApp.',
+        'Dengan melakukan transaksi, penyewa dianggap menyetujui seluruh syarat dan ketentuan ini.',
+      ],
+    },
+  ];
+
+  const fittingRules = [
+    {
+      num: '01',
+      title: 'Janji Temu & Format Chat',
+      icon: MessageCircle,
+      points: [
+        'Fitting tidak wajib. Jika ingin fitting atau datang ke butik, buat janji temu dan konfirmasi lewat WhatsApp terlebih dahulu.',
+        'Tidak bisa datang ke butik sebelum mengisi format chat.',
       ],
     },
     {
-      num: '09',
-      title: 'Janji Temu & Persetujuan Transaksi',
-      icon: CheckCircle2,
+      num: '02',
+      title: 'Batas Fitting',
+      icon: Scissors,
       points: [
-        'Kunjungan ke butik wajib membuat janji temu terlebih dahulu melalui WhatsApp.',
-        'Dengan melakukan transaksi, penyewa dianggap menyetujui seluruh syarat dan ketentuan ini.',
+        'Fitting hanya dilakukan 1 kali.',
+        'Setiap pelanggan dapat mencoba maksimal 2 kebaya.',
+        'Tidak diperkenankan menukar kebaya setelah fitting.',
       ],
+    },
+    {
+      num: '03',
+      title: 'Jadwal Fitting',
+      icon: CalendarCheck,
+      points: [
+        'Jadwal ditentukan admin berdasarkan urutan tanggal pemakaian dan ketersediaan kebaya.',
+        'Tanggal pemakaian harus sudah pasti.',
+      ],
+    },
+    {
+      num: '04',
+      title: 'Wajib Manset',
+      icon: Shirt,
+      points: ['Wajib menggunakan atau membawa manset dari rumah.'],
+    },
+    {
+      num: '05',
+      title: 'Make-up & Handbody',
+      icon: Sparkles,
+      points: [
+        'Tidak diperkenankan memakai make-up berlebihan saat fitting agar tidak menempel di kebaya.',
+        'Tidak diperkenankan memakai handbody tone-up yang bisa menempel di kebaya.',
+      ],
+    },
+    {
+      num: '06',
+      title: 'Persetujuan Ketentuan',
+      icon: CheckCircle2,
+      points: ['Dengan melakukan transaksi, pelanggan dianggap menyetujui ketentuan fitting ini.'],
     },
   ];
 
@@ -168,36 +241,27 @@ export default function PanduanSewaPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
-          {rules.map((rule) => {
-            const Icon = rule.icon;
-            return (
-              <div
-                key={rule.num}
-                className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E8CDB5] flex gap-3.5 sm:gap-4 items-start"
-              >
-                <div className="shrink-0 flex flex-col items-center gap-1">
-                  <div className="w-10 h-10 rounded-xl bg-[#F5ECE1] text-[#7A6549] flex items-center justify-center">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-bold tracking-wider text-[#7A6549]">
-                    {rule.num}
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 min-w-0">
-                  <h3 className="font-serif text-base sm:text-lg font-bold text-[#23201D] leading-snug">
-                    {rule.title}
-                  </h3>
-                  <ul className="space-y-1 text-xs sm:text-sm text-[#605C58] leading-relaxed list-disc pl-4">
-                    {rule.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            );
-          })}
+          {rules.map((rule) => (
+            <RuleCard key={rule.num} rule={rule} />
+          ))}
         </div>
+      </section>
+
+      {/* 6 Poin Ketentuan Fitting Resmi Owner */}
+      <section className="space-y-3 sm:space-y-4">
+        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#23201D]">
+          Syarat &amp; Ketentuan Fitting
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+          {fittingRules.map((rule) => (
+            <RuleCard key={rule.num} rule={rule} />
+          ))}
+        </div>
+
+        <p className="text-xs sm:text-sm text-[#605C58] leading-relaxed">
+          Ukuran kebaya dapat disesuaikan melalui proses fitting (free resize) apabila ukuran busana lebih besar dari ukuran tubuh penyewa (contohnya, badan ukuran M dapat memakai kebaya ukuran L yang disesuaikan).
+        </p>
       </section>
 
       {/* Tombol Jelajahi Katalog & Kontak Admin */}

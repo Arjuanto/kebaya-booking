@@ -13,7 +13,7 @@ Panduan singkat ini membantu pelanggan mengecek ketersediaan dan mengajukan sewa
 2. Di halaman **Beranda**, Anda dapat melihat:
    - Alamat butik, fasilitas sewa (termasuk jilbab, rok, kamisol, dan biaya laundry; *free resize* & *fitting* via janji temu WhatsApp), serta tautan **WhatsApp Admin** (`+62 856-5888-4055`).
    - Ringkasan **Cara sewa** dalam 3 langkah.
-3. Untuk membaca syarat lengkap (DP, jaminan E-KTP/E-SIM, aturan cuci, dan pengembalian), klik menu **Panduan sewa** di bagian atas (atau ikon garis tiga di pojok kiri atas jika membuka dari ponsel), atau klik tombol **Baca panduan sewa**.
+3. Untuk membaca syarat lengkap (DP, jaminan E-KTP/E-SIM, aturan cuci, pengembalian, dan ketentuan fitting), klik menu **Panduan sewa** di bagian atas (atau ikon garis tiga di pojok kiri atas jika membuka dari ponsel), atau klik tombol **Baca panduan sewa**.
 
 ---
 
