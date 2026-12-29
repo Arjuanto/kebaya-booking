@@ -119,9 +119,12 @@ Di halaman **Detail pengajuan**, Anda dapat melihat:
 2. **Jika penyewa batal menyewa setelah DP tercatat:**
    - Isi **Catatan pembatalan (opsional)** lalu klik **Batalkan pengajuan**. Di jendela konfirmasi yang muncul, klik **Batalkan Pengajuan** (atau **Kembali** untuk batal). Status berubah menjadi **Dibatalkan** dan jadwal busana otomatis terbuka kembali di katalog pelanggan.
 
-### D. Mencatat Penyerahan Busana (`Lunas` → `Diserahkan`)
+### D. Mencatat Penyerahan Busana atau Membatalkan (`Lunas` → `Diserahkan` / `Dibatalkan`)
 1. Saat busana diambil oleh pelanggan, paling cepat pada tanggal **Ambil** di kartu busana, isi **Tanggal penyerahan (opsional)** lalu klik **Catat penyerahan**.
 2. Status berubah menjadi **Diserahkan**. Jika dicatat sebelum tanggal **Ambil**, penyerahan ditolak dengan pesan *"Penyerahan baru dapat dicatat mulai tanggal ambil, …"* dan status tetap **Lunas**.
+3. **Jika penyewa batal menyewa setelah lunas, sebelum busana diserahkan:**
+   - Isi **Catatan pembatalan (opsional)** lalu klik **Batalkan pengajuan** dan konfirmasi dengan **Batalkan Pengajuan**. Status berubah menjadi **Dibatalkan** dan jadwal busana otomatis terbuka kembali di katalog pelanggan.
+   - Sistem tidak memproses pengembalian dana. Selesaikan urusan pembayaran langsung dengan pelanggan.
 
 ### E. Mencatat Pengembalian Busana (`Diserahkan` → `Dikembalikan`)
 1. Saat busana dikembalikan pelanggan, periksa kondisinya lalu isi **Tanggal kembali (opsional)** dan klik **Catat pengembalian**.

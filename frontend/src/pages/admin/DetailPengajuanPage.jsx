@@ -1168,6 +1168,24 @@ export default function DetailPengajuanPage() {
                       />
                     </div>
 
+                    <div>
+                      <label
+                        htmlFor="cancel-note"
+                        className="block text-[11.5px] font-medium text-[#6E5946] mb-1.5"
+                      >
+                        Catatan pembatalan (opsional)
+                      </label>
+                      <input
+                        id="cancel-note"
+                        type="text"
+                        maxLength={500}
+                        value={cancelNote}
+                        onChange={(e) => setCancelNote(e.target.value)}
+                        placeholder="Tulis alasan jika membatalkan."
+                        className="w-full rounded-xl bg-[#EAE3D7]/70 border border-[#E2D9CB] px-4 py-2.5 text-[13px] text-[#23201D] placeholder:text-[#8E8479] outline-none focus:bg-[#FFFEFC] focus:border-[#8A7252] transition"
+                      />
+                    </div>
+
                     {actionError && (
                       <p role="alert" className="text-xs text-rose-700 font-medium">
                         {actionError}
@@ -1181,6 +1199,15 @@ export default function DetailPengajuanPage() {
                     className="w-full bg-[#8A7252] hover:bg-[#6E5946] disabled:opacity-60 text-white text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_3px_10px_rgba(138,114,82,0.25)] transition cursor-pointer"
                   >
                     {submitting ? 'Menyimpan...' : 'Catat penyerahan'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    disabled={submitting}
+                    className="w-full bg-[#FFFEFC] hover:bg-[#F5EFE6] border border-[#8A7252] text-[#6E5946] text-[13.5px] font-semibold py-3.5 rounded-xl shadow-[0_2px_6px_rgba(35,32,29,0.06)] transition cursor-pointer"
+                  >
+                    Batalkan pengajuan
                   </button>
                 </form>
               </>
@@ -1359,6 +1386,13 @@ export default function DetailPengajuanPage() {
                     ? 'Tindakan ini bersifat permanen dan jadwal sewa tidak akan dikunci.'
                     : 'Tindakan ini bersifat permanen dan jadwal sewa akan otomatis dibuka kembali.'}
                 </p>
+
+                {!isReject && booking.status === 'paid_off' && (
+                  <p>
+                    Pengajuan ini sudah lunas. Sistem tidak memproses pengembalian dana, jadi
+                    selesaikan urusan pembayaran langsung dengan pelanggan.
+                  </p>
+                )}
 
                 {noteText && (
                   <div className="rounded-xl bg-[#F7F3ED] border border-[#EAE3D7] px-3.5 py-2.5 text-[12px]">

@@ -308,6 +308,33 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
     );
   });
 
+  test('pengajuan lunas dibatalkan -> riwayat bayar tetap, periode terbuka lagi untuk DP pengajuan lain', async () => {
+    const id = await book({ status: 'paid_off' });
+    const next = await book();
+    let res = await api('PATCH', `/${next}/status`, { status: 'dp_paid', dpAmount: 50000 });
+    assert.equal(res.status, 409); // selama lunas, periodenya masih terkunci
+
+    res = await api('PATCH', `/${id}/status`, { status: 'cancelled', adminNote: 'Acara batal' });
+    assert.equal(res.status, 200);
+    assert.deepEqual(
+      res.body.data,
+      booking(id, {
+        status: 'cancelled',
+        dpAmount: 50000,
+        dpPaidAt: T0,
+        paidOffAt: T0,
+        adminNote: 'Acara batal',
+        updatedAt: res.body.data.updatedAt,
+      }),
+    );
+
+    res = await api('PATCH', `/${next}/status`, { status: 'dp_paid', dpAmount: 50000 });
+    assert.deepEqual([res.status, res.body.data.status], [200, 'dp_paid']);
+    // Yang sudah dibatalkan tidak bisa dilanjutkan ke penyerahan.
+    res = await api('PATCH', `/${id}/status`, { status: 'handed_over' });
+    assert.deepEqual([res.status, res.body.code], [409, 'INVALID_STATUS_TRANSITION']);
+  });
+
   test('PATCH status di luar panah kontrak 2.3 -> 409 INVALID_STATUS_TRANSITION, status tidak berubah', async () => {
     const cases = [
       ['pending', 'paid_off'],
@@ -318,9 +345,10 @@ describe('pengajuan admin dengan PostgreSQL', { skip: !testDb && 'TEST_DATABASE_
       ['dp_paid', 'rejected'],
       ['dp_paid', 'handed_over'],
       ['dp_paid', 'dp_paid'],
-      ['paid_off', 'cancelled'],
       ['paid_off', 'returned'],
       ['handed_over', 'paid_off'],
+      ['handed_over', 'cancelled'],
+      ['returned', 'cancelled'],
       ['returned', 'handed_over'],
       ['rejected', 'dp_paid'],
       ['cancelled', 'dp_paid'],

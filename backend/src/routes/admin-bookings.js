@@ -16,7 +16,7 @@ const STATUSES = Object.keys(LABEL);
 const NEXT = {
   pending: ['dp_paid', 'rejected'],
   dp_paid: ['paid_off', 'cancelled'],
-  paid_off: ['handed_over'],
+  paid_off: ['handed_over', 'cancelled'],
   handed_over: ['returned'],
 };
 // Status pemblokir ketersediaan; sama dengan WHERE constraint bookings_no_overlap (kontrak 6).

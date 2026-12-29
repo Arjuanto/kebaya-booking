@@ -1,6 +1,6 @@
 # Kontrak API — Sewa Kebaya By Ariegunarti (A26-CS010)
 
-Status: **DRAFT v0.11** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
+Status: **DRAFT v0.12** — perlu disepakati FS (Arjuanto, Diva, David) dan AE (Ilham) sebelum pengembangan, sesuai jadwal Minggu 1 (23–29 Nov 2026).
 
 Dokumen ini mencakup dua kontrak:
 
@@ -157,8 +157,8 @@ Website (React) ──Axios──▶ Backend Express /api/v1 ──▶ PostgreSQ
 
 ```
 pending ──▶ dp_paid ──▶ paid_off ──▶ handed_over ──▶ returned
-   │           │
-   └──▶ rejected   └──▶ cancelled
+   │           │            │
+   └──▶ rejected   └────────────┴──▶ cancelled
 ```
 
 | `status` | Label di UI | Memblokir ketersediaan? |
@@ -172,6 +172,8 @@ pending ──▶ dp_paid ──▶ paid_off ──▶ handed_over ──▶ ret
 | `cancelled` | Dibatalkan | Tidak |
 
 Transisi selain panah di atas → `409 INVALID_STATUS_TRANSITION`.
+
+`cancelled` bisa dicatat dari `dp_paid` dan, sejak v0.12, dari `paid_off`, selama kebaya belum diserahkan. Periode sewanya langsung terbuka lagi; `dpAmount`, `dpPaidAt`, dan `paidOffAt` tetap tersimpan sebagai riwayat. Pengembalian dana tidak dicatat sistem.
 
 `handed_over` paling cepat dicatat pada tanggal ambil (`rentalPeriod.start`, Asia/Jakarta), baik dengan `at` maupun waktu sekarang; lebih awal → `409 INVALID_STATUS_TRANSITION` dengan pesan berisi tanggal ambil (sejak v0.11).
 
@@ -410,7 +412,7 @@ Ubah status. Isi body tergantung status tujuan:
 | `handed_over` | `at` (opsional) | Paling cepat pada tanggal ambil (`rentalPeriod.start`); lebih awal → `409 INVALID_STATUS_TRANSITION` (sejak v0.11) |
 | `returned` | `at` (opsional) | |
 | `rejected` | `adminNote` (opsional) | dari `pending` |
-| `cancelled` | `adminNote` (opsional) | dari `dp_paid` |
+| `cancelled` | `adminNote` (opsional) | dari `dp_paid` atau `paid_off` (sejak v0.12) |
 
 Tanggal `paidAt`/`at` (Asia/Jakarta) tidak boleh setelah hari ini dan tidak boleh sebelum tanggal tahap sebelumnya: pengajuan dibuat untuk `dp_paid`, `dpPaidAt` untuk `paid_off`, `paidOffAt` untuk `handed_over`, `handedOverAt` untuk `returned` (sejak v0.10).
 
@@ -722,3 +724,4 @@ Status per v0.6.
 | 0.9 | 2026-12-12 | Satu kebaya bisa punya beberapa ukuran: field `size` diganti `sizes` (daftar, minimal satu, §2.1); `sizeMatch` bernilai `true` jika perkiraan ukuran ada di daftar itu (§3); kolom `kebaya.sizes` bertipe `text[]` (§6, migrasi `0003-kebaya-banyak-ukuran.sql`). Satu kode tetap satu potong (§8 no. 3 dan 7) |
 | 0.10 | 2026-12-15 | Temuan uji live, validasi server disamakan dengan form dan diperketat: `customerContact` wajib nomor WhatsApp 9–15 digit (sebelumnya opsional teks bebas); `customerName` hanya huruf dan tanda baca nama; `useDate` paling lambat 365 hari ke depan (tahun 9999 sebelumnya membuat 500); kode kebaya hanya huruf, angka, tanda hubung, dan nama kebaya minimal 2 karakter berisi huruf/angka (§2.1); karakter kontrol ditolak di semua isian teks (§1.2, NUL sebelumnya membuat 500); filter `to` tidak boleh sebelum `from`; `paidAt`/`at` tidak boleh setelah hari ini atau sebelum tahap sebelumnya; `targetMonth` antara 2020-01 dan 12 bulan ke depan |
 | 0.11 | 2026-12-19 | Temuan uji: penyerahan (`handed_over`) baru bisa dicatat mulai tanggal ambil (`rentalPeriod.start`, H-1), baik dengan `at` maupun waktu sekarang; lebih awal → `409 INVALID_STATUS_TRANSITION` dengan pesan berisi tanggal ambil (§2.3, §4). Pengembalian tetap tidak boleh sebelum penyerahan, jadi ikut tidak bisa dicatat sebelum tanggal ambil |
+| 0.12 | 2026-12-29 | Masukan owner saat demo (#86): pengajuan `paid_off` bisa dibatalkan (`cancelled`) selama kebaya belum diserahkan, sehingga periodenya terbuka lagi (§2.3, §4) |
